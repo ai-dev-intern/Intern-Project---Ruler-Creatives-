@@ -365,13 +365,13 @@ export default function AppLayout() {
       {config.authEnabled && session && (
         <Button
           className="sign-out-button"
-          variant="ghost"
+          variant="outline"
           size="icon"
           aria-label="Sign out"
           title="Sign out"
           onClick={() => setSignOutOpen(true)}
         >
-          <LogOut size={17} />
+          <LogOut size={20} aria-hidden="true" />
         </Button>
       )}
       <Dialog

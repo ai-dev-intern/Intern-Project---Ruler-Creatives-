@@ -1,0 +1,89 @@
+import { expect, test } from '@playwright/test'
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`signed-in Dashboard and Settings share Sign out at ${viewport.width}px`, async ({ page }) => {
+    const mobile = viewport.width < 661
+    let logoutRequests = 0
+    await page.setViewportSize(viewport)
+    await page.route('**/mock-api', (route) => route.fulfill({ json: [] }))
+    await page.route('**/auth/v1/logout', (route) => {
+      logoutRequests++
+      return route.fulfill({ status: 204 })
+    })
+    await page.goto('/sign-in')
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'contentstudio.auth.session',
+        JSON.stringify({
+          user: { id: 'sign-out-test' },
+          workspaceRole: 'developer',
+          access_token: 'stub-token',
+          refresh_token: 'stub-refresh',
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+        }),
+      )
+    })
+    await page.goto('/')
+    const dashboard = page.getByRole('heading', { name: 'Dashboard', exact: true })
+    await expect(dashboard).toBeVisible()
+    const shortcut = page.locator('.sign-out-button')
+    const help = page.getByRole('button', { name: 'Open help' })
+    await expect(shortcut).toBeInViewport()
+    await expect(help).toBeInViewport()
+    const signOutBox = (await shortcut.boundingBox())!
+    const helpBox = (await help.boundingBox())!
+    expect(signOutBox.width).toBeGreaterThanOrEqual(44)
+    expect(signOutBox.height).toBeGreaterThanOrEqual(44)
+    expect(helpBox.x - (signOutBox.x + signOutBox.width)).toBeGreaterThanOrEqual(12)
+    if (mobile) {
+      expect(signOutBox.y + signOutBox.height).toBeCloseTo(helpBox.y + helpBox.height, 0)
+      await help.click()
+      await expect(page.getByRole('dialog', { name: 'ContentStudio help' })).toBeVisible()
+      await shortcut.click({ trial: true })
+      await page.getByRole('button', { name: 'Close help' }).click()
+    } else {
+      expect(viewport.width - signOutBox.x - signOutBox.width).toBeCloseTo(92, 0)
+      expect(viewport.height - signOutBox.y - signOutBox.height).toBeCloseTo(30, 0)
+    }
+
+    const footerLinks = page.getByRole('contentinfo').getByRole('link')
+    await footerLinks.last().scrollIntoViewIfNeeded()
+    for (const link of await footerLinks.all()) await link.click({ trial: true })
+
+    const confirmation = page.getByRole('dialog', { name: 'Sign out?' })
+    await shortcut.click()
+    await expect(confirmation.getByText('Are you sure you want to sign out?')).toBeVisible()
+    await confirmation.getByRole('button', { name: 'Cancel' }).click()
+    await expect(confirmation).toBeHidden()
+    await expect(dashboard).toBeVisible()
+    expect(logoutRequests).toBe(0)
+
+    const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+    const openNavigation = page.getByRole('button', { name: 'Open navigation' })
+    if (mobile) await openNavigation.click()
+    await navigation.getByRole('link', { name: 'Settings', exact: true }).click()
+    const settings = page.getByRole('main')
+    const settingsSignOut = settings.getByRole('button', { name: 'Sign out', exact: true })
+    await settingsSignOut.click()
+    await expect(confirmation.getByText('Are you sure you want to sign out?')).toBeVisible()
+    await confirmation.getByRole('button', { name: 'Cancel' }).click()
+    await expect(settingsSignOut).toBeVisible()
+    expect(logoutRequests).toBe(0)
+
+    if (mobile) {
+      await openNavigation.click()
+      await navigation.getByRole('link', { name: 'Dashboard', exact: true }).click()
+      await expect(dashboard).toBeVisible()
+      await shortcut.click()
+    } else {
+      await settingsSignOut.click()
+    }
+    await confirmation.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
+    await expect(shortcut).toHaveCount(0)
+    expect(logoutRequests).toBe(1)
+  })
+}
