@@ -1,145 +1,164 @@
 import { Link, useLocation } from 'react-router'
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  FileCheck2,
+  FileText,
+  Lightbulb,
+  Mail,
+  MessageCircle,
+  PenLine,
+  Plug,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react'
 import { PageHeader } from '@/components/shared/ui'
 import { config } from '@/app/config'
 
-const pages = {
+type InfoCard = { title: string; text: string; icon: LucideIcon }
+type InfoPageData = {
+  title: string
+  description: string
+  eyebrow: string
+  cards?: InfoCard[]
+  sections?: { title: string; text: string; icon?: LucideIcon }[]
+  steps?: { title: string; text: string; icon: LucideIcon }[]
+  callout?: { title: string; text: string; icon: LucideIcon }
+}
+
+const pages: Record<string, InfoPageData> = {
   '/about-us': {
-    title: 'About Us',
-    description: `${config.name} is a workspace for preparing and tracking social and blog content.`,
-    sections: [
-      {
-        title: 'What the app does',
-        paragraphs: [
-          'Collect ideas, write a post, prepare platform-specific versions, preview and check them, then save, schedule, or submit them for publishing. Drafts autosave while you edit. The To-do List keeps topics for later, while Drafts and Publishing History help you find work and review its status.',
-          'The editor supports LinkedIn, Reddit, and blog content. AI-assisted generation and refinement are available when the hosted AI service is configured. You can edit generated suggestions before using them.',
-        ],
-      },
-      {
-        title: 'Confirmed publishing support',
-        paragraphs: [
-          'In the hosted MVP, WordPress is the live publishing integration. LinkedIn and Reddit publishing results are simulated until live provider access is configured. In demo mode, account connections and publishing activity are also demonstrations. Check the labels in the app and Publishing History to tell simulated activity from live publishing.',
-          'The available features depend on the workspace configuration. Scheduling, sign-in, AI, and integrations may be unavailable in a local demo or an installation where they have not been configured.',
-        ],
-      },
+    title: 'Good ideas, ready to share.',
+    description: `${config.name} brings your ideas, writing, platform previews, and publishing workflow together in one clear workspace.`,
+    eyebrow: 'About us',
+    cards: [
+      { title: 'Start with an idea', text: 'Collect topics in your To-do List and turn one into a post whenever inspiration strikes.', icon: Lightbulb },
+      { title: 'Shape every version', text: 'Write for LinkedIn, Reddit, or your blog. Generate a starting draft, then make it your own.', icon: PenLine },
+      { title: 'Keep work moving', text: 'Autosave drafts, review platform previews, and see publishing activity in one place.', icon: Clock3 },
     ],
+    sections: [
+      { title: 'A thoughtful path from idea to post', text: 'Create Post gives you a focused editor for your idea and a separate version for each selected destination. Use platform options, preview the result, and check the readiness guidance before you approve a post.', icon: Sparkles },
+      { title: 'Your work, easy to follow', text: 'The To-do List keeps future topics close. Drafts gives you a place to continue work in progress. Connected Platforms helps manage publishing destinations, and Publishing History shows the status of each activity.', icon: ClipboardList },
+    ],
+    callout: { title: 'Built around your review', text: 'You stay in control: edit your content, review each selected version, and approve it before publishing or scheduling.', icon: CheckCircle2 },
   },
   '/contact-us': {
-    title: 'Contact Us',
-    description: 'Use the configured support route or ask the workspace owner to provide contact details.',
-    sections: [
-      {
-        title: 'In-app help',
-        paragraphs: [
-          'Open the Help widget in the lower-right corner to ask a product question. Hosted answers use the project FAQ; the widget is not a staffed support channel and cannot promise a response from a person.',
-          'For a publishing issue, include the page, destination, status, and non-sensitive error text. Do not send passwords, WordPress application passwords, access tokens, or other credentials.',
-        ],
-      },
-      {
-        title: 'Owner contact details',
-        paragraphs: [
-          'No support email address, phone number, or postal address is configured in this project. Workspace owner: [OWNER NAME OR LEGAL ENTITY — fill in]. Support email: [SUPPORT EMAIL — fill in]. Postal address, if applicable: [BUSINESS ADDRESS — fill in]. Support hours and response expectations: [FILL IN].',
-          'Before contacting the owner, check Connected Platforms and Publishing History for account status and the reported result.',
-        ],
-      },
+    title: 'We’re here to help.',
+    description: 'Find answers in the workspace Help guide, then use the owner’s support details for account-specific assistance.',
+    eyebrow: 'Contact us',
+    cards: [
+      { title: 'Browse the Help guide', text: 'Follow practical walkthroughs for creating drafts, connecting WordPress, and checking publishing activity.', icon: BookOpen },
+      { title: 'Ask the Help widget', text: 'Open the chat button in the lower-right corner for answers grounded in the product FAQ.', icon: MessageCircle },
+      { title: 'Share useful details', text: 'For a publishing question, note the destination, status, and any non-sensitive error message.', icon: ClipboardList },
     ],
+    callout: { title: 'Workspace support contact', text: 'Owner or support team: [OWNER NAME — fill in]. Email: [SUPPORT EMAIL — fill in]. Phone: [PHONE — fill in, if offered]. Business address: [ADDRESS — fill in, if applicable]. Support hours: [FILL IN].', icon: Mail },
   },
   '/help': {
-    title: 'Help',
-    description: 'Practical steps for creating content, connecting a destination, and checking its status.',
-    sections: [
-      {
-        title: 'Create and save content',
-        paragraphs: [
-          'Open Create Post. Select one or more destinations, enter your idea or notes, and use Generate content if AI is available. Select a platform tab to edit that version and inspect its preview. You can copy or export the text. The editor autosaves as you work; use Save draft to save explicitly, then reopen it from Drafts. Ideas can also be saved in the To-do List and opened in the editor later.',
-          'Before submitting, check each selected version and its readiness panel. Choose Publish or Schedule post, review the selected versions, and check the approval box. Scheduling requires a future date and time, interpreted in your device’s local timezone.',
-        ],
-      },
-      {
-        title: 'Connect platforms and check publishing',
-        paragraphs: [
-          'Open Connected Platforms. In demo mode, Connect demo account only changes demonstration data. In hosted mode, LinkedIn and Reddit are preview-only in this MVP. To connect WordPress, request approval for an HTTPS site URL; after approval, enter the WordPress username and an application password. Connect only a site you are authorized to manage. Disconnecting removes the saved connection credential.',
-          'Open Publishing History to see status and any reported error for each destination. Scheduled items can also be reviewed in Calendar when scheduling is enabled. If a WordPress result is marked Uncertain, check the WordPress site before taking further action; the app holds ambiguous outcomes for review instead of automatically retrying. Correct the reported issue before retrying a failed item.',
-        ],
-      },
-      {
-        title: 'Demo and preview limits',
-        paragraphs: [
-          'The default configuration enables the local mock API. In that mode, account connections, publication, and scheduling are simulated and do not post to live services. In hosted mode, WordPress is the only live publisher in this MVP; LinkedIn and Reddit activity remains visibly simulated until live access is configured. AI generation and hosted Help answers require a configured backend and AI provider. A preview or simulated success is not confirmation that a live destination received a post.',
-        ],
-      },
+    title: 'Make your next post with confidence.',
+    description: 'A quick walkthrough from the first note to a checked publishing result.',
+    eyebrow: 'Help center',
+    steps: [
+      { title: 'Start with a topic', text: 'Add an idea to the To-do List, or open Create Post and write your notes in Your idea.', icon: Lightbulb },
+      { title: 'Write for each destination', text: 'Select one or more platforms. Generate a starting version when available, then edit each platform tab and review its preview.', icon: PenLine },
+      { title: 'Save and pick it up later', text: 'Your editor autosaves as you work. Select Save draft to save deliberately; find it later in Drafts. Copy or export text when you need it elsewhere.', icon: FileText },
+      { title: 'Connect your publishing account', text: 'Open Connected Platforms. To add WordPress, enter an HTTPS site URL and request approval. Once approved, connect with your WordPress username and application password.', icon: Plug },
+      { title: 'Review, approve, and track', text: 'Check each version and its readiness guidance. Choose Publish or Schedule post, review the selected versions, and approve. Follow per-destination results in Publishing History; scheduled items can also be reviewed in Calendar.', icon: FileCheck2 },
     ],
+    callout: { title: 'A careful publishing habit', text: 'If a result needs attention, read its status and message in Publishing History, then verify the post at its destination before retrying.', icon: CheckCircle2 },
   },
   '/terms-and-conditions': {
     title: 'Terms and Conditions',
-    description: `Draft terms for ${config.name}. Owner and legal review required before launch.`,
+    description: `A plain-language draft for using ${config.name}. Owner and legal review details are listed below.`,
+    eyebrow: 'Service terms · Draft',
     sections: [
-      {
-        title: 'Draft — service and acceptable use',
-        paragraphs: [
-          `${config.name} provides tools to collect ideas, prepare and edit content, connect supported publishing accounts, and track publishing activity. Use the service lawfully and only with accounts, sites, and content you are authorized to manage. Keep your sign-in credentials secure and promptly tell the operator about suspected unauthorized account use.`,
-          'You are responsible for your content and for checking generated suggestions, facts, rights, links, media, destination, and schedule before approving them. AI output may be inaccurate or unsuitable. You must comply with the rules and terms of each destination platform.',
-        ],
-      },
-      {
-        title: 'Draft — publishing and availability',
-        paragraphs: [
-          'A publishing or scheduling action requires your approval of the selected platform versions. Delivery may fail, be delayed, or be affected by account permissions, network conditions, or a third-party platform. Demo and preview activity is simulated and is not a live publication. Check the destination directly for important posts, especially when a result is uncertain.',
-          'Features may change or be unavailable. Keep separate copies of important content. To the extent permitted by applicable law, the operator does not promise uninterrupted availability or that generated content will be accurate. [OWNER/COUNSEL: review warranties, liability limits, exclusions, remedies, and mandatory consumer protections; do not publish this draft as a final clause without legal review.]',
-        ],
-      },
-      {
-        title: 'Owner and legal review required',
-        paragraphs: [
-          'Legal entity and operator: [FILL IN]. Governing law and jurisdiction: [FILL IN]. Dispute resolution and venue: [FILL IN]. Effective date: [YYYY-MM-DD]. Terms contact: [CONTACT EMAIL OR ADDRESS]. Notice and termination process: [FILL IN]. Have qualified counsel review these terms, including liability and warranty language, before public use.',
-        ],
-      },
+      { title: 'Using the service', text: `Use ${config.name} lawfully and only with accounts, sites, and content you are authorized to manage. Keep your sign-in details secure and notify the service operator if you suspect unauthorized access.`, icon: ShieldCheck },
+      { title: 'Your content and review', text: 'You remain responsible for content you create, upload, schedule, or publish. Review text, AI-assisted suggestions, facts, media, links, destination, and timing before approving a post. Follow the rules and terms of each connected platform.', icon: FileText },
+      { title: 'Connected platforms and publishing', text: 'When you connect a platform, you authorize the service to use that connection to provide the selected workflow. Platform terms, permissions, limits, and availability also apply. Review scheduled posts and verify important publishing activity at the destination.', icon: Plug },
+      { title: 'Service updates', text: 'Features and availability may change as the service is maintained. Keep copies of content that is important to you. The operator will publish updates to these terms with an effective date.', icon: Clock3 },
     ],
+    callout: { title: 'Details for the service owner and counsel', text: 'Legal entity and operator: [FILL IN]. Governing law and jurisdiction: [FILL IN]. Dispute process and venue: [FILL IN]. Warranty and liability terms: [OWNER/COUNSEL REVIEW REQUIRED]. Effective date: [YYYY-MM-DD]. Terms contact: [EMAIL OR POSTAL ADDRESS — fill in].', icon: Scale },
   },
   '/privacy-policy': {
     title: 'Privacy Policy',
-    description: `Verified product data flows and owner-fillable details for ${config.name}.`,
+    description: `A product-specific overview of information handled by ${config.name}, with deployment details for the owner to complete.`,
+    eyebrow: 'Privacy · Draft',
     sections: [
-      {
-        title: 'Information the app processes',
-        paragraphs: [
-          'In the default mock mode, ideas, drafts, platform settings, accounts, and publishing history are stored in browser local storage. In hosted mode, the app uses Supabase for GitHub sign-in and stores account-linked profiles, drafts, connected accounts, publishing history and jobs, usage counters, and WordPress connection credentials in the configured Supabase project. The browser stores the current authentication session in local storage. Help chat history is stored in that browser; Clear chat removes that local history. The hosted Help request sends up to four prior messages with a new question.',
-          'When AI features are used in hosted mode, the server may send the relevant prompt and content to the configured Groq provider, with Gemini used as a fallback after retryable provider failures. The project documentation says AI prompts, responses, and API keys are not logged by this service. The code does not establish the providers’ own retention or processing practices; review their current terms and privacy notices.',
-        ],
-      },
-      {
-        title: 'Publishing, storage, and sharing',
-        paragraphs: [
-          'When you connect WordPress, your site URL and username are used for the connection, and the application password is sent to the server API and stored in the server-only provider_credentials table. Disconnecting the account deletes its saved credential. When you approve publication, the selected content is sent to the connected WordPress site. LinkedIn and Reddit results in this MVP are simulated, not live submissions. Supabase, GitHub authentication, Groq, Gemini, and a WordPress site you choose are the third-party services identifiable from the project. The deployment host and any other configured processors are owner-dependent.',
-          'The repository does not specify the production Supabase project, its hosting region, provider retention periods, backup/deletion schedule, operational access controls, or a process for privacy requests. Owner: fill in actual hosting and processor list, data locations, retention periods, security practices, and procedures for access, correction, export, and deletion. Deleting your account or content may require contacting the operator; the app does not document a complete self-service account deletion flow.',
-        ],
-      },
-      {
-        title: 'Privacy contact and effective date',
-        paragraphs: [
-          'Privacy contact: [OWNER TO FILL IN NAME, EMAIL, AND POSTAL ADDRESS]. Effective date: [YYYY-MM-DD]. Applicable privacy rights and complaint contact: [OWNER/COUNSEL TO COMPLETE for the jurisdictions served]. The operator must verify this notice against the deployed configuration and all actual data flows before launch, and update it when those practices change.',
-        ],
-      },
+      { title: 'Information used in the workspace', text: 'The app handles ideas, drafts, platform settings, connected account details, publishing activity, and service-usage counters. Help chat history is kept in the browser where it is used; Clear chat removes that local history. In hosted use, the browser stores the sign-in session, and Supabase provides GitHub sign-in and database storage for account-linked workspace data. Hosted Help sends your question and up to four prior user messages to prepare an answer.', icon: ClipboardList },
+      { title: 'AI and connected services', text: 'When hosted AI features are used, relevant prompts and content are sent to the configured AI service. The project identifies Groq as the primary provider and Gemini as a fallback after retryable failures. WordPress connection details are sent to the service API; the application password is stored in server-side credentials storage and removed when the account is disconnected. Approved WordPress content is sent to the connected site.', icon: Sparkles },
+      { title: 'Storage and your choices', text: 'Workspace storage depends on the installation: local demonstration data is kept in browser storage, while hosted workspaces use their configured Supabase project. Production hosting provider and data locations: [OWNER TO FILL IN]. Retention periods and backup schedule: [OWNER TO FILL IN]. To request access, correction, export, or deletion, contact: [PRIVACY CONTACT — fill in].', icon: ShieldCheck },
     ],
+    callout: { title: 'Owner details to complete', text: 'Privacy contact name: [FILL IN]. Email and postal address: [FILL IN]. Hosting provider, AI and other processors: [VERIFY AGAINST DEPLOYMENT]. Data locations and retention periods: [FILL IN]. Access, correction, export, deletion, and privacy-rights process: [OWNER/COUNSEL TO COMPLETE]. Effective date: [YYYY-MM-DD].', icon: Mail },
   },
-} as const
+}
 
 export default function InfoPage() {
   const { pathname } = useLocation()
-  const page = pages[pathname as keyof typeof pages]
+  const page = pages[pathname]
   if (!page) return null
+  const CalloutIcon = page.callout?.icon
 
   return (
     <div className="info-page">
-      <PageHeader title={page.title} description={page.description} />
-      <div className="info-sections">
-        {page.sections.map((section) => (
-          <section className="card info-card" key={section.title}>
-            <h2>{section.title}</h2>
-            {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </section>
-        ))}
+      <div className="info-hero">
+        <span className="info-eyebrow">{page.eyebrow}</span>
+        <PageHeader title={page.title} description={page.description} />
       </div>
-      <Link className="info-back-link" to="/">Back to workspace</Link>
+
+      {page.cards && (
+        <div className="info-card-grid">
+          {page.cards.map(({ title, text, icon: Icon }, index) => (
+            <article className="card info-feature-card" key={title}>
+              <span className="info-icon" aria-hidden="true"><Icon size={20} /></span>
+              <span className="info-card-index">0{index + 1}</span>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {page.steps && (
+        <ol className="info-steps">
+          {page.steps.map(({ title, text, icon: Icon }, index) => (
+            <li className="card info-step-card" key={title}>
+              <span className="info-step-number">{index + 1}</span>
+              <span className="info-icon" aria-hidden="true"><Icon size={19} /></span>
+              <div><h2>{title}</h2><p>{text}</p></div>
+              {index < page.steps!.length - 1 && <ArrowRight className="info-step-arrow" size={17} aria-hidden="true" />}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {page.sections && (
+        <div className="info-sections">
+          {page.sections.map(({ title, text, icon: Icon }) => (
+            <article className="card info-detail-card" key={title}>
+              {Icon && <span className="info-icon" aria-hidden="true"><Icon size={19} /></span>}
+              <div><h2>{title}</h2><p>{text}</p></div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {page.callout && (
+        <aside className="info-callout">
+          <span className="info-callout-icon" aria-hidden="true">{CalloutIcon && <CalloutIcon size={20} />}</span>
+          <div><h2>{page.callout.title}</h2><p>{page.callout.text}</p></div>
+        </aside>
+      )}
+
+      <nav className="info-related" aria-label="Related pages">
+        <Link to="/create">Create a post <ArrowRight size={15} /></Link>
+        <Link to="/integrations">Connected Platforms <ArrowRight size={15} /></Link>
+        <Link to="/history">Publishing History <ArrowRight size={15} /></Link>
+        <Link className="info-back-link" to="/">Back to workspace</Link>
+      </nav>
     </div>
   )
 }

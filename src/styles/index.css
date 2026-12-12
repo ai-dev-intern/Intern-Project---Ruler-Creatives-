@@ -641,24 +641,220 @@ kbd {
 }
 .info-page {
   display: grid;
-  gap: 20px;
+  gap: 22px;
+  max-width: 1080px;
+}
+.info-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 24px 26px 25px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(125deg, var(--surface), color-mix(in srgb, var(--accent) 8%, var(--surface)));
+}
+.info-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 7px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.info-hero .page-heading {
+  margin: 0;
+}
+.info-hero .page-heading h1 {
+  max-width: 760px;
+  font-size: clamp(25px, 4vw, 36px);
+  letter-spacing: -.035em;
+  line-height: 1.14;
+}
+.info-hero .page-heading p {
+  max-width: 720px;
+  margin-top: 9px;
+  line-height: 1.65;
+}
+.info-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.info-feature-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+}
+.info-icon,
+.info-callout-icon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.info-card-index {
+  position: absolute;
+  top: 24px;
+  right: 20px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: .75;
+}
+.info-feature-card h2,
+.info-detail-card h2,
+.info-step-card h2,
+.info-callout h2 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.info-feature-card p,
+.info-detail-card p,
+.info-step-card p,
+.info-callout p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
 }
 .info-sections {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  max-width: 900px;
 }
-.info-card h2 {
-  margin: 0 0 10px;
-  font-size: 16px;
+.info-detail-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 19px;
 }
-.info-card p {
+.info-detail-card h2 {
+  margin: 1px 0 7px;
+}
+.info-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: walkthrough;
+}
+.info-step-card {
+  display: grid;
+  grid-template-columns: 30px 40px minmax(0, 1fr) 18px;
+  align-items: start;
+  gap: 12px;
+  padding: 17px;
+}
+.info-step-number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  font-size: 12px;
+  font-weight: 700;
+}
+.info-step-card h2 {
+  margin: 1px 0 5px;
+}
+.info-step-arrow {
+  margin-top: 5px;
   color: var(--muted);
-  line-height: 1.7;
-  margin: 0 0 10px;
+  opacity: .55;
 }
-.info-card p:last-child {
-  margin-bottom: 0;
+.info-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 19px 20px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+.info-callout h2 {
+  margin: 1px 0 6px;
+}
+.info-related {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-top: 2px;
+  font-size: 12px;
+}
+.info-related a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.info-related a:hover {
+  text-decoration: underline;
+}
+.info-related .info-back-link {
+  margin-left: auto;
+  color: var(--muted);
+}
+.info-related .info-back-link:hover {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .info-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .info-feature-card {
+    min-height: 0;
+  }
+  .info-sections,
+  .info-steps {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .info-page {
+    gap: 16px;
+  }
+  .info-hero {
+    padding: 19px 17px;
+    border-radius: 14px;
+  }
+  .info-feature-card,
+  .info-detail-card,
+  .info-step-card {
+    padding: 15px;
+  }
+  .info-step-card {
+    grid-template-columns: 28px 36px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .info-step-card .info-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .info-step-arrow {
+    display: none;
+  }
+  .info-callout {
+    padding: 16px;
+  }
+  .info-related .info-back-link {
+    margin-left: 0;
+  }
 }
 .info-back-link {
   width: fit-content;
