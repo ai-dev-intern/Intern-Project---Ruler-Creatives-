@@ -1,6 +1,48 @@
 import { auth } from '@/services/auth'
 import { generateVersions } from '@/services/ai/generate'
-import { ServiceError, type PublishedFeedback, type Services, type SupportSubmission } from './contracts'
+import { platforms, type Publication } from '@/types/content'
+import {
+  ServiceError,
+  type PublishedFeedback,
+  type PublishResult,
+  type Services,
+  type SupportSubmission,
+} from './contracts'
+
+function isPublication(value: unknown): value is Publication {
+  if (!value || typeof value !== 'object') return false
+  const item = value as Partial<Publication>
+  return (
+    typeof item.id === 'string' &&
+    platforms.some((platform) => platform === item.platform) &&
+    typeof item.title === 'string' &&
+    typeof item.date === 'string' &&
+    typeof item.accountId === 'string' &&
+    typeof item.engagement === 'number' &&
+    ['Published', 'Scheduled', 'Failed', 'Cancelled', 'Uncertain'].some(
+      (status) => status === item.status,
+    )
+  )
+}
+
+function normalizePublishResult(value: unknown): PublishResult {
+  const result = Array.isArray(value)
+    ? { publications: value, savedAsDraft: false }
+    : (value as Partial<PublishResult> | null)
+  if (
+    !Array.isArray(result?.publications) ||
+    !result.publications.every(isPublication) ||
+    typeof result.savedAsDraft !== 'boolean' ||
+    (!result.publications.length && !result.savedAsDraft)
+  ) {
+    throw new ServiceError(
+      502,
+      'The server returned an invalid publishing response. Check Publishing History before trying again.',
+      'INVALID_PUBLISH_RESPONSE',
+    )
+  }
+  return { publications: result.publications, savedAsDraft: result.savedAsDraft }
+}
 
 /** Supabase Edge Function gateway; the browser sends only its public anon key and user JWT. */
 export function createGatewayAdapter(base: string, anonKey: string): Services {
@@ -62,7 +104,8 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
     },
     publishing: {
       approve: (input) => request('POST', '/approval', input),
-      publish: (input) => request('POST', '/publishing', input),
+      publish: async (input) =>
+        normalizePublishResult(await request<unknown>('POST', '/publishing', input)),
       history: () => request('GET', '/publishing/history'),
       retry: (id) => request('POST', byId('/publishing', id) + '/retry'),
     },

@@ -25,6 +25,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { config } from '@/app/config'
+import { hasLivePublisher } from '../../../supabase/functions/_shared/live-publishers'
 import { useAuth } from '@/app/AuthContext'
 import { platformInfo } from '@/constants/platforms'
 import {
@@ -235,12 +236,19 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       notify('Restored the previous versions.')
     }
   }
+  function markSaved() {
+    saved.current = draft.updatedAt
+    autosave.pending = undefined
+    setSync('Saved')
+  }
+  async function persistDraft(selected = draft.selected) {
+    await services.drafts.save({ ...draft, selected })
+    markSaved()
+  }
   function save() {
     void run('save', async () => {
-      await services.drafts.save(draft)
-      saved.current = draft.updatedAt
-      autosave.pending = undefined
-      setSync('Saved')
+      await autosave.inFlight
+      await persistDraft()
       notify('Draft saved.')
     })
   }
@@ -253,24 +261,37 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
     if (!pending || !approved || submitting) return
     setSubmitError('')
     void run('submit', async () => {
+      await autosave.inFlight
+      const draftDestinations =
+        pending === 'publish'
+          ? draft.selected.filter((platform) => config.mock || !hasLivePublisher(platform))
+          : []
+      const selected = draft.selected.filter((platform) => !draftDestinations.includes(platform))
+      const draftMessage =
+        'Saved as draft. Connect an account with publishing permission to publish this post.'
+      if (draftDestinations.length) {
+        await persistDraft(draftDestinations)
+        notify(draftMessage)
+        if (!selected.length) {
+          setPending(null)
+          void navigate('/drafts')
+          return
+        }
+      }
       const input = {
-        draft,
+        draft: { ...draft, selected },
         approved,
         linkedinLimit,
         scheduledFor: scheduled ? new Date(scheduled).toISOString() : undefined,
       }
-      await autosave.inFlight
       await services.publishing.approve(input)
       const { publications: results, savedAsDraft } =
         pending === 'publish'
           ? await services.publishing.publish(input)
           : { publications: await services.scheduling.schedule(input), savedAsDraft: false }
       if (savedAsDraft) {
-        saved.current = draft.updatedAt
-        autosave.pending = undefined
-        notify(
-          'Saved as draft. Connect an account with publishing permission to publish this post.',
-        )
+        markSaved()
+        if (!draftDestinations.length) notify(draftMessage)
       }
       const failures = results.filter((item) => item.status === 'Failed').length
       if (results.length)
@@ -282,9 +303,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
                 failures +
                 ' failed. See publishing history.'
             : pending === 'publish'
-              ? config.mock
-                ? 'Simulated publishing complete.'
-                : 'Publishing complete.'
+              ? 'Publishing complete.'
               : 'Posts scheduled.',
           failures ? 'error' : 'success',
         )
@@ -524,7 +543,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
                 disabled={!!busy || !draft.selected.length}
                 onClick={() => openApproval('publish')}
               >
-                <Send size={16} /> {config.mock ? 'Simulate publish' : 'Publish'}
+                <Send size={16} /> Publish
               </Button>
             )}
             {flags.scheduling && (
@@ -547,14 +566,9 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
         title={
           pending === 'schedule'
             ? 'Schedule this post'
-            : config.mock
-              ? 'Confirm simulated publishing'
-              : 'Confirm publishing'
+            : 'Confirm publishing'
         }
-        description={
-          (config.mock ? 'This workflow is simulated. ' : '') +
-          'Review and approve the selected platform versions.'
-        }
+        description="Review and approve the selected platform versions."
       >
         <form
           className="form-stack"
@@ -611,9 +625,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
                 ? 'Submitting…'
                 : pending === 'schedule'
                   ? 'Confirm schedule'
-                  : config.mock
-                    ? 'Confirm simulated publish'
-                    : 'Confirm publish'}
+                  : 'Confirm publish'}
             </Button>
           </div>
         </form>

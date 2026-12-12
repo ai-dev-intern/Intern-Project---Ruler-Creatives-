@@ -4,6 +4,7 @@ import { ai } from '../_shared/ai-service.ts'
 import { connectWordPress } from '../_shared/wordpress.ts'
 import { isWorkspaceReviewer, listWordPressReviews, requestWordPressSite, reviewWordPressSite } from '../_shared/wordpress-approvals.ts'
 import { processDueJobs, toPublication } from '../_shared/publishing.ts'
+import { hasLivePublisher } from '../_shared/live-publishers.ts'
 
 function assert(ok: unknown, message: string, status = 400): asserts ok {
   if (!ok) throw Object.assign(new Error(message), { status })
@@ -67,7 +68,7 @@ async function saveDraft(userId: string, draft: Record<string, unknown>) {
   assert(typeof draft.id === 'string' && draft.id.length < 80, 'Invalid draft ID.')
   const { data: existing, error: lookupError } = await admin
     .from('drafts').select('user_id').eq('id', draft.id).maybeSingle()
-  if (lookupError) throw Object.assign(new Error('Could not check the draft owner.'), { status: 500 })
+  if (lookupError) throw Object.assign(new Error('Could not check the draft owner.'), { status: 503 })
   assert(!existing || existing.user_id === userId, 'Draft not found.', 404)
   const { data, error } = await admin.from('drafts').upsert({
     id: draft.id,
@@ -75,7 +76,7 @@ async function saveDraft(userId: string, draft: Record<string, unknown>) {
     payload: draft,
     updated_at: typeof draft.updatedAt === 'string' ? draft.updatedAt : new Date().toISOString(),
   }, { onConflict: 'id' }).select('payload').single()
-  if (error || !data) throw Object.assign(new Error('Could not save the draft.'), { status: 500 })
+  if (error || !data) throw Object.assign(new Error('Could not save the draft.'), { status: 503 })
   return data.payload
 }
 
@@ -140,8 +141,7 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
   const draftDestinations = []
   for (const platform of draft.selected as string[]) {
     assert(['linkedin', 'reddit', 'blog'].includes(platform), 'Unsupported publishing destination.')
-    // WordPress is currently the only live publisher supported by the worker.
-    if (!scheduled && platform !== 'blog') {
+    if (!scheduled && !hasLivePublisher(platform)) {
       draftDestinations.push(platform)
       continue
     }
@@ -168,14 +168,7 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
       simulated: scheduled && platform !== 'blog',
     })
   }
-  if (draftDestinations.length) {
-    try {
-      await saveDraft(userId, { ...draft, selected: draftDestinations })
-    } catch (error) {
-      if ((error as { status?: number }).status !== 500) throw error
-      throw Object.assign(new Error('Could not save the draft.'), { status: 503 })
-    }
-  }
+  if (draftDestinations.length) await saveDraft(userId, { ...draft, selected: draftDestinations })
   const savedAsDraft = draftDestinations.length > 0
   if (!entries.length) return { publications: [], savedAsDraft }
   const { data, error } = await admin.rpc('create_publication_batch', {

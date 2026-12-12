@@ -31,7 +31,8 @@ export default function History() {
   const rows = resource.data?.filter(
     (item) =>
       isBusinessPlatform(item.platform) === business &&
-      (item.platform === 'blog' || !item.simulated) &&
+      !item.simulated &&
+      !(config.mock && item.status === 'Published') &&
       (filter === 'All statuses' || filter === item.status),
   )
   async function retry(id: string) {
@@ -55,11 +56,7 @@ export default function History() {
     <div className="flow">
       <PageHeader
         title="Publishing History"
-        description={
-          config.mock
-            ? 'Follow each simulated publication, schedule, and failure.'
-            : 'Follow publications, schedules, and failures across your platforms.'
-        }
+        description="Follow publications, schedules, and failures across your platforms."
       >
         <Button asChild>
           <Link to="/create">Create post</Link>
