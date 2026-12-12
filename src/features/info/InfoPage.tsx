@@ -5,114 +5,118 @@ import { config } from '@/app/config'
 const pages = {
   '/about-us': {
     title: 'About Us',
-    description: `One workspace for planning, creating, and managing your publishing workflow.`,
+    description: `${config.name} is a workspace for preparing and tracking social and blog content.`,
     sections: [
       {
-        title: 'What we do',
+        title: 'What the app does',
         paragraphs: [
-          `${config.name} brings the everyday work of content publishing into one workspace. Capture ideas, draft posts, refine versions for different channels, and keep track of what is ready to publish.`,
-          'The workspace is designed to make the process easier to follow, from the first idea through review and publishing activity.',
+          'Collect ideas, write a post, prepare platform-specific versions, preview and check them, then save, schedule, or submit them for publishing. Drafts autosave while you edit. The To-do List keeps topics for later, while Drafts and Publishing History help you find work and review its status.',
+          'The editor supports LinkedIn, Reddit, and blog content. AI-assisted generation and refinement are available when the hosted AI service is configured. You can edit generated suggestions before using them.',
         ],
       },
       {
-        title: 'How the workspace helps',
+        title: 'Confirmed publishing support',
         paragraphs: [
-          'Use the To-do List to collect topics, Drafts to keep work in progress, and the content editor to prepare posts. Connected Platforms and Publishing History help you review destinations and activity.',
-          'Available features depend on how this installation is configured. Some integrations may run in demonstration or preview mode.',
+          'In the hosted MVP, WordPress is the live publishing integration. LinkedIn and Reddit publishing results are simulated until live provider access is configured. In demo mode, account connections and publishing activity are also demonstrations. Check the labels in the app and Publishing History to tell simulated activity from live publishing.',
+          'The available features depend on the workspace configuration. Scheduling, sign-in, AI, and integrations may be unavailable in a local demo or an installation where they have not been configured.',
         ],
       },
     ],
   },
   '/contact-us': {
     title: 'Contact Us',
-    description: 'Find the best way to get help with your workspace.',
+    description: 'Use the configured support route or ask the workspace owner to provide contact details.',
     sections: [
       {
-        title: 'Get support',
+        title: 'In-app help',
         paragraphs: [
-          'Open the Help widget in the lower right corner to ask a question. Describe what you were trying to do, which page you were on, and what happened. Include the exact error text when available.',
-          'For publishing problems, include the destination platform and whether the post was a draft, scheduled, or already submitted. Do not include passwords, access tokens, application passwords, or other secret credentials.',
+          'Open the Help widget in the lower-right corner to ask a product question. Hosted answers use the project FAQ; the widget is not a staffed support channel and cannot promise a response from a person.',
+          'For a publishing issue, include the page, destination, status, and non-sensitive error text. Do not send passwords, WordPress application passwords, access tokens, or other credentials.',
         ],
       },
       {
-        title: 'Before contacting support',
+        title: 'Owner contact details',
         paragraphs: [
-          'Check Connected Platforms to confirm the destination is connected, then review Publishing History for the status and any reported error. If the issue continues, send those non-sensitive details through the Help widget.',
-          'Support availability and response times are set by the operator of this workspace.',
+          'No support email address, phone number, or postal address is configured in this project. Workspace owner: [OWNER NAME OR LEGAL ENTITY — fill in]. Support email: [SUPPORT EMAIL — fill in]. Postal address, if applicable: [BUSINESS ADDRESS — fill in]. Support hours and response expectations: [FILL IN].',
+          'Before contacting the owner, check Connected Platforms and Publishing History for account status and the reported result.',
         ],
       },
     ],
   },
   '/help': {
     title: 'Help',
-    description: 'Quick guidance for using the content workspace.',
+    description: 'Practical steps for creating content, connecting a destination, and checking its status.',
     sections: [
       {
-        title: 'Getting started',
+        title: 'Create and save content',
         paragraphs: [
-          'Start in Create Post to write or refine content. Save unfinished work as a draft, then return to Drafts to continue editing. Use the To-do List to keep a list of topics to work on later.',
-          'Before publishing, select the destination and review the final content. Check Connected Platforms for connection status and Publishing History for submission results. Calendar and scheduling options appear when enabled.',
+          'Open Create Post. Select one or more destinations, enter your idea or notes, and use Generate content if AI is available. Select a platform tab to edit that version and inspect its preview. You can copy or export the text. The editor autosaves as you work; use Save draft to save explicitly, then reopen it from Drafts. Ideas can also be saved in the To-do List and opened in the editor later.',
+          'Before submitting, check each selected version and its readiness panel. Choose Publish or Schedule post, review the selected versions, and check the approval box. Scheduling requires a future date and time, interpreted in your device’s local timezone.',
         ],
       },
       {
-        title: 'If something goes wrong',
+        title: 'Connect platforms and check publishing',
         paragraphs: [
-          'Open Publishing History and read the status and error details. Confirm the connected account is still authorized and that the destination accepts the content you are trying to publish. Avoid retrying if the platform may already have accepted the post; first check the destination itself.',
-          'Some features may be in preview or demonstration mode and may not publish to a live account. For help, open the widget in the lower right and share the page, destination, and non-sensitive error details.',
+          'Open Connected Platforms. In demo mode, Connect demo account only changes demonstration data. In hosted mode, LinkedIn and Reddit are preview-only in this MVP. To connect WordPress, request approval for an HTTPS site URL; after approval, enter the WordPress username and an application password. Connect only a site you are authorized to manage. Disconnecting removes the saved connection credential.',
+          'Open Publishing History to see status and any reported error for each destination. Scheduled items can also be reviewed in Calendar when scheduling is enabled. If a WordPress result is marked Uncertain, check the WordPress site before taking further action; the app holds ambiguous outcomes for review instead of automatically retrying. Correct the reported issue before retrying a failed item.',
+        ],
+      },
+      {
+        title: 'Demo and preview limits',
+        paragraphs: [
+          'The default configuration enables the local mock API. In that mode, account connections, publication, and scheduling are simulated and do not post to live services. In hosted mode, WordPress is the only live publisher in this MVP; LinkedIn and Reddit activity remains visibly simulated until live access is configured. AI generation and hosted Help answers require a configured backend and AI provider. A preview or simulated success is not confirmation that a live destination received a post.',
         ],
       },
     ],
   },
   '/terms-and-conditions': {
     title: 'Terms and Conditions',
-    description: `Guidelines for using ${config.name}.`,
+    description: `Draft terms for ${config.name}. Owner and legal review required before launch.`,
     sections: [
       {
-        title: 'Use of the service',
+        title: 'Draft — service and acceptable use',
         paragraphs: [
-          `Use ${config.name} lawfully and only with accounts and content you are authorized to manage. Keep your sign-in details secure and tell the workspace operator if you believe your account has been used without permission.`,
-          'You retain responsibility for the content you create, upload, schedule, or publish. Review drafts, generated suggestions, links, claims, and media before use; the workspace does not guarantee that content is accurate, original, suitable, or compliant with your obligations.',
+          `${config.name} provides tools to collect ideas, prepare and edit content, connect supported publishing accounts, and track publishing activity. Use the service lawfully and only with accounts, sites, and content you are authorized to manage. Keep your sign-in credentials secure and promptly tell the operator about suspected unauthorized account use.`,
+          'You are responsible for your content and for checking generated suggestions, facts, rights, links, media, destination, and schedule before approving them. AI output may be inaccurate or unsuitable. You must comply with the rules and terms of each destination platform.',
         ],
       },
       {
-        title: 'Connected services and publishing',
+        title: 'Draft — publishing and availability',
         paragraphs: [
-          'When you connect a third-party platform, you authorize the workspace to use the permissions you grant to provide the integration. The platform may apply its own terms, limits, review processes, and privacy practices.',
-          'You are responsible for selecting the destination and checking scheduled posts. Delivery can be delayed, rejected, duplicated, or interrupted by network, account, or third-party service issues. Verify important posts on the destination platform.',
+          'A publishing or scheduling action requires your approval of the selected platform versions. Delivery may fail, be delayed, or be affected by account permissions, network conditions, or a third-party platform. Demo and preview activity is simulated and is not a live publication. Check the destination directly for important posts, especially when a result is uncertain.',
+          'Features may change or be unavailable. Keep separate copies of important content. To the extent permitted by applicable law, the operator does not promise uninterrupted availability or that generated content will be accurate. [OWNER/COUNSEL: review warranties, liability limits, exclusions, remedies, and mandatory consumer protections; do not publish this draft as a final clause without legal review.]',
         ],
       },
       {
-        title: 'Availability and changes to these terms',
+        title: 'Owner and legal review required',
         paragraphs: [
-          'Features may change, be limited, or become unavailable. Keep copies of important material and do not rely on the service as your only archive. The operator may update these terms and should publish the effective date and a way to contact them.',
-          'This is starter copy for the product. The service owner must add the legal entity, governing jurisdiction, dispute process, warranty and liability terms, and any other terms required for the service before public launch.',
+          'Legal entity and operator: [FILL IN]. Governing law and jurisdiction: [FILL IN]. Dispute resolution and venue: [FILL IN]. Effective date: [YYYY-MM-DD]. Terms contact: [CONTACT EMAIL OR ADDRESS]. Notice and termination process: [FILL IN]. Have qualified counsel review these terms, including liability and warranty language, before public use.',
         ],
       },
     ],
   },
   '/privacy-policy': {
     title: 'Privacy Policy',
-    description: `How information may be handled when you use ${config.name}.`,
+    description: `Verified product data flows and owner-fillable details for ${config.name}.`,
     sections: [
       {
-        title: 'Information used by the workspace',
+        title: 'Information the app processes',
         paragraphs: [
-          'Depending on the installation and features you use, the workspace may process your sign-in details and profile name, drafts and post tasks, publishing history, and information needed to connect a platform account. Do not put sensitive personal information into post drafts unless it is needed.',
-          'When you use optional AI or publishing integrations, relevant prompts, content, or account data may be sent to the configured provider to complete that action. Review the provider and its terms before using the feature; the operator should list the actual providers here.',
+          'In the default mock mode, ideas, drafts, platform settings, accounts, and publishing history are stored in browser local storage. In hosted mode, the app uses Supabase for GitHub sign-in and stores account-linked profiles, drafts, connected accounts, publishing history and jobs, usage counters, and WordPress connection credentials in the configured Supabase project. The browser stores the current authentication session in local storage. Help chat history is stored in that browser; Clear chat removes that local history. The hosted Help request sends up to four prior messages with a new question.',
+          'When AI features are used in hosted mode, the server may send the relevant prompt and content to the configured Groq provider, with Gemini used as a fallback after retryable provider failures. The project documentation says AI prompts, responses, and API keys are not logged by this service. The code does not establish the providers’ own retention or processing practices; review their current terms and privacy notices.',
         ],
       },
       {
-        title: 'Storage, sharing, and your choices',
+        title: 'Publishing, storage, and sharing',
         paragraphs: [
-          'Information may be stored by the hosting and service providers configured by the operator, and shared with a platform when you choose to connect or publish to it. Disconnecting an integration stops future use through that connection but may not remove data already held by the third-party platform.',
-          'Ask the workspace operator about access, correction, export, or deletion of your information. The operator must specify retention periods, security practices, data-hosting locations, privacy contact details, and any rights that apply in your location.',
+          'When you connect WordPress, your site URL and username are used for the connection, and the application password is sent to the server API and stored in the server-only provider_credentials table. Disconnecting the account deletes its saved credential. When you approve publication, the selected content is sent to the connected WordPress site. LinkedIn and Reddit results in this MVP are simulated, not live submissions. Supabase, GitHub authentication, Groq, Gemini, and a WordPress site you choose are the third-party services identifiable from the project. The deployment host and any other configured processors are owner-dependent.',
+          'The repository does not specify the production Supabase project, its hosting region, provider retention periods, backup/deletion schedule, operational access controls, or a process for privacy requests. Owner: fill in actual hosting and processor list, data locations, retention periods, security practices, and procedures for access, correction, export, and deletion. Deleting your account or content may require contacting the operator; the app does not document a complete self-service account deletion flow.',
         ],
       },
       {
-        title: 'Policy updates',
+        title: 'Privacy contact and effective date',
         paragraphs: [
-          'The operator should update this page when the service or its data practices change and show the date the policy takes effect.',
-          'This is a product-specific starting draft, not a complete legal privacy notice. The service owner must verify it against the actual data flows, providers, retention settings, and applicable laws before public launch.',
+          'Privacy contact: [OWNER TO FILL IN NAME, EMAIL, AND POSTAL ADDRESS]. Effective date: [YYYY-MM-DD]. Applicable privacy rights and complaint contact: [OWNER/COUNSEL TO COMPLETE for the jurisdictions served]. The operator must verify this notice against the deployed configuration and all actual data flows before launch, and update it when those practices change.',
         ],
       },
     ],
