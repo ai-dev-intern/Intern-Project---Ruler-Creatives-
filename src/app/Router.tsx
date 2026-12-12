@@ -8,6 +8,7 @@ import { services } from '@/services'
 import { config } from './config'
 import ProtectedWorkspace from '@/features/auth/ProtectedWorkspace'
 import SignIn from '@/features/auth/SignIn'
+import SetUpProfile from '@/features/auth/SetUpProfile'
 import HelpWidget from '@/features/help/HelpWidget'
 
 const Dashboard = lazy(() => import('@/features/dashboard/Dashboard'))
@@ -74,6 +75,7 @@ export default function AppRouter() {
               <Routes>
                 <Route path="/sign-in" element={<SignIn />} />
                 <Route path="/auth/callback" element={<SignIn />} />
+                <Route path="/setup-profile" element={<SetUpProfile />} />
                 <Route element={<ProtectedWorkspace />}>
                   <Route element={<AppLayout />}>
                     <Route index element={<Dashboard />} />

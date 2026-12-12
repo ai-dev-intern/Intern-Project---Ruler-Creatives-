@@ -3,7 +3,6 @@ import { ResourceStatus } from '@/components/shared/ui'
 import { config } from '@/app/config'
 import { useAuth } from '@/app/AuthContext'
 import SignIn from './SignIn'
-import ChooseWorkspaceRole from './ChooseWorkspaceRole'
 
 export default function ProtectedWorkspace() {
   const { session, ready } = useAuth()
@@ -11,5 +10,5 @@ export default function ProtectedWorkspace() {
   if (!ready) return <ResourceStatus loading error="" refresh={() => undefined} />
   if (session?.recovery) return <Navigate to="/auth/callback" replace />
   if (!session) return <SignIn />
-  return session.workspaceRole ? <Outlet /> : <ChooseWorkspaceRole />
+  return session.workspaceRole ? <Outlet /> : <Navigate to="/setup-profile" replace />
 }

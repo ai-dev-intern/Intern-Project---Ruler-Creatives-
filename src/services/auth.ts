@@ -12,6 +12,8 @@ export type AuthUser = {
   app_metadata?: { provider?: string }
   user_metadata?: ProfileMetadata & {
     full_name?: string
+    display_name?: string
+    workspace_role?: string
     username?: string
     developer_username?: string
     business_username?: string
@@ -19,6 +21,14 @@ export type AuthUser = {
   identities?: { provider: string; identity_data?: ProfileMetadata }[]
 }
 export type WorkspaceRole = 'developer' | 'business'
+export const workspaceTypes: Record<WorkspaceRole, string> = {
+  developer: 'Developer',
+  business: 'Business Owner',
+}
+
+export function isWorkspaceRole(value: unknown): value is WorkspaceRole {
+  return value === 'developer' || value === 'business'
+}
 
 export type AuthSession = {
   access_token: string
@@ -27,6 +37,7 @@ export type AuthSession = {
   user: AuthUser
   recovery?: boolean
   workspaceRole?: WorkspaceRole
+  workspaceRoleHint?: WorkspaceRole
 }
 
 export function githubProfileName(user?: AuthUser, fallback = 'GitHub user'): string | undefined {
@@ -48,6 +59,31 @@ const workspaceUsernameKey = {
   developer: 'developer_username',
   business: 'business_username',
 } as const
+
+function savedWorkspaceRole(user: AuthUser): WorkspaceRole | undefined {
+  const role = user.user_metadata?.workspace_role
+  return isWorkspaceRole(role) ? role : undefined
+}
+
+export function profileDisplayName(user: AuthUser): string {
+  const metadata = user.user_metadata
+  return (
+    [metadata?.display_name, metadata?.full_name, metadata?.username, githubProfileName(user, '')]
+      .find((name) => typeof name === 'string' && name.trim())
+      ?.trim() ?? ''
+  )
+}
+
+export function workspaceDisplayName(
+  user?: AuthUser,
+  role: WorkspaceRole = 'developer',
+): string | undefined {
+  const metadata = user?.user_metadata
+  const name = [metadata?.[workspaceUsernameKey[role]], metadata?.display_name].find(
+    (value) => typeof value === 'string' && value.trim(),
+  )
+  return name?.trim() ?? accountUsername(user, role)
+}
 
 export function accountUsername(
   user?: AuthUser,
@@ -116,19 +152,24 @@ async function decode(response: Response) {
 }
 
 type PasswordCredentials = { email: string; password: string }
-type SessionResponse = Omit<AuthSession, 'expires_at' | 'recovery' | 'workspaceRole'> & {
+type SessionResponse = Omit<
+  AuthSession,
+  'expires_at' | 'recovery' | 'workspaceRole' | 'workspaceRoleHint'
+> & {
   expires_at?: number
   expires_in?: number
 }
 
 function saveSession(data: SessionResponse, previous?: AuthSession) {
+  const workspaceRole = savedWorkspaceRole(data.user)
   const session = {
     access_token: data.access_token,
     refresh_token: data.refresh_token,
     expires_at: data.expires_at ?? Math.floor(Date.now() / 1000) + Number(data.expires_in ?? 3600),
     user: data.user,
     recovery: previous?.recovery,
-    workspaceRole: previous?.workspaceRole,
+    workspaceRole,
+    workspaceRoleHint: workspaceRole ? undefined : previous?.workspaceRoleHint,
   }
   emit(session)
   return session
@@ -176,6 +217,7 @@ async function restoreSession(): Promise<AuthSession | null> {
       expires_at: Math.floor(Date.now() / 1000) + expiresIn,
       user,
       recovery: hash.get('type') === 'recovery',
+      workspaceRole: savedWorkspaceRole(user),
     }
     emit(session)
     window.history.replaceState(
@@ -189,7 +231,14 @@ async function restoreSession(): Promise<AuthSession | null> {
   const stored = localStorage.getItem(storageKey)
   if (!stored) return null
   try {
-    const session = JSON.parse(stored) as AuthSession
+    const cached = JSON.parse(stored) as AuthSession
+    const workspaceRole = savedWorkspaceRole(cached.user)
+    const previousRole = cached.workspaceRole ?? cached.workspaceRoleHint
+    const session = {
+      ...cached,
+      workspaceRole,
+      workspaceRoleHint: !workspaceRole && isWorkspaceRole(previousRole) ? previousRole : undefined,
+    }
     if (session.expires_at > Math.floor(Date.now() / 1000) + 60) {
       emit(session)
       return session
@@ -218,8 +267,30 @@ export const auth = {
   get lastEmail() {
     return typeof localStorage === 'undefined' ? '' : (localStorage.getItem(emailKey) ?? '')
   },
-  chooseWorkspaceRole(workspaceRole: WorkspaceRole) {
-    if (current && !current.recovery) emit({ ...current, workspaceRole })
+  async saveProfile({
+    displayName,
+    workspaceRole,
+  }: {
+    displayName?: string
+    workspaceRole: WorkspaceRole
+  }) {
+    const session = await this.restore()
+    if (!session || session.recovery) throw new Error('Log in before saving your profile.')
+    const name = displayName?.trim()
+    if (displayName !== undefined && (!name || name.length > 80))
+      throw new Error('Enter a display name between 1 and 80 characters.')
+    if (!isWorkspaceRole(workspaceRole)) throw new Error('Choose a workspace type.')
+    // User metadata stores preferences. It is never used to authorize server actions.
+    const user = await updateUser(session, {
+      data: { workspace_role: workspaceRole, ...(name ? { display_name: name } : {}) },
+    })
+    if (
+      savedWorkspaceRole(user) !== workspaceRole ||
+      (name && user.user_metadata?.display_name !== name)
+    )
+      throw new Error('The server did not confirm the profile change. Try again.')
+    if (current !== session) throw new Error('Your sign-in changed while saving. Try again.')
+    emit({ ...session, user, workspaceRole, workspaceRoleHint: undefined })
   },
   async signUp({ email, password, username }: PasswordCredentials & { username: string }) {
     const data = await postAuth('signup?redirect_to=' + encodeURIComponent(callbackUrl()), {

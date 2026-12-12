@@ -82,6 +82,10 @@
   display: grid;
   gap: 10px;
 }
+.workspace-role-options legend {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
 .workspace-role-option {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -96,9 +100,18 @@
   font: inherit;
   cursor: pointer;
 }
-.workspace-role-option:hover {
+.workspace-role-option:hover,
+.workspace-role-option:has(input:checked) {
   border-color: var(--accent);
   background: var(--surface-alt);
+}
+.workspace-role-option input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
 }
 .workspace-role-option strong,
 .workspace-role-option small {

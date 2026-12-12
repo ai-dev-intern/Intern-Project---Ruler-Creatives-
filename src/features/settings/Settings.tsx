@@ -3,14 +3,20 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { LogOut, Save } from 'lucide-react'
-import { useOutletContext } from 'react-router'
+import { useNavigate, useOutletContext } from 'react-router'
 import { Card, CardHead, Field, PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/stores/workspace'
 import { useDeveloper } from '@/stores/developer'
 import { notify } from '@/stores/notifications'
 import { useAuth } from '@/app/AuthContext'
-import { accountUsername, auth, githubProfileName } from '@/services/auth'
+import {
+  accountUsername,
+  auth,
+  githubProfileName,
+  isWorkspaceRole,
+  workspaceTypes,
+} from '@/services/auth'
 import ChangePassword from './ChangePassword'
 
 const schema = z.object({
@@ -21,15 +27,18 @@ const schema = z.object({
 export default function Settings() {
   const workspace = useWorkspace()
   const { session } = useAuth()
+  const navigate = useNavigate()
   const { openSignOut } = useOutletContext<{ openSignOut: () => void }>()
   const user = session?.user
+  const workspaceRole = session?.workspaceRole
   const githubName = githubProfileName(user)
   const email = user?.email
   const emailVerified = Boolean(user?.email_confirmed_at)
   const emailSignIn = !githubName || user?.identities?.some(({ provider }) => provider === 'email')
-  const [accountAction, setAccountAction] = useState<'verify' | 'reset' | 'username'>()
+  const [accountAction, setAccountAction] = useState<'verify' | 'reset' | 'username' | 'workspace'>()
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [accountMessage, setAccountMessage] = useState<{ text: string; error?: boolean }>()
+  const [workspaceError, setWorkspaceError] = useState('')
   const consistency = useDeveloper((state) => state.flags.consistency)
   const {
     register,
@@ -75,6 +84,25 @@ export default function Settings() {
         text: cause instanceof Error ? cause.message : 'Could not update your username.',
         error: true,
       })
+    } finally {
+      setAccountAction(undefined)
+    }
+  }
+
+  async function saveWorkspaceType(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const role = new FormData(event.currentTarget).get('workspaceType')
+    if (!isWorkspaceRole(role) || role === workspaceRole || accountAction) return
+    setWorkspaceError('')
+    setAccountAction('workspace')
+    try {
+      await auth.saveProfile({ workspaceRole: role })
+      notify('Workspace type updated.')
+      void navigate('/')
+    } catch (cause) {
+      setWorkspaceError(
+        cause instanceof Error ? cause.message : 'Could not switch workspaces. Try again.',
+      )
     } finally {
       setAccountAction(undefined)
     }
@@ -172,6 +200,28 @@ export default function Settings() {
         </Card>
       )}
       {passwordOpen && <ChangePassword onClose={() => setPasswordOpen(false)} />}
+      {workspaceRole && (
+        <Card className="settings-card">
+          <CardHead
+            title="Workspace type"
+            description={`Current workspace: ${workspaceTypes[workspaceRole]}.`}
+          />
+          <form className="form-stack" onSubmit={saveWorkspaceType}>
+            <Field label="Workspace type">
+              <select name="workspaceType" defaultValue={workspaceRole} disabled={!!accountAction}>
+                <option value="developer">{workspaceTypes.developer}</option>
+                <option value="business">{workspaceTypes.business}</option>
+              </select>
+            </Field>
+            {workspaceError && <p className="auth-error" role="alert">{workspaceError}</p>}
+            <div>
+              <Button type="submit" variant="outline" disabled={!!accountAction}>
+                {accountAction === 'workspace' ? 'Saving...' : 'Save workspace type'}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
       {(consistency || !user) && (
         <Card className="settings-card">
           <CardHead

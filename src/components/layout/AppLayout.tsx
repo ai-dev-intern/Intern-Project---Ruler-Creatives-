@@ -41,7 +41,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Toasts } from '@/components/shared/ui'
 import { useAuth } from '@/app/AuthContext'
-import { accountUsername, auth } from '@/services/auth'
+import { auth, workspaceDisplayName } from '@/services/auth'
 import { notifyError } from '@/stores/notifications'
 
 const groups = [
@@ -129,7 +129,7 @@ export default function AppLayout() {
   const entries = menu.flatMap((group) => group.items)
   const label = entries.find(({ path }) => path === pathname)?.label
   const profileName =
-    accountUsername(session?.user, session?.workspaceRole) ??
+    workspaceDisplayName(session?.user, session?.workspaceRole) ??
     (session?.workspaceRole === 'business' ? 'Signed-in user' : name)
   const initials = profileName
     .trim()

@@ -9,8 +9,7 @@ async function setSession(page: Page, id: string) {
       localStorage.setItem(
         'contentstudio.auth.session',
         JSON.stringify({
-          user: { id: userId },
-          workspaceRole: 'developer',
+          user: { id: userId, user_metadata: { workspace_role: 'developer' } },
           access_token: 'mock-' + userId,
           refresh_token: 'mock-refresh',
           expires_at: Math.floor(Date.now() / 1000) + 3600,

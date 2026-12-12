@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Draft } from '../src/types/content'
+import type { AuthUser } from '../src/services/auth'
 
 test('creates an account, guides invalid logins, and remembers a successful session', async ({
   page,
@@ -10,8 +11,10 @@ test('creates an account, guides invalid logins, and remembers a successful sess
     access_token: 'test-access',
     refresh_token: 'test-refresh',
     expires_in: 3600,
-    user: { id: 'creator-id', email, user_metadata: { username: 'creator' } },
+    user: { id: 'creator-id', email, user_metadata: { username: 'creator' } } as AuthUser,
   }
+  let failProfileSave = true
+  let failWorkspaceSwitch = true
   const savedDrafts: Draft[] = []
   await page.route('**/mock-api', (route) => {
     const { path, method, body } = route.request().postDataJSON()
@@ -65,6 +68,23 @@ test('creates an account, guides invalid logins, and remembers a successful sess
     if (url.pathname.endsWith('/logout')) return route.fulfill({ status: 204 })
     if (url.pathname.endsWith('/user') && request.method() === 'PUT') {
       const { data } = request.postDataJSON()
+      if (data.display_name) {
+        expect(data).toEqual({ display_name: 'Creator Name', workspace_role: 'developer' })
+        if (failProfileSave) {
+          failProfileSave = false
+          return route.fulfill({ status: 503, json: { message: 'Could not save your profile.' } })
+        }
+      } else if (data.workspace_role) {
+        expect(data).toEqual({
+          workspace_role: session.user.user_metadata?.workspace_role === 'developer'
+            ? 'business'
+            : 'developer',
+        })
+        if (failWorkspaceSwitch) {
+          failWorkspaceSwitch = false
+          return route.fulfill({ status: 503, json: { message: 'Could not switch workspaces.' } })
+        }
+      }
       session.user.user_metadata = { ...session.user.user_metadata, ...data }
       return route.fulfill({ json: session.user })
     }
@@ -101,14 +121,26 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   ).toBeVisible()
   await code.fill('012345')
   await page.getByRole('button', { name: 'Verify email' }).click()
-  const rolePrompt = page.getByRole('heading', { name: 'How will you use ContentStudio?' })
+  const rolePrompt = page.getByRole('heading', { name: 'Set up your profile' })
   await expect(rolePrompt).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Business owner', exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/\/setup-profile$/)
+  await expect(page.getByRole('radio', { name: 'Business Owner', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Developer', exact: true }).click()
+  const displayName = page.getByLabel('Display name')
+  await expect(displayName).toHaveValue('creator')
+  await displayName.fill('Creator Name')
+  const developer = page.getByRole('radio', { name: 'Developer', exact: true })
+  await developer.check()
+  const continueSetup = page.getByRole('button', { name: 'Continue to workspace' })
+  await continueSetup.click()
+  await expect(page.getByRole('alert')).toHaveText('Could not save your profile.')
+  await expect(displayName).toHaveValue('Creator Name')
+  await expect(developer).toBeChecked()
+  await continueSetup.click()
   const dashboard = page.getByRole('heading', { name: 'Dashboard', exact: true })
   const navigation = page.getByRole('navigation', { name: 'Main navigation' })
   await expect(dashboard).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome back, Creator Name.' })).toBeVisible()
   await page.reload()
   await expect(dashboard).toBeVisible()
   const developerLinks = await navigation.getByRole('link').allTextContents()
@@ -138,11 +170,22 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await expect(page.getByLabel('Password', { exact: true })).toHaveValue('')
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Log in', exact: true }).click()
-  await expect(rolePrompt).toBeVisible()
-  await page.getByRole('button', { name: 'Business owner', exact: true }).click()
+  await expect(dashboard).toBeVisible()
+  await expect(rolePrompt).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Welcome back, Dev creator.' })).toBeVisible()
+  await navigation.getByRole('link', { name: 'Settings', exact: true }).click()
+  const workspaceType = page.getByRole('combobox', { name: 'Workspace type', exact: true })
+  await expect(workspaceType).toHaveValue('developer')
+  await workspaceType.selectOption('business')
+  const saveWorkspace = page.getByRole('button', { name: 'Save workspace type' })
+  await saveWorkspace.click()
+  await expect(page.getByRole('alert')).toHaveText('Could not switch workspaces.')
+  await expect(page.getByText('Current workspace: Developer.')).toBeVisible()
+  await expect(workspaceType).toHaveValue('business')
+  await saveWorkspace.click()
   await expect(dashboard).toBeVisible()
   expect(await navigation.getByRole('link').allTextContents()).toEqual(developerLinks)
-  await expect(page.getByRole('heading', { name: 'Welcome back, creator.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome back, Creator Name.' })).toBeVisible()
   await navigation.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page.getByLabel('LinkedIn character limit')).toHaveCount(0)
   await expect(page.getByLabel('Username')).toHaveValue('creator')
@@ -150,6 +193,8 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await page.getByRole('button', { name: 'Save username' }).click()
   await expect(page.getByText('Username updated.')).toBeVisible()
   expect(session.user.user_metadata).toMatchObject({
+    workspace_role: 'business',
+    display_name: 'Creator Name',
     developer_username: 'Dev creator',
     business_username: 'Business creator',
   })
@@ -194,6 +239,7 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await expect(page.getByLabel('Video title')).toHaveValue('A quick product tour')
 
   await navigation.getByRole('link', { name: 'Smart Studio', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Smart Content Studio', exact: true })).toBeVisible()
   for (const name of ['Facebook', 'Instagram', 'YouTube Shorts']) {
     await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
   }
@@ -215,11 +261,19 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   }
   await expect(distribution.getByText(/LinkedIn|Reddit|Blog/)).toHaveCount(0)
   await expect(distribution.getByLabel('0 published posts')).toBeVisible()
+
+  await navigation.getByRole('link', { name: 'Settings', exact: true }).click()
+  await expect(workspaceType).toHaveValue('business')
+  await workspaceType.selectOption('developer')
+  await saveWorkspace.click()
+  await expect(page.getByRole('heading', { name: 'Welcome back, Dev creator.' })).toBeVisible()
+  await navigation.getByRole('link', { name: 'To-do List', exact: true }).click()
+  await expect(page.getByText('Developer-only task', { exact: true })).toBeVisible()
 })
 
 test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ page }) => {
   await page.route('**/mock-api', (route) => route.fulfill({ json: [] }))
-  const user = {
+  const user: AuthUser = {
     id: 'github-creator',
     app_metadata: { provider: 'github' },
     user_metadata: {
@@ -230,10 +284,12 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   }
   await page.route('**/auth/v1/user', (route) => {
     if (route.request().method() === 'PUT') {
-      expect(route.request().postDataJSON()).toEqual({
-        data: { developer_username: 'studio-creator' },
-      })
-      user.user_metadata.developer_username = 'studio-creator'
+      const { data } = route.request().postDataJSON()
+      if (data.workspace_role)
+        expect(data).toEqual({ workspace_role: 'developer', display_name: 'github-creator' })
+      else
+        expect(data).toEqual({ developer_username: 'studio-creator' })
+      user.user_metadata = { ...user.user_metadata, ...data }
     }
     return route.fulfill({ json: user })
   })
@@ -241,7 +297,10 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   await page.goto(
     '/auth/callback#access_token=test-github&refresh_token=test-refresh&expires_in=3600',
   )
-  await page.getByRole('button', { name: 'Developer', exact: true }).click()
+  await expect(page.getByLabel('Display name')).toHaveValue('Sample Full Name')
+  await page.getByLabel('Display name').fill('github-creator')
+  await page.getByRole('radio', { name: 'Developer', exact: true }).check()
+  await page.getByRole('button', { name: 'Continue to workspace' }).click()
   const greeting = page.getByRole('heading', { name: 'Welcome back, github-creator.' })
   await expect(greeting).toBeVisible()
   await expect(page.getByRole('link', { name: /github-creator.*Developer/i })).toBeVisible()
@@ -293,9 +352,9 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   await page.goto(
     '/auth/callback#access_token=test-github&refresh_token=test-refresh&expires_in=3600',
   )
-  await page.getByRole('button', { name: 'Business owner', exact: true }).click()
-  await expect(greeting).toBeVisible()
-  await expect(page.getByRole('link', { name: /github-creator.*Business owner/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome back, studio-creator.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /studio-creator.*Developer/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Set up your profile' })).toHaveCount(0)
 })
 
 test('shows email account settings and completes password recovery', async ({ page }) => {
@@ -305,7 +364,7 @@ test('shows email account settings and completes password recovery', async ({ pa
     email,
     email_confirmed_at: '2026-12-11T00:00:00Z',
     app_metadata: { provider: 'email' },
-    user_metadata: { username: 'creator' },
+    user_metadata: { username: 'creator', workspace_role: 'business' },
   }
   await page.route('**/mock-api', (route) => route.fulfill({ json: [] }))
   await page.route('**/auth/v1/recover?*', async (route) => {
@@ -355,7 +414,6 @@ test('shows email account settings and completes password recovery', async ({ pa
   await expect(page.getByRole('alert')).toContainText('The passwords must match')
   await page.getByLabel('Confirm new password').fill('new-contentstudio-password')
   await page.getByRole('button', { name: 'Save new password' }).click()
-  await page.getByRole('button', { name: 'Business owner', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
 
   await page.goto('/settings')
@@ -376,4 +434,66 @@ test('shows email account settings and completes password recovery', async ({ pa
   await dialog.getByRole('button', { name: 'Save new password' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page.getByText('Password changed.')).toBeVisible()
+})
+
+test('an existing account completes mobile setup once and opens its saved workspace in a new browser session', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const user: AuthUser = {
+    id: 'existing-owner',
+    email: 'existing@example.com',
+    user_metadata: { full_name: 'Existing Owner', workspace_role: 'reviewer' },
+  }
+  const savedRoles: string[] = []
+  async function stubAccount(browserPage: typeof page) {
+    await browserPage.route('**/mock-api', (route) => route.fulfill({ json: [] }))
+    await browserPage.route('**/auth/v1/token?grant_type=password', (route) =>
+      route.fulfill({
+        json: { user, access_token: 'account-token', refresh_token: 'refresh', expires_in: 3600 },
+      }),
+    )
+    await browserPage.route('**/auth/v1/user', (route) => {
+      const { data } = route.request().postDataJSON()
+      expect(data).toEqual({ workspace_role: 'business', display_name: 'Existing Owner' })
+      savedRoles.push(data.workspace_role)
+      user.user_metadata = { ...user.user_metadata, ...data }
+      return route.fulfill({ json: user })
+    })
+  }
+  async function logIn(browserPage: typeof page) {
+    await browserPage.goto('/sign-in')
+    await browserPage.getByRole('button', { name: 'Log in', exact: true }).click()
+    await browserPage.getByLabel('Email address').fill(user.email!)
+    await browserPage.getByLabel('Password', { exact: true }).fill('existing-password')
+    await browserPage.getByRole('button', { name: 'Log in', exact: true }).click()
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await stubAccount(page)
+  await logIn(page)
+  await expect(page.getByRole('heading', { name: 'Set up your profile' })).toBeVisible()
+  await expect(page.getByLabel('Display name')).toHaveValue('Existing Owner')
+  await expect(page.getByRole('radio', { name: 'Developer' })).not.toBeChecked()
+  const business = page.getByRole('radio', { name: 'Business Owner' })
+  await expect(business).not.toBeChecked()
+  await business.check()
+  const continueSetup = page.getByRole('button', { name: 'Continue to workspace' })
+  await expect(continueSetup).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await continueSetup.click()
+  await expect(page.getByRole('heading', { name: 'Welcome back, Existing Owner.' })).toBeVisible()
+
+  const secondBrowser = await browser.newContext({ baseURL })
+  try {
+    const secondPage = await secondBrowser.newPage()
+    await stubAccount(secondPage)
+    await logIn(secondPage)
+    await expect(secondPage.getByRole('heading', { name: 'Welcome back, Existing Owner.' })).toBeVisible()
+    await expect(secondPage.getByRole('link', { name: /Existing Owner.*Business owner/i })).toBeVisible()
+    await expect(secondPage.getByRole('heading', { name: 'Set up your profile' })).toHaveCount(0)
+    expect(savedRoles).toEqual(['business'])
+  } finally {
+    await secondBrowser.close()
+  }
 })

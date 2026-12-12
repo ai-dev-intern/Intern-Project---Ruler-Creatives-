@@ -34,7 +34,7 @@ import { useDeveloper } from '@/stores/developer'
 import { services } from '@/services'
 import { isBusinessPlatform } from '@/constants/businessChannels'
 import { useAuth } from '@/app/AuthContext'
-import { accountUsername } from '@/services/auth'
+import { workspaceDisplayName } from '@/services/auth'
 import { dateLabel } from '@/utils/content'
 import PublishedFeedbackCarousel from '@/features/support/PublishedFeedbackCarousel'
 
@@ -73,7 +73,7 @@ export default function Dashboard() {
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
   const greetingName =
-    accountUsername(session?.user, session?.workspaceRole) ??
+    workspaceDisplayName(session?.user, session?.workspaceRole) ??
     (business ? 'there' : name.trim().split(/\s+/)[0])
   const flags = useDeveloper((state) => state.flags)
   const analytics = useResource(services.analytics.overview)

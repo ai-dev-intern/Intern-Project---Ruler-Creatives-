@@ -18,8 +18,7 @@ for (const viewport of [
       localStorage.setItem(
         'contentstudio.auth.session',
         JSON.stringify({
-          user: { id: 'sign-out-test' },
-          workspaceRole: 'developer',
+          user: { id: 'sign-out-test', user_metadata: { workspace_role: 'developer' } },
           access_token: 'stub-token',
           refresh_token: 'stub-refresh',
           expires_at: Math.floor(Date.now() / 1000) + 3600,
