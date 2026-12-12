@@ -3,6 +3,7 @@ import { ArrowRight, Heart, MessageSquareText, Send, Star } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
+import { config } from '@/app/config'
 import { services } from '@/services'
 
 const ratings = [
@@ -46,7 +47,7 @@ export default function Feedback() {
           <span className="support-success-icon"><Heart size={26} fill="currentColor" /></span>
           <span className="support-eyebrow">Feedback saved</span>
           <h1>Thanks for helping us grow.</h1>
-          <p>Your rating and suggestion have been saved. Your reference is <strong>{savedId.slice(0, 8)}</strong>.</p>
+          <p>{config.mock ? 'Your rating and suggestion were saved in this browser’s demo workspace.' : 'Your rating and suggestion were saved with your workspace.'} Your reference is <strong>{savedId.slice(0, 8)}</strong>.</p>
           <Link to="/">Back to your workspace <ArrowRight size={16} /></Link>
         </section>
       </div>
@@ -104,7 +105,7 @@ export default function Feedback() {
 
         {error && <p className="support-error" role="alert">{error}</p>}
         <div className="support-submit-row">
-          <p>Your note is saved with your workspace after you submit.</p>
+          <p>{config.mock ? 'In the demo, your note stays in this browser.' : 'Your note is saved with your workspace after you submit.'}</p>
           <Button type="submit" disabled={busy}>
             <Send size={16} /> {busy ? 'Saving feedback…' : 'Share feedback'}
           </Button>

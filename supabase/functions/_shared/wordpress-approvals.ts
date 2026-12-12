@@ -67,12 +67,12 @@ export async function requestWordPressSite(userId: string, input: string) {
   return { ...approval, siteUrl }
 }
 
-function isReviewer(userId: string) {
+export function isWorkspaceReviewer(userId: string) {
   return envList('WORDPRESS_APPROVAL_ADMIN_IDS').includes(userId.toLowerCase())
 }
 
 export async function listWordPressReviews(userId: string) {
-  if (!isReviewer(userId)) return { canReview: false, sites: [] }
+  if (!isWorkspaceReviewer(userId)) return { canReview: false, sites: [] }
   const { data, error } = await admin.from('wordpress_site_approvals')
     .select('hostname,status').order('hostname')
   if (error) throw siteError('Could not load WordPress site approvals.', 503)
@@ -82,7 +82,7 @@ export async function listWordPressReviews(userId: string) {
 }
 
 export async function reviewWordPressSite(userId: string, hostname: string, expectedStatus: string, status: SiteStatus) {
-  if (!isReviewer(userId)) throw siteError('Only a WordPress site reviewer can change approvals.', 403)
+  if (!isWorkspaceReviewer(userId)) throw siteError('Only a WordPress site reviewer can change approvals.', 403)
   if (!validHostname(hostname)) throw siteError('Invalid WordPress hostname.', 400)
   if (legacyHosts().includes(hostname)) {
     const { error } = await admin.from('wordpress_site_approvals')

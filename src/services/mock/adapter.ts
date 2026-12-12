@@ -153,6 +153,7 @@ export function createMockAdapter(
   }
   return {
     submissions: {
+      inbox: () => request('GET', '/support/submissions', null, () => ({ canReview: true, submissions: repo.read().submissions })),
       feedback: (input) =>
         request('POST', '/feedback', input, () => {
           if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5)

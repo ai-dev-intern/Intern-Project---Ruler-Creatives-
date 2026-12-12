@@ -23,6 +23,7 @@ const Settings = lazy(() => import('@/features/settings/Settings'))
 const InfoPage = lazy(() => import('@/features/info/InfoPage'))
 const Feedback = lazy(() => import('@/features/support/Feedback'))
 const Complaint = lazy(() => import('@/features/support/Complaint'))
+const SupportInbox = lazy(() => import('@/features/support/Inbox'))
 const Developer = import.meta.env.DEV ? lazy(() => import('@/features/developer/Developer')) : null
 const Router = import.meta.env.MODE === 'github-pages' ? HashRouter : BrowserRouter
 
@@ -93,6 +94,7 @@ export default function AppRouter() {
                     <Route path="privacy-policy" element={<InfoPage />} />
                     <Route path="feedback" element={<Feedback />} />
                     <Route path="complaint" element={<Complaint />} />
+                    <Route path="feedback-inbox" element={<SupportInbox />} />
                     {Developer && config.devtools && (
                       <Route path="developer" element={<Developer />} />
                     )}

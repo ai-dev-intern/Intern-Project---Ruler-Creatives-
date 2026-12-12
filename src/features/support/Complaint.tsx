@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Flag, HeartHandshake, LockKeyhole, Send } fro
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
+import { config } from '@/app/config'
 import { services } from '@/services'
 import type { ComplaintIssue } from '@/services/api/contracts'
 
@@ -47,8 +48,8 @@ export default function Complaint() {
           <span className="support-success-icon"><CheckCircle2 size={28} /></span>
           <span className="support-eyebrow">Report saved</span>
           <h1>Thank you for telling us.</h1>
-          <p>Your report is saved with your workspace details. Reference <strong>{savedId.slice(0, 8)}</strong>.</p>
-          <p className="support-success-note">Any contact details you shared were included with your report for the workspace team.</p>
+          <p>{config.mock ? 'Your report was saved in this browser’s demo workspace.' : 'Your report is saved with your workspace and available to workspace reviewers.'} Reference <strong>{savedId.slice(0, 8)}</strong>.</p>
+          <p className="support-success-note">Any contact details you shared were included with your report.</p>
           <Link to="/">Back to your workspace <ArrowRight size={16} /></Link>
         </section>
       </div>
@@ -59,7 +60,7 @@ export default function Complaint() {
     <div className="support-page support-complaint">
       <div className="support-hero complaint-hero">
         <span className="support-hero-icon"><Flag size={22} /></span>
-        <PageHeader title="We’re listening." description="Tell us what happened. We’ll save your report with your workspace details so it’s ready for the team to review." />
+        <PageHeader title="We’re listening." description={config.mock ? 'Tell us what happened. In this demo, your report stays in this browser so you can try the full form.' : 'Tell us what happened. We’ll save your report with your workspace details so it’s ready for reviewers.'} />
       </div>
 
       <div className="complaint-layout">
@@ -124,8 +125,8 @@ export default function Complaint() {
           <span className="complaint-aside-icon"><HeartHandshake size={22} /></span>
           <h2>What happens next?</h2>
           <ol>
-            <li><span>1</span><p>Your report is saved to the workspace.</p></li>
-            <li><span>2</span><p>The workspace team can review the topic and details you shared.</p></li>
+            <li><span>1</span><p>{config.mock ? 'Your report is saved in this browser’s demo workspace.' : 'Your report is saved to the workspace.'}</p></li>
+            <li><span>2</span><p>{config.mock ? 'You can see this demo entry in the Feedback Inbox here.' : 'Workspace reviewers can see the topic and details you shared in Feedback Inbox.'}</p></li>
             <li><span>3</span><p>Your optional email stays with the report if the team needs to refer to it.</p></li>
           </ol>
           <p className="complaint-aside-note">After the save completes, you’ll see a confirmation and reference number.</p>

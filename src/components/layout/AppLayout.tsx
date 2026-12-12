@@ -13,6 +13,7 @@ import {
   FileText,
   Flag,
   History,
+  Inbox,
   LayoutDashboard,
   ListTodo,
   LogOut,
@@ -80,6 +81,7 @@ const groups = [
       { path: '/privacy-policy', label: 'Privacy Policy', icon: ShieldCheck },
       { path: '/feedback', label: 'Feedback', icon: MessageSquare },
       { path: '/complaint', label: 'Raise a Complaint', icon: Flag },
+      { path: '/feedback-inbox', label: 'Feedback Inbox', icon: Inbox },
     ],
   },
 ]

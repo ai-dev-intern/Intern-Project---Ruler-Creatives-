@@ -66,6 +66,7 @@ export interface HelpService {
 export interface SubmissionService {
   feedback(input: FeedbackSubmission): Promise<{ id: string }>
   complaint(input: ComplaintSubmission): Promise<{ id: string }>
+  inbox(): Promise<{ canReview: boolean; submissions: SupportSubmission[] }>
 }
 export type WordPressSiteApproval = {
   hostname: string

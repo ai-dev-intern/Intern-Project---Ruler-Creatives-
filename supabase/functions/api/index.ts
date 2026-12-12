@@ -2,7 +2,7 @@ import { corsHeaders, jsonResponse } from '../_shared/cors.ts'
 import { requireUser, admin } from '../_shared/supabase.ts'
 import { ai } from '../_shared/ai-service.ts'
 import { connectWordPress } from '../_shared/wordpress.ts'
-import { listWordPressReviews, requestWordPressSite, reviewWordPressSite } from '../_shared/wordpress-approvals.ts'
+import { isWorkspaceReviewer, listWordPressReviews, requestWordPressSite, reviewWordPressSite } from '../_shared/wordpress-approvals.ts'
 import { processDueJobs, toPublication } from '../_shared/publishing.ts'
 
 function assert(ok: unknown, message: string, status = 400): asserts ok {
@@ -221,6 +221,28 @@ async function createUserSubmission(userId: string, kind: 'feedback' | 'complain
   return { id: data.id as string }
 }
 
+async function listUserSubmissions(userId: string) {
+  if (!isWorkspaceReviewer(userId)) return { canReview: false, submissions: [] }
+  const { data, error } = await admin.from('user_submissions')
+    .select('id,kind,rating,issue,description,contact_name,contact_email,created_at')
+    .order('created_at', { ascending: false })
+    .limit(200)
+  if (error) throw Object.assign(new Error('Could not load submissions.'), { status: 503 })
+  return {
+    canReview: true,
+    submissions: (data ?? []).map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      rating: item.rating ?? undefined,
+      issue: item.issue ?? undefined,
+      description: item.description,
+      contactName: item.contact_name ?? undefined,
+      contactEmail: item.contact_email ?? undefined,
+      createdAt: item.created_at,
+    })),
+  }
+}
+
 async function handle(userId: string, method: string, path: string, body: Record<string, unknown> = {}) {
   if (method === 'GET' && path === '/drafts') {
     const { data, error } = await admin.from('drafts').select('payload').eq('user_id', userId).order('updated_at', { ascending: false })
@@ -279,6 +301,7 @@ async function handle(userId: string, method: string, path: string, body: Record
   }
   if (method === 'POST' && path === '/feedback') return createUserSubmission(userId, 'feedback', body)
   if (method === 'POST' && path === '/complaints') return createUserSubmission(userId, 'complaint', body)
+  if (method === 'GET' && path === '/support/submissions') return listUserSubmissions(userId)
   if (method === 'POST' && path === '/approval') return recordApproval(userId, body)
   if (method === 'POST' && path === '/publishing') return createBatch(userId, body, false)
   if (method === 'POST' && path === '/scheduling')
