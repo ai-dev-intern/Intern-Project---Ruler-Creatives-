@@ -88,5 +88,6 @@ export function sampleData() {
     drafts,
     accounts: sampleAccounts.map((item) => ({ ...item })),
     postTasks: [],
+    submissions: [],
   }
 }

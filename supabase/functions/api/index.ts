@@ -195,6 +195,32 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
   return { publications: (updated ?? []).map((item) => toPublication(item)), savedAsDraft }
 }
 
+async function createUserSubmission(userId: string, kind: 'feedback' | 'complaint', body: Record<string, unknown>) {
+  const row: Record<string, unknown> = { user_id: userId, kind }
+  if (kind === 'feedback') {
+    assert(Number.isInteger(body.rating) && Number(body.rating) >= 1 && Number(body.rating) <= 5, 'Choose a rating from 1 to 5.')
+    assert(typeof body.suggestion === 'string' && body.suggestion.trim().length >= 5 && body.suggestion.length <= 2000, 'Add a suggestion between 5 and 2000 characters.')
+    row.rating = body.rating
+    row.description = body.suggestion.trim()
+  } else {
+    assert(['Publishing', 'Account access', 'Content', 'Other'].includes(String(body.issue)), 'Choose an issue type.')
+    assert(typeof body.description === 'string' && body.description.trim().length >= 10 && body.description.length <= 5000, 'Describe the issue in 10 to 5000 characters.')
+    row.issue = body.issue
+    row.description = body.description.trim()
+    if (body.contactName !== undefined && body.contactName !== '') {
+      assert(typeof body.contactName === 'string' && body.contactName.trim().length <= 100, 'Keep your name to 100 characters or fewer.')
+      row.contact_name = body.contactName.trim()
+    }
+    if (body.contactEmail !== undefined && body.contactEmail !== '') {
+      assert(typeof body.contactEmail === 'string' && body.contactEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.contactEmail.trim()), 'Enter a valid email address or leave it blank.')
+      row.contact_email = body.contactEmail.trim()
+    }
+  }
+  const { data, error } = await admin.from('user_submissions').insert(row).select('id').single()
+  if (error || !data) throw Object.assign(new Error('Could not save your submission. Please try again.'), { status: 500 })
+  return { id: data.id as string }
+}
+
 async function handle(userId: string, method: string, path: string, body: Record<string, unknown> = {}) {
   if (method === 'GET' && path === '/drafts') {
     const { data, error } = await admin.from('drafts').select('payload').eq('user_id', userId).order('updated_at', { ascending: false })
@@ -251,6 +277,8 @@ async function handle(userId: string, method: string, path: string, body: Record
     assert(typeof body.message === 'string', 'Enter a question.')
     return { answer: await ai.answerHelp(userId, body.message, body.history) }
   }
+  if (method === 'POST' && path === '/feedback') return createUserSubmission(userId, 'feedback', body)
+  if (method === 'POST' && path === '/complaints') return createUserSubmission(userId, 'complaint', body)
   if (method === 'POST' && path === '/approval') return recordApproval(userId, body)
   if (method === 'POST' && path === '/publishing') return createBatch(userId, body, false)
   if (method === 'POST' && path === '/scheduling')

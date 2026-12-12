@@ -7,6 +7,7 @@ import {
   Clock3,
   FileCheck2,
   FileText,
+  Flag,
   Lightbulb,
   Mail,
   MessageCircle,
@@ -15,6 +16,7 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  Star,
   type LucideIcon,
 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/ui'
@@ -61,8 +63,9 @@ const pages: Record<string, InfoPageData> = {
     description: 'Choose the best route for a quick answer or a question for your workspace owner.',
     cards: [
       { title: 'Help guide', text: 'Follow walkthroughs for creating content, connecting a publishing destination, and checking activity.', icon: BookOpen, href: '/help', action: 'Browse Help' },
+      { title: 'Share feedback', text: 'Rate your experience and leave a suggestion to help shape the workspace.', icon: Star, href: '/feedback', action: 'Leave feedback' },
+      { title: 'Raise a complaint', text: 'Tell us about a concern and choose whether to add contact details.', icon: Flag, href: '/complaint', action: 'Write a report' },
       { title: 'In-app Help', text: 'Open the chat button in the lower-right corner for answers based on the product FAQ.', icon: MessageCircle, action: 'Open the Help chat' },
-      { title: 'Publishing question', text: 'Share the destination and status so the workspace owner can understand your question.', icon: ClipboardList },
     ],
     callout: { title: 'Workspace support details', text: 'Owner or support team: [OWNER NAME — fill in]. Email: [SUPPORT EMAIL — fill in]. Phone: [PHONE — fill in, if offered]. Business address: [ADDRESS — fill in, if applicable]. Support hours: [FILL IN].', icon: Mail },
   },
@@ -99,7 +102,7 @@ const pages: Record<string, InfoPageData> = {
     title: 'Privacy Policy',
     description: `A clear overview of information used by ${config.name}, with a few details for the owner to complete.`,
     sections: [
-      { title: 'Information you provide', text: 'To provide your workspace, the service uses account details, ideas, drafts, destination settings, connected account details, publishing activity, and service usage records. Saved Help chat history can be cleared with Clear chat. When you ask the Help guide a question, your message and up to four earlier messages you sent are used to prepare an answer.', icon: ClipboardList },
+      { title: 'Information you provide', text: 'To provide your workspace, the service uses account details, ideas, drafts, destination settings, connected account details, publishing activity, and service usage records. Feedback submissions include your rating and suggestion. Complaint submissions include the issue type and description, plus your optional name and email if you choose to share them. Saved Help chat history can be cleared with Clear chat. When you ask the Help guide a question, your message and up to four earlier messages you sent are used to prepare an answer.', icon: ClipboardList },
       { title: 'Writing assistance and publishing', text: 'When you request writing assistance, the relevant request and content are shared with the service providers that prepare suggestions. When you connect a publishing destination, the account details you provide are used to maintain that connection. Content you approve is sent to the destination you select. Provider names and roles: [OWNER TO CONFIRM AND FILL IN].', icon: Sparkles },
       { title: 'Your choices and information requests', text: 'You can edit or remove drafts, clear saved Help chat history, and disconnect a publishing account. Contact the owner to request access, correction, export, or deletion of your information. Information storage location and retention period: [OWNER TO FILL IN]. Privacy contact: [FILL IN].', icon: ShieldCheck },
     ],

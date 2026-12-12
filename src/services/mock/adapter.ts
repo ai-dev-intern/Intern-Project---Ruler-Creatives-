@@ -24,7 +24,7 @@ function safeShape(value: unknown): unknown {
     Object.entries(value)
       .filter(
         ([key]) =>
-          !/token|password|secret|authorization|credential|api.?key|media|version|account|idea|interview/i.test(
+          !/token|password|secret|authorization|credential|api.?key|email|contact.?name|suggestion|description|media|version|account|idea|interview/i.test(
             key,
           ),
       )
@@ -152,6 +152,46 @@ export function createMockAdapter(
     return result
   }
   return {
+    submissions: {
+      feedback: (input) =>
+        request('POST', '/feedback', input, () => {
+          if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5)
+            throw new ServiceError(400, 'Choose a rating from 1 to 5.')
+          if (input.suggestion.trim().length < 5 || input.suggestion.length > 2000)
+            throw new ServiceError(400, 'Add a suggestion between 5 and 2000 characters.')
+          const db = repo.read()
+          const id = crypto.randomUUID()
+          repo.save({
+            ...db,
+            submissions: [
+              { id, kind: 'feedback', rating: input.rating, description: input.suggestion.trim(), createdAt: new Date().toISOString() },
+              ...db.submissions,
+            ],
+          })
+          return { id }
+        }),
+      complaint: (input) =>
+        request('POST', '/complaints', input, () => {
+          if (!['Publishing', 'Account access', 'Content', 'Other'].includes(input.issue))
+            throw new ServiceError(400, 'Choose an issue type.')
+          if (input.description.trim().length < 10 || input.description.length > 5000)
+            throw new ServiceError(400, 'Describe the issue in 10 to 5000 characters.')
+          if (input.contactEmail && (input.contactEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.contactEmail.trim())))
+            throw new ServiceError(400, 'Enter a valid email address or leave it blank.')
+          if (input.contactName && input.contactName.trim().length > 100)
+            throw new ServiceError(400, 'Keep your name to 100 characters or fewer.')
+          const db = repo.read()
+          const id = crypto.randomUUID()
+          repo.save({
+            ...db,
+            submissions: [
+              { id, kind: 'complaint', issue: input.issue, description: input.description.trim(), contactName: input.contactName?.trim() || undefined, contactEmail: input.contactEmail?.trim() || undefined, createdAt: new Date().toISOString() },
+              ...db.submissions,
+            ],
+          })
+          return { id }
+        }),
+    },
     content: { update: (draft) => request('PUT', '/content/:id', draft, () => saveDraft(draft)) },
     ai: {
       generate: (input) =>

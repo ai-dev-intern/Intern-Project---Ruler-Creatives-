@@ -37,6 +37,24 @@ export type DescriptionRequest = {
   style?: WritingStyle
 }
 export type HelpMessage = { role: 'user' | 'assistant'; text: string }
+export type FeedbackSubmission = { rating: number; suggestion: string }
+export type ComplaintIssue = 'Publishing' | 'Account access' | 'Content' | 'Other'
+export type ComplaintSubmission = {
+  issue: ComplaintIssue
+  description: string
+  contactName?: string
+  contactEmail?: string
+}
+export type SupportSubmission = {
+  id: string
+  kind: 'feedback' | 'complaint'
+  rating?: number
+  issue?: ComplaintIssue
+  description: string
+  contactName?: string
+  contactEmail?: string
+  createdAt: string
+}
 
 export interface AIService {
   generate(input: GenerateRequest): Promise<Partial<Record<Platform, Version>>>
@@ -44,6 +62,10 @@ export interface AIService {
 }
 export interface HelpService {
   ask(message: string, history?: HelpMessage[]): Promise<{ answer: string }>
+}
+export interface SubmissionService {
+  feedback(input: FeedbackSubmission): Promise<{ id: string }>
+  complaint(input: ComplaintSubmission): Promise<{ id: string }>
 }
 export type WordPressSiteApproval = {
   hostname: string
@@ -95,6 +117,7 @@ export interface Services {
   content: ContentService
   ai: AIService
   help: HelpService
+  submissions: SubmissionService
   platforms: PlatformService
   publishing: PublishingService
   scheduling: SchedulingService

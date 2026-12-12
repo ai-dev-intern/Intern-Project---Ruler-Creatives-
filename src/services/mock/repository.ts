@@ -1,4 +1,5 @@
 import { sampleData } from '@/mocks/seed'
+import type { SupportSubmission } from '@/services/api/contracts'
 import type { Account, Draft, PostTask, Publication } from '@/types/content'
 
 export type Database = {
@@ -6,6 +7,7 @@ export type Database = {
   drafts: Draft[]
   history: Publication[]
   postTasks: PostTask[]
+  submissions: SupportSubmission[]
 }
 export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
 const key = 'contentstudio.database.v1'
@@ -22,12 +24,13 @@ export function createRepository(storage: StoragePort) {
     try {
       const value = storage.getItem(key)
       if (value) {
-        const { accounts, drafts, history, postTasks } = JSON.parse(value) as Database
+        const { accounts, drafts, history, postTasks, submissions } = JSON.parse(value) as Partial<Database>
         return {
-          accounts,
-          drafts,
-          history,
+          accounts: accounts ?? [],
+          drafts: drafts ?? [],
+          history: history ?? [],
           postTasks: postTasks?.filter((task) => !sampleTaskIds.has(task.id)) ?? [],
+          submissions: submissions ?? [],
         }
       }
     } catch {

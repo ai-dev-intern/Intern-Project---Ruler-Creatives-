@@ -36,6 +36,10 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
       generateDescription: (input) => request('POST', '/ai/description', input),
     },
     help: { ask: (message, history) => request('POST', '/help', { message, history }) },
+    submissions: {
+      feedback: (input) => request('POST', '/feedback', input),
+      complaint: (input) => request('POST', '/complaints', input),
+    },
     content: { update: (draft) => request('PUT', byId('/content', draft.id), draft) },
     drafts: {
       list: () => request('GET', '/drafts'),

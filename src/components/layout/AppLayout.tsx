@@ -11,12 +11,14 @@ import {
   ChevronDown,
   Command,
   FileText,
+  Flag,
   History,
   LayoutDashboard,
   ListTodo,
   LogOut,
   Menu,
   Mail,
+  MessageSquare,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -76,6 +78,8 @@ const groups = [
       { path: '/help', label: 'Help', icon: CircleHelp },
       { path: '/terms-and-conditions', label: 'Terms and Conditions', icon: Scale },
       { path: '/privacy-policy', label: 'Privacy Policy', icon: ShieldCheck },
+      { path: '/feedback', label: 'Feedback', icon: MessageSquare },
+      { path: '/complaint', label: 'Raise a Complaint', icon: Flag },
     ],
   },
 ]
@@ -86,6 +90,8 @@ const footerLinks = [
   { path: '/help', label: 'Help' },
   { path: '/terms-and-conditions', label: 'Terms and Conditions' },
   { path: '/privacy-policy', label: 'Privacy Policy' },
+  { path: '/feedback', label: 'Feedback' },
+  { path: '/complaint', label: 'Raise a Complaint' },
 ]
 export default function AppLayout() {
   const { theme, name, collapsed, update } = useWorkspace()
