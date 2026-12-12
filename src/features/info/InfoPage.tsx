@@ -20,79 +20,96 @@ import {
 import { PageHeader } from '@/components/shared/ui'
 import { config } from '@/app/config'
 
-type InfoCard = { title: string; text: string; icon: LucideIcon }
+type InfoPageKey = 'about' | 'contact' | 'help' | 'terms' | 'privacy'
+type InfoCard = { title: string; text: string; icon: LucideIcon; href?: string; action?: string }
+type InfoSection = { title: string; text: string; icon?: LucideIcon }
+type InfoStep = { title: string; text: string; icon: LucideIcon }
 type InfoPageData = {
+  kind: InfoPageKey
   title: string
   description: string
   eyebrow: string
   cards?: InfoCard[]
-  sections?: { title: string; text: string; icon?: LucideIcon }[]
-  steps?: { title: string; text: string; icon: LucideIcon }[]
+  sections?: InfoSection[]
+  steps?: InfoStep[]
+  flow?: InfoStep[]
   callout?: { title: string; text: string; icon: LucideIcon }
 }
 
 const pages: Record<string, InfoPageData> = {
   '/about-us': {
-    title: 'Good ideas, ready to share.',
-    description: `${config.name} brings your ideas, writing, platform previews, and publishing workflow together in one clear workspace.`,
+    kind: 'about',
     eyebrow: 'About us',
-    cards: [
-      { title: 'Start with an idea', text: 'Collect topics in your To-do List and turn one into a post whenever inspiration strikes.', icon: Lightbulb },
-      { title: 'Shape every version', text: 'Write for LinkedIn, Reddit, or your blog. Generate a starting draft, then make it your own.', icon: PenLine },
-      { title: 'Keep work moving', text: 'Autosave drafts, review platform previews, and see publishing activity in one place.', icon: Clock3 },
+    title: 'Good ideas, ready to share.',
+    description: `${config.name} brings your ideas, writing, previews, and publishing workflow together in one clear workspace.`,
+    flow: [
+      { title: 'Collect', text: 'Save a topic in your To-do List.', icon: Lightbulb },
+      { title: 'Create', text: 'Shape your idea in the editor.', icon: PenLine },
+      { title: 'Adapt', text: 'Prepare a version for each platform.', icon: Sparkles },
+      { title: 'Publish', text: 'Approve, schedule, and track activity.', icon: CheckCircle2 },
     ],
     sections: [
-      { title: 'A thoughtful path from idea to post', text: 'Create Post gives you a focused editor for your idea and a separate version for each selected destination. Use platform options, preview the result, and check the readiness guidance before you approve a post.', icon: Sparkles },
-      { title: 'Your work, easy to follow', text: 'The To-do List keeps future topics close. Drafts gives you a place to continue work in progress. Connected Platforms helps manage publishing destinations, and Publishing History shows the status of each activity.', icon: ClipboardList },
+      { title: 'Write with context', text: 'Create Post gives you a focused space for your idea and a separate version for each selected destination. Add the details that matter, preview the result, and review it before you approve a post.', icon: FileText },
+      { title: 'Keep the whole process in view', text: 'The To-do List keeps future topics close. Drafts holds work in progress, Connected Platforms helps manage destinations, and Publishing History shows activity by platform.', icon: ClipboardList },
     ],
-    callout: { title: 'Built around your review', text: 'You stay in control: edit your content, review each selected version, and approve it before publishing or scheduling.', icon: CheckCircle2 },
+    callout: { title: 'Your voice stays yours', text: 'Edit every version, review the destination and timing, and approve the content before it is published or scheduled.', icon: CheckCircle2 },
   },
   '/contact-us': {
-    title: 'We’re here to help.',
-    description: 'Find answers in the workspace Help guide, then use the owner’s support details for account-specific assistance.',
+    kind: 'contact',
     eyebrow: 'Contact us',
+    title: 'How can we help?',
+    description: 'Choose the best route for a quick answer or a question for your workspace owner.',
     cards: [
-      { title: 'Browse the Help guide', text: 'Follow practical walkthroughs for creating drafts, connecting WordPress, and checking publishing activity.', icon: BookOpen },
-      { title: 'Ask the Help widget', text: 'Open the chat button in the lower-right corner for answers grounded in the product FAQ.', icon: MessageCircle },
-      { title: 'Share useful details', text: 'For a publishing question, note the destination, status, and any non-sensitive error message.', icon: ClipboardList },
+      { title: 'Help guide', text: 'Follow walkthroughs for creating content, connecting a publishing destination, and checking activity.', icon: BookOpen, href: '/help', action: 'Browse Help' },
+      { title: 'In-app Help', text: 'Open the chat button in the lower-right corner for answers based on the product FAQ.', icon: MessageCircle, action: 'Open the Help chat' },
+      { title: 'Publishing question', text: 'Share the destination and status so the workspace owner can understand your question.', icon: ClipboardList },
     ],
-    callout: { title: 'Workspace support contact', text: 'Owner or support team: [OWNER NAME — fill in]. Email: [SUPPORT EMAIL — fill in]. Phone: [PHONE — fill in, if offered]. Business address: [ADDRESS — fill in, if applicable]. Support hours: [FILL IN].', icon: Mail },
+    callout: { title: 'Workspace support details', text: 'Owner or support team: [OWNER NAME — fill in]. Email: [SUPPORT EMAIL — fill in]. Phone: [PHONE — fill in, if offered]. Business address: [ADDRESS — fill in, if applicable]. Support hours: [FILL IN].', icon: Mail },
   },
   '/help': {
-    title: 'Make your next post with confidence.',
-    description: 'A quick walkthrough from the first note to a checked publishing result.',
+    kind: 'help',
     eyebrow: 'Help center',
+    title: 'From first idea to follow-through.',
+    description: 'Use this quick path to create, save, connect, and track your content.',
     steps: [
       { title: 'Start with a topic', text: 'Add an idea to the To-do List, or open Create Post and write your notes in Your idea.', icon: Lightbulb },
-      { title: 'Write for each destination', text: 'Select one or more platforms. Generate a starting version when available, then edit each platform tab and review its preview.', icon: PenLine },
-      { title: 'Save and pick it up later', text: 'Your editor autosaves as you work. Select Save draft to save deliberately; find it later in Drafts. Copy or export text when you need it elsewhere.', icon: FileText },
-      { title: 'Connect your publishing account', text: 'Open Connected Platforms. To add WordPress, enter an HTTPS site URL and request approval. Once approved, connect with your WordPress username and application password.', icon: Plug },
-      { title: 'Review, approve, and track', text: 'Check each version and its readiness guidance. Choose Publish or Schedule post, review the selected versions, and approve. Follow per-destination results in Publishing History; scheduled items can also be reviewed in Calendar.', icon: FileCheck2 },
+      { title: 'Shape platform versions', text: 'Select one or more destinations. Create a starting draft, edit each version, and review how it will appear.', icon: PenLine },
+      { title: 'Save and continue later', text: 'The editor autosaves as you work. Choose Save draft to save explicitly, then reopen it in Drafts. Copy or export text when useful.', icon: FileText },
+      { title: 'Connect a publishing site', text: 'Open Connected Platforms, enter the site address, and request approval. After approval, follow the prompts to connect a site you are authorized to manage.', icon: Plug },
+      { title: 'Approve and track', text: 'Review each version and its guidance. Choose Publish or Schedule post, approve the selected content, then follow results in Publishing History. Scheduled items also appear in Calendar.', icon: FileCheck2 },
     ],
-    callout: { title: 'A careful publishing habit', text: 'If a result needs attention, read its status and message in Publishing History, then verify the post at its destination before retrying.', icon: CheckCircle2 },
+    callout: { title: 'Keep your publishing history close', text: 'Publishing History brings each destination’s activity and status together so you can follow your posts.', icon: CheckCircle2 },
   },
   '/terms-and-conditions': {
-    title: 'Terms and Conditions',
-    description: `A plain-language draft for using ${config.name}. Owner and legal review details are listed below.`,
+    kind: 'terms',
     eyebrow: 'Service terms · Draft',
+    title: 'Terms and Conditions',
+    description: `A plain-language draft for using ${config.name}. Owner and legal review details are clearly marked.`,
     sections: [
       { title: 'Using the service', text: `Use ${config.name} lawfully and only with accounts, sites, and content you are authorized to manage. Keep your sign-in details secure and notify the service operator if you suspect unauthorized access.`, icon: ShieldCheck },
-      { title: 'Your content and review', text: 'You remain responsible for content you create, upload, schedule, or publish. Review text, AI-assisted suggestions, facts, media, links, destination, and timing before approving a post. Follow the rules and terms of each connected platform.', icon: FileText },
-      { title: 'Connected platforms and publishing', text: 'When you connect a platform, you authorize the service to use that connection to provide the selected workflow. Platform terms, permissions, limits, and availability also apply. Review scheduled posts and verify important publishing activity at the destination.', icon: Plug },
-      { title: 'Service updates', text: 'Features and availability may change as the service is maintained. Keep copies of content that is important to you. The operator will publish updates to these terms with an effective date.', icon: Clock3 },
+      { title: 'Your content and review', text: 'You remain responsible for content you create, upload, schedule, or publish. Review your writing, suggestions, facts, media, links, destination, and timing before approving a post. Follow the terms that apply to your connected accounts.', icon: FileText },
+      { title: 'Connected accounts and publishing', text: 'When you connect an account, you authorize the service to use it for the workflow you select. Review your scheduled posts and publishing activity in the workspace and at your chosen destination.', icon: Plug },
+      { title: 'Updates to these terms', text: 'The operator may update these terms. Updated terms will include an effective date and be available to users.', icon: Clock3 },
     ],
-    callout: { title: 'Details for the service owner and counsel', text: 'Legal entity and operator: [FILL IN]. Governing law and jurisdiction: [FILL IN]. Dispute process and venue: [FILL IN]. Warranty and liability terms: [OWNER/COUNSEL REVIEW REQUIRED]. Effective date: [YYYY-MM-DD]. Terms contact: [EMAIL OR POSTAL ADDRESS — fill in].', icon: Scale },
+    callout: { title: 'Owner and counsel review', text: 'Legal entity and operator: [FILL IN]. Governing law and jurisdiction: [FILL IN]. Dispute process and venue: [FILL IN]. Warranty and liability terms: [OWNER/COUNSEL REVIEW REQUIRED]. Effective date: [YYYY-MM-DD]. Terms contact: [EMAIL OR POSTAL ADDRESS — fill in].', icon: Scale },
   },
   '/privacy-policy': {
-    title: 'Privacy Policy',
-    description: `A product-specific overview of information handled by ${config.name}, with deployment details for the owner to complete.`,
+    kind: 'privacy',
     eyebrow: 'Privacy · Draft',
+    title: 'Privacy Policy',
+    description: `A clear overview of information used by ${config.name}, with a few details for the owner to complete.`,
     sections: [
-      { title: 'Information used in the workspace', text: 'The app handles ideas, drafts, platform settings, connected account details, publishing activity, and service-usage counters. Help chat history is kept in the browser where it is used; Clear chat removes that local history. In hosted use, the browser stores the sign-in session, and Supabase provides GitHub sign-in and database storage for account-linked workspace data. Hosted Help sends your question and up to four prior user messages to prepare an answer.', icon: ClipboardList },
-      { title: 'AI and connected services', text: 'When hosted AI features are used, relevant prompts and content are sent to the configured AI service. The project identifies Groq as the primary provider and Gemini as a fallback after retryable failures. WordPress connection details are sent to the service API; the application password is stored in server-side credentials storage and removed when the account is disconnected. Approved WordPress content is sent to the connected site.', icon: Sparkles },
-      { title: 'Storage and your choices', text: 'Workspace storage depends on the installation: local demonstration data is kept in browser storage, while hosted workspaces use their configured Supabase project. Production hosting provider and data locations: [OWNER TO FILL IN]. Retention periods and backup schedule: [OWNER TO FILL IN]. To request access, correction, export, or deletion, contact: [PRIVACY CONTACT — fill in].', icon: ShieldCheck },
+      { title: 'Information you provide', text: 'To provide your workspace, the service uses account details, ideas, drafts, destination settings, connected account details, publishing activity, and service usage records. Saved Help chat history can be cleared with Clear chat. When you ask the Help guide a question, your message and up to four earlier messages you sent are used to prepare an answer.', icon: ClipboardList },
+      { title: 'Writing assistance and publishing', text: 'When you request writing assistance, the relevant request and content are shared with the service providers that prepare suggestions. When you connect a publishing destination, the account details you provide are used to maintain that connection. Content you approve is sent to the destination you select. Provider names and roles: [OWNER TO CONFIRM AND FILL IN].', icon: Sparkles },
+      { title: 'Your choices and information requests', text: 'You can edit or remove drafts, clear saved Help chat history, and disconnect a publishing account. Contact the owner to request access, correction, export, or deletion of your information. Information storage location and retention period: [OWNER TO FILL IN]. Privacy contact: [FILL IN].', icon: ShieldCheck },
     ],
-    callout: { title: 'Owner details to complete', text: 'Privacy contact name: [FILL IN]. Email and postal address: [FILL IN]. Hosting provider, AI and other processors: [VERIFY AGAINST DEPLOYMENT]. Data locations and retention periods: [FILL IN]. Access, correction, export, deletion, and privacy-rights process: [OWNER/COUNSEL TO COMPLETE]. Effective date: [YYYY-MM-DD].', icon: Mail },
+    flow: [
+      { title: 'Workspace', text: 'Ideas, drafts, settings, and publishing records.', icon: ClipboardList },
+      { title: 'Account details', text: 'Used to provide sign-in and associate your workspace activity.', icon: ShieldCheck },
+      { title: 'Writing requests', text: 'The relevant content is used to prepare writing suggestions.', icon: Sparkles },
+      { title: 'Publishing destinations', text: 'Connected account details and approved content go to your selected destination.', icon: Plug },
+    ],
+    callout: { title: 'Privacy details for the owner to complete', text: 'Owner or legal entity: [FILL IN]. Privacy contact name and email: [FILL IN]. Service providers and their roles: [CONFIRM AND FILL IN]. Information storage location and retention period: [FILL IN]. How to request access, correction, export, or deletion: [FILL IN]. Applicable privacy rights and contact: [OWNER/COUNSEL TO COMPLETE]. Effective date: [YYYY-MM-DD].', icon: Mail },
   },
 }
 
@@ -103,51 +120,89 @@ export default function InfoPage() {
   const CalloutIcon = page.callout?.icon
 
   return (
-    <div className="info-page">
+    <div className={`info-page info-page-${page.kind}`}>
       <div className="info-hero">
         <span className="info-eyebrow">{page.eyebrow}</span>
         <PageHeader title={page.title} description={page.description} />
       </div>
 
-      {page.cards && (
-        <div className="info-card-grid">
-          {page.cards.map(({ title, text, icon: Icon }, index) => (
-            <article className="card info-feature-card" key={title}>
-              <span className="info-icon" aria-hidden="true"><Icon size={20} /></span>
-              <span className="info-card-index">0{index + 1}</span>
-              <h2>{title}</h2>
-              <p>{text}</p>
+      {page.kind === 'about' && page.flow && (
+        <section className="about-workflow" aria-label="Content workflow">
+          {page.flow.map(({ title, text, icon: Icon }, index) => (
+            <div className="about-flow-step" key={title}>
+              <span className="about-flow-icon"><Icon size={22} /></span>
+              <span className="about-flow-count">0{index + 1}</span>
+              <h2>{title}</h2><p>{text}</p>
+              {index < page.flow!.length - 1 && <ArrowRight className="about-flow-arrow" size={20} aria-hidden="true" />}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {page.kind === 'contact' && page.cards && (
+        <div className="contact-options">
+          {page.cards.map(({ title, text, icon: Icon, href, action }) => (
+            <article className="contact-option" key={title}>
+              <span className="contact-option-icon"><Icon size={21} /></span>
+              <h2>{title}</h2><p>{text}</p>
+              {href ? <Link to={href}>{action}<ArrowRight size={15} /></Link> : action && <span className="contact-option-hint">{action}</span>}
             </article>
           ))}
         </div>
       )}
 
-      {page.steps && (
-        <ol className="info-steps">
+      {page.kind === 'help' && page.steps && (
+        <ol className="help-walkthrough">
           {page.steps.map(({ title, text, icon: Icon }, index) => (
-            <li className="card info-step-card" key={title}>
-              <span className="info-step-number">{index + 1}</span>
-              <span className="info-icon" aria-hidden="true"><Icon size={19} /></span>
-              <div><h2>{title}</h2><p>{text}</p></div>
-              {index < page.steps!.length - 1 && <ArrowRight className="info-step-arrow" size={17} aria-hidden="true" />}
+            <li className="help-step" key={title}>
+              <div className="help-step-rail"><span>{index + 1}</span>{index < page.steps!.length - 1 && <i />}</div>
+              <article className="help-step-body">
+                <span className="help-step-icon"><Icon size={19} /></span>
+                <div><h2>{title}</h2><p>{text}</p></div>
+              </article>
             </li>
           ))}
         </ol>
       )}
 
-      {page.sections && (
-        <div className="info-sections">
-          {page.sections.map(({ title, text, icon: Icon }) => (
-            <article className="card info-detail-card" key={title}>
-              {Icon && <span className="info-icon" aria-hidden="true"><Icon size={19} /></span>}
-              <div><h2>{title}</h2><p>{text}</p></div>
-            </article>
+      {page.kind === 'terms' && page.sections && (
+        <div className="terms-document">
+          {page.sections.map(({ title, text, icon: Icon }, index) => (
+            <section className="terms-clause" key={title}>
+              <span className="terms-clause-number">{String(index + 1).padStart(2, '0')}</span>
+              <div className="terms-clause-copy">
+                {Icon && <span className="terms-clause-icon"><Icon size={17} /></span>}
+                <h2>{title}</h2><p>{text}</p>
+              </div>
+            </section>
           ))}
         </div>
       )}
 
+      {page.kind === 'privacy' && page.sections && (
+        <div className="privacy-layout">
+          <div className="privacy-sections">
+            {page.sections.map(({ title, text, icon: Icon }) => (
+              <section className="privacy-section" key={title}>
+                {Icon && <span className="privacy-section-icon"><Icon size={18} /></span>}
+                <div><h2>{title}</h2><p>{text}</p></div>
+              </section>
+            ))}
+          </div>
+          {page.flow && <aside className="privacy-flow">
+            <span className="info-eyebrow">Your information</span>
+            <h2>Information used to support your work</h2>
+            {page.flow.map(({ title, text, icon: Icon }) => (
+              <div className="privacy-flow-node" key={title}>
+                <span><Icon size={18} /></span><div><strong>{title}</strong><p>{text}</p></div>
+              </div>
+            ))}
+          </aside>}
+        </div>
+      )}
+
       {page.callout && (
-        <aside className="info-callout">
+        <aside className={`info-callout info-callout-${page.kind}`}>
           <span className="info-callout-icon" aria-hidden="true">{CalloutIcon && <CalloutIcon size={20} />}</span>
           <div><h2>{page.callout.title}</h2><p>{page.callout.text}</p></div>
         </aside>
