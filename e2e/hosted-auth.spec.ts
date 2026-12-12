@@ -257,13 +257,39 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   await expect(page.getByRole('link', { name: 'Change password on GitHub' })).toBeVisible()
   await page.reload()
   await expect(username).toHaveValue('studio-creator')
-  await page.route('**/auth/v1/logout', (route) => route.fulfill({ status: 204 }))
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  let logoutRequests = 0
+  await page.route('**/auth/v1/logout', (route) => {
+    logoutRequests++
+    return route.fulfill({ status: 204 })
+  })
+  const desktopViewport = page.viewportSize()!
+  const main = page.getByRole('main')
+  const signOutSection = main.locator('section').last()
+  const settingsSignOut = signOutSection.getByRole('button', { name: 'Sign out', exact: true })
+  const confirmation = page.getByRole('dialog', { name: 'Sign out?' })
+  await expect(page.locator('.sign-out-button')).toBeVisible()
+  for (const viewport of [desktopViewport, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport)
+    await expect(main.getByRole('heading', { name: 'Sign out', exact: true })).toHaveCount(1)
+    await expect(signOutSection.getByRole('heading', { name: 'Sign out' })).toBeVisible()
+    await settingsSignOut.scrollIntoViewIfNeeded()
+    await expect(settingsSignOut).toBeInViewport()
+    await settingsSignOut.click()
+    await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(confirmation).toBeHidden()
+    await expect(page).toHaveURL(/\/settings$/)
+    await expect(username).toHaveValue('studio-creator')
+    expect(logoutRequests).toBe(0)
+  }
+  await settingsSignOut.click()
   await page
     .getByRole('dialog', { name: 'Sign out?' })
     .getByRole('button', { name: 'Sign out' })
     .click()
   await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
+  await expect(settingsSignOut).toHaveCount(0)
+  expect(logoutRequests).toBe(1)
+  await page.setViewportSize(desktopViewport)
   await page.goto(
     '/auth/callback#access_token=test-github&refresh_token=test-refresh&expires_in=3600',
   )

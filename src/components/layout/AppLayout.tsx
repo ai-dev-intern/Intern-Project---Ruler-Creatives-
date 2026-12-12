@@ -306,7 +306,7 @@ export default function AppLayout() {
           </div>
         </header>
         <main id="main-content" className="main-content">
-          <Outlet />
+          <Outlet context={{ openSignOut: () => setSignOutOpen(true) }} />
         </main>
         <footer className="site-footer">
           <nav aria-label="Information and policies">

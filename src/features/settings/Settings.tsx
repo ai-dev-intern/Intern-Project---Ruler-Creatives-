@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Save } from 'lucide-react'
+import { LogOut, Save } from 'lucide-react'
+import { useOutletContext } from 'react-router'
 import { Card, CardHead, Field, PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/stores/workspace'
@@ -20,6 +21,7 @@ const schema = z.object({
 export default function Settings() {
   const workspace = useWorkspace()
   const { session } = useAuth()
+  const { openSignOut } = useOutletContext<{ openSignOut: () => void }>()
   const user = session?.user
   const githubName = githubProfileName(user)
   const email = user?.email
@@ -229,6 +231,15 @@ export default function Settings() {
           <span className="row-main">Create a post</span>
           <kbd>Alt / Option + Shift + N</kbd>
         </div>
+      </Card>
+      <Card className="settings-card">
+        <CardHead
+          title="Sign out"
+          description={session ? undefined : 'This workspace has no signed-in account.'}
+        />
+        <Button type="button" variant="outline" disabled={!session} onClick={openSignOut}>
+          <LogOut size={16} /> Sign out
+        </Button>
       </Card>
     </div>
   )
