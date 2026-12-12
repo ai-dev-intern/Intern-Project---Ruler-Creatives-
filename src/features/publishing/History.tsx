@@ -31,6 +31,7 @@ export default function History() {
   const rows = resource.data?.filter(
     (item) =>
       isBusinessPlatform(item.platform) === business &&
+      (item.platform === 'blog' || !item.simulated) &&
       (filter === 'All statuses' || filter === item.status),
   )
   async function retry(id: string) {

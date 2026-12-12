@@ -88,6 +88,19 @@ export function createMockAdapter(
     repo.save({ ...db, accounts: db.accounts.map((item) => (item.id === id ? account : item)) })
     return account
   }
+  function publishingAccount(
+    draft: Draft,
+    platform: Draft['selected'][number],
+    db: ReturnType<typeof repo.read>,
+  ) {
+    const version = draft.versions[platform]
+    return db.accounts.find(
+      (item) =>
+        item.platform === platform &&
+        (platform !== 'blog' || item.detail === version.destination) &&
+        (version.accountId ? item.id === version.accountId : item.connected),
+    )
+  }
   function submit(input: PublishRequest, scenario: Scenario, scheduled: boolean) {
     if (!input.approved || !input.draft.selected.length)
       throw new ServiceError(400, 'Approve at least one platform to continue.')
@@ -96,14 +109,7 @@ export function createMockAdapter(
     const db = repo.read()
     const history: Publication[] = input.draft.selected.map((platform) => {
       const version = input.draft.versions[platform]
-      const accounts = db.accounts.filter(
-        (item) =>
-          item.platform === platform &&
-          (platform !== 'blog' || item.detail === version.destination),
-      )
-      const account = version.accountId
-        ? accounts.find((item) => item.id === version.accountId)
-        : accounts.find((item) => item.connected)
+      const account = publishingAccount(input.draft, platform, db)
       const validation = assess(platform, version, input.linkedinLimit).checks.find(
         (item) => item.blocking && !item.ok,
       )
@@ -212,7 +218,23 @@ export function createMockAdapter(
         }),
       history: () => request('GET', '/publishing/history', null, () => repo.read().history),
       publish: (input) =>
-        request('POST', '/publishing', input, (scenario) => submit(input, scenario, false)),
+        request('POST', '/publishing', input, (scenario) => {
+          const { draft } = input
+          if (!input.approved || !draft.selected.length)
+            throw new ServiceError(400, 'Approve at least one platform to continue.')
+          const db = repo.read()
+          const draftDestinations = draft.selected.filter(
+            (platform) => platform !== 'blog' && !publishingAccount(draft, platform, db)?.connected,
+          )
+          if (draftDestinations.length) saveDraft({ ...draft, selected: draftDestinations })
+          const selected = draft.selected.filter(
+            (platform) => !draftDestinations.includes(platform),
+          )
+          const publications = selected.length
+            ? submit({ ...input, draft: { ...draft, selected } }, scenario, false)
+            : []
+          return { publications, savedAsDraft: draftDestinations.length > 0 }
+        }),
       retry: (id) =>
         request('POST', '/publishing/:id/retry', { id }, () =>
           revise(id, (item, accounts) => {

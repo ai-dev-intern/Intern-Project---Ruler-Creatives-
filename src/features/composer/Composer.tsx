@@ -104,17 +104,19 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
   const [busy, setBusy] = useState('')
   const [pending, setPending] = useState<'publish' | 'schedule' | null>(null)
   const [approved, setApproved] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [scheduled, setScheduled] = useState('')
   const [readiness, setReadiness] = useState<Partial<Record<Platform, Readiness>>>({})
   const [previous, setPrevious] = useState<GenerationChange[]>([])
   const revision = useRef(0)
   const saved = useRef(existing ? initial.updatedAt : '')
-  const { current: autosave } = useRef<{ pending?: Draft }>({})
+  const { current: autosave } = useRef<{ pending?: Draft; inFlight?: Promise<void> }>({})
   const accounts = useResource(services.platforms.list)
   const { name, linkedinLimit } = useWorkspace()
   const flags = useDeveloper((state) => state.flags)
   const navigate = useNavigate()
   const version = draft.versions[active]
+  const submitting = busy === 'submit'
   const update = (patch: Partial<Draft>) =>
     setDraft((state) => ({
       ...state,
@@ -134,12 +136,15 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
     try {
       await action()
     } catch (error) {
-      notifyError(error)
+      if (label === 'submit')
+        setSubmitError(error instanceof Error ? error.message : 'Something went wrong.')
+      else notifyError(error)
     } finally {
       setBusy('')
     }
   }
   useEffect(() => {
+    if (submitting) return
     if (draft === initial || draft.updatedAt === saved.current) return
     if (
       !draft.idea.trim() &&
@@ -152,7 +157,8 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
     const timer = setTimeout(() => {
       setSync('Saving…')
       const service = saved.current ? services.content.update : services.drafts.save
-      void service(draft)
+      autosave.inFlight = Promise.resolve(autosave.inFlight)
+        .then(() => (current ? service(draft) : undefined))
         .then(() => {
           if (current) {
             saved.current = draft.updatedAt
@@ -168,7 +174,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       current = false
       clearTimeout(timer)
     }
-  }, [autosave, draft, initial])
+  }, [autosave, draft, initial, submitting])
   useEffect(
     () => () => {
       const pending = autosave.pending
@@ -239,11 +245,13 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
     })
   }
   function openApproval(action: 'publish' | 'schedule') {
+    setSubmitError('')
     setApproved(false)
     setPending(action)
   }
   function submit() {
-    if (!pending || !approved) return
+    if (!pending || !approved || submitting) return
+    setSubmitError('')
     void run('submit', async () => {
       const input = {
         draft,
@@ -251,28 +259,37 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
         linkedinLimit,
         scheduledFor: scheduled ? new Date(scheduled).toISOString() : undefined,
       }
+      await autosave.inFlight
       await services.publishing.approve(input)
-      const results =
+      const { publications: results, savedAsDraft } =
         pending === 'publish'
           ? await services.publishing.publish(input)
-          : await services.scheduling.schedule(input)
+          : { publications: await services.scheduling.schedule(input), savedAsDraft: false }
+      if (savedAsDraft) {
+        saved.current = draft.updatedAt
+        autosave.pending = undefined
+        notify(
+          'Saved as draft. Connect an account with publishing permission to publish this post.',
+        )
+      }
       const failures = results.filter((item) => item.status === 'Failed').length
-      notify(
-        failures
-          ? results.length -
-              failures +
-              ' succeeded, ' +
-              failures +
-              ' failed. See publishing history.'
-          : pending === 'publish'
-            ? config.mock
-              ? 'Simulated publishing complete.'
-              : 'Publishing complete.'
-            : 'Posts scheduled.',
-        failures ? 'error' : 'success',
-      )
+      if (results.length)
+        notify(
+          failures
+            ? results.length -
+                failures +
+                ' succeeded, ' +
+                failures +
+                ' failed. See publishing history.'
+            : pending === 'publish'
+              ? config.mock
+                ? 'Simulated publishing complete.'
+                : 'Publishing complete.'
+              : 'Posts scheduled.',
+          failures ? 'error' : 'success',
+        )
       setPending(null)
-      void navigate('/history')
+      void navigate(savedAsDraft && !results.length ? '/drafts' : '/history')
     })
   }
   const hasContent =
@@ -575,6 +592,11 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
             />{' '}
             I reviewed and approve these versions.
           </label>
+          {submitError && (
+            <p role="alert" className="text-danger">
+              {submitError}
+            </p>
+          )}
           <div className="dialog-actions">
             <Button
               type="button"

@@ -54,7 +54,7 @@ describe('mock service workflow', () => {
       selected: [...platforms],
     })
     select('Partial publishing failure')
-    const results = await services.publishing.publish({
+    const { publications: results } = await services.publishing.publish({
       draft,
       approved: true,
       linkedinLimit: 3000,

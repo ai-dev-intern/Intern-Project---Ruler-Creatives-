@@ -1,5 +1,87 @@
 import { expect, test } from '@playwright/test'
 
+test('saves disconnected LinkedIn to Drafts and publishes the selected Blog version', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const key = 'contentstudio.database.v1'
+    const db = JSON.parse(localStorage.getItem(key)!)
+    db.accounts.find((account: { platform: string }) => account.platform === 'linkedin').connected =
+      false
+    db.history.push({
+      id: 'legacy-linkedin-simulation',
+      platform: 'linkedin',
+      status: 'Published',
+      simulated: true,
+      title: 'Older LinkedIn simulation',
+    })
+    localStorage.setItem(key, JSON.stringify(db))
+  })
+  await page.goto('/create')
+  await page.getByLabel('Your idea').fill('Draft fallback browser check')
+  await page.getByRole('checkbox', { name: 'LinkedIn' }).check()
+  await page.getByLabel('Opening hook').fill('LinkedIn draft browser check')
+  await page.getByLabel('Main post').fill('This post should stay editable.')
+  await page.getByLabel('Attach image').setInputFiles({
+    name: 'draft-image.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7i8AAAAASUVORK5CYII=',
+      'base64',
+    ),
+  })
+  await expect(page.getByText('draft-image.png')).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Blog' }).check()
+  await page.getByLabel('Article title').fill('Blog publish browser check')
+  await page.getByLabel('URL slug').fill('blog-publish-browser-check')
+  await page.getByLabel('Article body').fill('This article should publish normally.')
+  await page.getByRole('button', { name: 'Simulate publish' }).click()
+  await page.getByRole('checkbox', { name: /I reviewed/ }).check()
+  await page.getByRole('button', { name: 'Confirm simulated publish' }).click()
+
+  await expect(
+    page.getByText(
+      'Saved as draft. Connect an account with publishing permission to publish this post.',
+    ),
+  ).toBeVisible()
+  const blog = page.locator('.history-row').filter({ hasText: 'Blog publish browser check' })
+  await expect(blog.getByText('Simulated published')).toBeVisible()
+  await expect(page.getByText('LinkedIn draft browser check')).toHaveCount(0)
+  await expect(page.getByText('Older LinkedIn simulation')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Drafts', exact: true }).click()
+  await page.getByRole('link', { name: 'Draft fallback browser check' }).click()
+  await expect(page.getByRole('checkbox', { name: 'LinkedIn' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Blog' })).not.toBeChecked()
+  await expect(page.getByLabel('Main post')).toHaveValue('This post should stay editable.')
+  await expect(page.getByText('draft-image.png')).toBeVisible()
+  await page.getByLabel('Main post').fill('This draft was edited after reopening.')
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  await expect(page.getByText('Draft saved.', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Main post')).toHaveValue('This draft was edited after reopening.')
+
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'contentstudio.database.v1') throw new Error('Could not save the draft.')
+      original.call(this, key, value)
+    }
+  })
+  await page.getByRole('button', { name: 'Simulate publish' }).click()
+  await page.getByRole('checkbox', { name: /I reviewed/ }).check()
+  await page.getByRole('button', { name: 'Confirm simulated publish' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Could not save the draft.')
+  await expect(page).toHaveURL(/\/create\?draft=/)
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Simulate publish' }).click()
+  await page.getByRole('checkbox', { name: /I reviewed/ }).check()
+  await page.getByRole('button', { name: 'Confirm simulated publish' }).click()
+  await expect(page).toHaveURL(/\/drafts$/)
+  await expect(page.getByText('Simulated publishing complete.')).toHaveCount(0)
+})
+
 test('dashboard to independent versions and simulated publishing', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()

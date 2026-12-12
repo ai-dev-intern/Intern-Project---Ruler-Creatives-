@@ -21,6 +21,10 @@ export type PublishRequest = {
   linkedinLimit: number
   scheduledFor?: string
 }
+export type PublishResult = {
+  publications: Publication[]
+  savedAsDraft: boolean
+}
 export interface ContentService {
   update(draft: Draft): Promise<Draft>
 }
@@ -61,7 +65,7 @@ export interface PlatformService {
 }
 export interface PublishingService {
   approve(input: PublishRequest): Promise<void>
-  publish(input: PublishRequest): Promise<Publication[]>
+  publish(input: PublishRequest): Promise<PublishResult>
   history(): Promise<Publication[]>
   retry(id: string): Promise<Publication>
 }

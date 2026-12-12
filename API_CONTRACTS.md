@@ -15,7 +15,7 @@ The source of truth is [contracts.ts](src/services/api/contracts.ts), supported 
 | DraftService      | DELETE /drafts/:id                      | Draft ID in route                   | Empty                   |
 | DraftService      | POST /drafts/:id/duplicate              | Draft ID in route                   | Draft                   |
 | PublishingService | POST /approval                          | Explicit approval with draft        | Approval expiry         |
-| PublishingService | POST /publishing                        | Approved PublishRequest             | Publication[]           |
+| PublishingService | POST /publishing                        | Approved PublishRequest             | PublishResult (publications, savedAsDraft) |
 | PublishingService | GET /publishing/history                 | —                                   | Publication[]           |
 | PublishingService | POST /publishing/:id/retry              | Confirmed failed publication        | Publication             |
 | SchedulingService | POST /scheduling                        | Approved request with future ISO date | Publication[]         |

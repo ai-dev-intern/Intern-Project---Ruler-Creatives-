@@ -137,8 +137,14 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
   assert(publishAt.getTime() < Date.now() + 366 * 24 * 60 * 60 * 1000, 'Schedule posts less than a year ahead.')
   const versions = draft.versions as Record<string, Record<string, unknown>>
   const entries = []
+  const draftDestinations = []
   for (const platform of draft.selected as string[]) {
     assert(['linkedin', 'reddit', 'blog'].includes(platform), 'Unsupported publishing destination.')
+    // WordPress is currently the only live publisher supported by the worker.
+    if (!scheduled && platform !== 'blog') {
+      draftDestinations.push(platform)
+      continue
+    }
     const version = versions?.[platform]
     assert(version && Object.values(version).some((value) => typeof value === 'string' && value.trim()), 'Add content before publishing.')
     const accountId = await accountFor(
@@ -159,9 +165,19 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
         draft_id: draftId,
         content_hash: approvalHash,
       },
-      simulated: platform !== 'blog',
+      simulated: scheduled && platform !== 'blog',
     })
   }
+  if (draftDestinations.length) {
+    try {
+      await saveDraft(userId, { ...draft, selected: draftDestinations })
+    } catch (error) {
+      if ((error as { status?: number }).status !== 500) throw error
+      throw Object.assign(new Error('Could not save the draft.'), { status: 503 })
+    }
+  }
+  const savedAsDraft = draftDestinations.length > 0
+  if (!entries.length) return { publications: [], savedAsDraft }
   const { data, error } = await admin.rpc('create_publication_batch', {
     p_user_id: userId,
     p_entries: entries,
@@ -176,7 +192,7 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
   const { data: updated, error: readError } = await admin
     .from('publishing_history').select('*').eq('user_id', userId).in('id', ids)
   if (readError) throw Object.assign(new Error('Publication was queued but its status could not be loaded.'), { status: 503 })
-  return (updated ?? []).map((item) => toPublication(item))
+  return { publications: (updated ?? []).map((item) => toPublication(item)), savedAsDraft }
 }
 
 async function handle(userId: string, method: string, path: string, body: Record<string, unknown> = {}) {
@@ -237,7 +253,8 @@ async function handle(userId: string, method: string, path: string, body: Record
   }
   if (method === 'POST' && path === '/approval') return recordApproval(userId, body)
   if (method === 'POST' && path === '/publishing') return createBatch(userId, body, false)
-  if (method === 'POST' && path === '/scheduling') return createBatch(userId, body, true)
+  if (method === 'POST' && path === '/scheduling')
+    return (await createBatch(userId, body, true)).publications
   if (method === 'GET' && path === '/publishing/history') {
     const { data, error } = await admin.from('publishing_history').select('*').eq('user_id', userId).order('created_at', { ascending: false })
     if (error) throw Object.assign(new Error('Could not load publishing history.'), { status: 500 })
