@@ -200,8 +200,12 @@ async function createUserSubmission(userId: string, kind: 'feedback' | 'complain
   if (kind === 'feedback') {
     assert(Number.isInteger(body.rating) && Number(body.rating) >= 1 && Number(body.rating) <= 5, 'Choose a rating from 1 to 5.')
     assert(typeof body.suggestion === 'string' && body.suggestion.trim().length >= 5 && body.suggestion.length <= 2000, 'Add a suggestion between 5 and 2000 characters.')
+    assert(typeof body.dashboardConsent === 'boolean', 'Choose whether you agree to dashboard display.')
     row.rating = body.rating
     row.description = body.suggestion.trim()
+    row.dashboard_consent = body.dashboardConsent
+    row.published_at = body.dashboardConsent ? new Date().toISOString() : null
+    row.published_by = body.dashboardConsent ? userId : null
   } else {
     assert(['Publishing', 'Account access', 'Content', 'Other'].includes(String(body.issue)), 'Choose an issue type.')
     assert(typeof body.description === 'string' && body.description.trim().length >= 10 && body.description.length <= 5000, 'Describe the issue in 10 to 5000 characters.')
@@ -224,7 +228,7 @@ async function createUserSubmission(userId: string, kind: 'feedback' | 'complain
 async function listUserSubmissions(userId: string) {
   if (!isWorkspaceReviewer(userId)) return { canReview: false, submissions: [] }
   const { data, error } = await admin.from('user_submissions')
-    .select('id,kind,rating,issue,description,contact_name,contact_email,created_at')
+    .select('id,kind,rating,issue,description,contact_name,contact_email,dashboard_consent,published_at,created_at')
     .order('created_at', { ascending: false })
     .limit(200)
   if (error) throw Object.assign(new Error('Could not load submissions.'), { status: 503 })
@@ -238,9 +242,47 @@ async function listUserSubmissions(userId: string) {
       description: item.description,
       contactName: item.contact_name ?? undefined,
       contactEmail: item.contact_email ?? undefined,
+      dashboardConsent: item.dashboard_consent,
+      publishedAt: item.published_at ?? undefined,
       createdAt: item.created_at,
     })),
   }
+}
+
+async function publishUserFeedback(userId: string, id: string, published: unknown) {
+  assert(isWorkspaceReviewer(userId), 'This action is available to workspace reviewers.', 403)
+  assert(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id), 'Invalid feedback reference.')
+  assert(typeof published === 'boolean', 'Choose whether to publish this feedback.')
+  const { data, error } = await admin.from('user_submissions')
+    .update({
+      published_at: published ? new Date().toISOString() : null,
+      published_by: published ? userId : null,
+    })
+    .eq('id', id)
+    .eq('kind', 'feedback')
+    .eq('dashboard_consent', true)
+    .select('id')
+    .maybeSingle()
+  if (error) throw Object.assign(new Error('Could not update the published feedback.'), { status: 503 })
+  if (!data) throw Object.assign(new Error('This feedback was not shared for dashboard display.'), { status: 404 })
+  return { id: data.id, published }
+}
+
+async function listPublishedFeedback() {
+  const { data, error } = await admin.from('user_submissions')
+    .select('id,rating,description,published_at')
+    .eq('kind', 'feedback')
+    .eq('dashboard_consent', true)
+    .not('published_at', 'is', null)
+    .order('published_at', { ascending: false })
+    .limit(30)
+  if (error) throw Object.assign(new Error('Could not load published feedback.'), { status: 503 })
+  return (data ?? []).map((item) => ({
+    id: item.id,
+    rating: item.rating,
+    description: item.description,
+    publishedAt: item.published_at,
+  }))
 }
 
 async function handle(userId: string, method: string, path: string, body: Record<string, unknown> = {}) {
@@ -302,6 +344,10 @@ async function handle(userId: string, method: string, path: string, body: Record
   if (method === 'POST' && path === '/feedback') return createUserSubmission(userId, 'feedback', body)
   if (method === 'POST' && path === '/complaints') return createUserSubmission(userId, 'complaint', body)
   if (method === 'GET' && path === '/support/submissions') return listUserSubmissions(userId)
+  if (method === 'GET' && path === '/support/published-feedback') return listPublishedFeedback()
+  const publishFeedbackId = routeId(path, '/support/submissions/', '/publish')
+  if (method === 'POST' && publishFeedbackId)
+    return publishUserFeedback(userId, publishFeedbackId, body.published)
   if (method === 'POST' && path === '/approval') return recordApproval(userId, body)
   if (method === 'POST' && path === '/publishing') return createBatch(userId, body, false)
   if (method === 'POST' && path === '/scheduling')

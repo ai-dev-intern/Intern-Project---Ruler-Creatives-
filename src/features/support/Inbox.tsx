@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Flag, Inbox as InboxIcon, MessageSquareText, RefreshCw, Star } from 'lucide-react'
+import { Eye, EyeOff, Flag, Inbox as InboxIcon, MessageSquareText, RefreshCw, Star } from 'lucide-react'
 import { PageHeader, ResourceStatus } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { useResource } from '@/hooks/useResource'
@@ -9,7 +9,7 @@ import type { SupportSubmission } from '@/services/api/contracts'
 const dateTime = (value: string) =>
   new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
 
-function Submission({ item }: { item: SupportSubmission }) {
+function Submission({ item, busy, onTogglePublish }: { item: SupportSubmission; busy: boolean; onTogglePublish: (item: SupportSubmission) => void }) {
   const complaint = item.kind === 'complaint'
   return (
     <article className={`submission-item ${complaint ? 'submission-complaint' : 'submission-feedback'}`}>
@@ -37,6 +37,20 @@ function Submission({ item }: { item: SupportSubmission }) {
           </div>
         )}
         <small>Reference {item.id.slice(0, 8)}</small>
+        {!complaint && (
+          <div className="submission-publish-row">
+            {item.dashboardConsent ? (
+              <>
+                <span className={item.publishedAt ? 'submission-public-status is-public' : 'submission-public-status'}>
+                  {item.publishedAt ? 'Shown on dashboard' : 'Not shown on dashboard'}
+                </span>
+                <Button size="sm" variant="outline" disabled={busy} onClick={() => onTogglePublish(item)}>
+                  {item.publishedAt ? <><EyeOff size={14} /> Remove from dashboard</> : <><Eye size={14} /> Publish to dashboard</>}
+                </Button>
+              </>
+            ) : <span className="submission-public-status">Private · dashboard sharing was not approved</span>}
+          </div>
+        )}
       </div>
     </article>
   )
@@ -45,6 +59,8 @@ function Submission({ item }: { item: SupportSubmission }) {
 export default function Inbox() {
   const resource = useResource(services.submissions.inbox)
   const [filter, setFilter] = useState<'All' | 'Feedback' | 'Complaints'>('All')
+  const [busyId, setBusyId] = useState('')
+  const [actionError, setActionError] = useState('')
   const entries = resource.data?.submissions ?? []
   const rows = useMemo(
     () => entries.filter((item) => filter === 'All' || (filter === 'Feedback' ? item.kind === 'feedback' : item.kind === 'complaint')),
@@ -52,6 +68,20 @@ export default function Inbox() {
   )
   const feedbackCount = entries.filter((item) => item.kind === 'feedback').length
   const complaintCount = entries.length - feedbackCount
+
+  async function togglePublish(item: SupportSubmission) {
+    setBusyId(item.id)
+    setActionError('')
+    try {
+      if (item.publishedAt) await services.submissions.unpublishFeedback(item.id)
+      else await services.submissions.publishFeedback(item.id)
+      await resource.refresh()
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : 'Could not update dashboard feedback.')
+    } finally {
+      setBusyId('')
+    }
+  }
 
   return (
     <div className="flow support-inbox-page">
@@ -86,7 +116,8 @@ export default function Inbox() {
                 ))}
               </div>
             </div>
-            {rows.length ? rows.map((item) => <Submission key={item.id} item={item} />) : (
+            {actionError && <p className="support-error submission-action-error" role="alert">{actionError}</p>}
+            {rows.length ? rows.map((item) => <Submission key={item.id} item={item} busy={busyId === item.id} onTogglePublish={togglePublish} />) : (
               <div className="submission-empty">
                 <span><InboxIcon size={22} /></span>
                 <h3>{entries.length ? 'Nothing in this view yet' : 'Your inbox is ready'}</h3>

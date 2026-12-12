@@ -17,6 +17,7 @@ const ratings = [
 export default function Feedback() {
   const [rating, setRating] = useState(0)
   const [suggestion, setSuggestion] = useState('')
+  const [sharePublicly, setSharePublicly] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [savedId, setSavedId] = useState('')
@@ -31,7 +32,7 @@ export default function Feedback() {
     setBusy(true)
     setError('')
     try {
-      const result = await services.submissions.feedback({ rating, suggestion: suggestion.trim() })
+      const result = await services.submissions.feedback({ rating, suggestion: suggestion.trim(), dashboardConsent: sharePublicly })
       setSavedId(result.id)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'We could not save your feedback. Please try again.')
@@ -48,6 +49,7 @@ export default function Feedback() {
           <span className="support-eyebrow">Feedback saved</span>
           <h1>Thanks for helping us grow.</h1>
           <p>{config.mock ? 'Your rating and suggestion were saved in this browser’s demo workspace.' : 'Your rating and suggestion were saved with your workspace.'} Your reference is <strong>{savedId.slice(0, 8)}</strong>.</p>
+          <p className="support-success-note">{sharePublicly ? 'Your original suggestion and rating are now published in the dashboard carousel for workspace members.' : 'Your feedback remains private to the workspace reviewers.'}</p>
           <Link to="/">Back to your workspace <ArrowRight size={16} /></Link>
         </section>
       </div>
@@ -101,6 +103,18 @@ export default function Feedback() {
             placeholder="A small detail, a new idea, or something that made your day easier…"
           />
           <small>5 to 2,000 characters. Please leave out passwords and private account details.</small>
+        </label>
+
+        <label className="feedback-share-choice">
+          <input
+            type="checkbox"
+            checked={sharePublicly}
+            onChange={(event) => setSharePublicly(event.target.checked)}
+          />
+          <span>
+            <strong>Publish my words on the dashboard</strong>
+            <small>If selected, submitting this form publishes your exact suggestion and star rating for workspace members. Your name and contact details are never shown. Please leave out details you do not want displayed.</small>
+          </span>
         </label>
 
         {error && <p className="support-error" role="alert">{error}</p>}

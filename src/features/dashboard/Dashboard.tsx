@@ -36,6 +36,7 @@ import { isBusinessPlatform } from '@/constants/businessChannels'
 import { useAuth } from '@/app/AuthContext'
 import { accountUsername } from '@/services/auth'
 import { dateLabel } from '@/utils/content'
+import PublishedFeedbackCarousel from '@/features/support/PublishedFeedbackCarousel'
 
 const quick = [
   {
@@ -353,6 +354,7 @@ export default function Dashboard() {
           </Card>
         </div>
       )}
+      <PublishedFeedbackCarousel />
     </div>
   )
 }

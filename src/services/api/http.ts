@@ -1,6 +1,6 @@
 import { auth } from '@/services/auth'
 import { generateVersions } from '@/services/ai/generate'
-import { ServiceError, type Services } from './contracts'
+import { ServiceError, type PublishedFeedback, type Services, type SupportSubmission } from './contracts'
 
 /** Supabase Edge Function gateway; the browser sends only its public anon key and user JWT. */
 export function createGatewayAdapter(base: string, anonKey: string): Services {
@@ -39,7 +39,10 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
     submissions: {
       feedback: (input) => request('POST', '/feedback', input),
       complaint: (input) => request('POST', '/complaints', input),
-      inbox: () => request('GET', '/support/submissions'),
+      inbox: () => request<{ canReview: boolean; submissions: SupportSubmission[] }>('GET', '/support/submissions'),
+      publishFeedback: (id) => request<void>('POST', '/support/submissions/' + encodeURIComponent(id) + '/publish', { published: true }),
+      unpublishFeedback: (id) => request<void>('POST', '/support/submissions/' + encodeURIComponent(id) + '/publish', { published: false }),
+      published: () => request<PublishedFeedback[]>('GET', '/support/published-feedback'),
     },
     content: { update: (draft) => request('PUT', byId('/content', draft.id), draft) },
     drafts: {

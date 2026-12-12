@@ -154,6 +154,32 @@ export function createMockAdapter(
   return {
     submissions: {
       inbox: () => request('GET', '/support/submissions', null, () => ({ canReview: true, submissions: repo.read().submissions })),
+      publishFeedback: (id) =>
+        request('POST', '/support/submissions/:id/publish', { id }, () => {
+          const db = repo.read()
+          const submission = db.submissions.find((item) => item.id === id)
+          if (!submission || submission.kind !== 'feedback') throw new ServiceError(404, 'Feedback not found.')
+          if (!submission.dashboardConsent) throw new ServiceError(403, 'This user did not approve dashboard sharing.')
+          repo.save({
+            ...db,
+            submissions: db.submissions.map((item) => item.id === id ? { ...item, publishedAt: new Date().toISOString() } : item),
+          })
+        }),
+      unpublishFeedback: (id) =>
+        request('POST', '/support/submissions/:id/publish', { id }, () => {
+          const db = repo.read()
+          if (!db.submissions.some((item) => item.id === id && item.kind === 'feedback'))
+            throw new ServiceError(404, 'Feedback not found.')
+          repo.save({
+            ...db,
+            submissions: db.submissions.map((item) => item.id === id ? { ...item, publishedAt: undefined } : item),
+          })
+        }),
+      published: () => request('GET', '/support/published-feedback', null, () =>
+        repo.read().submissions
+          .filter((item) => item.kind === 'feedback' && item.dashboardConsent && item.publishedAt && item.rating)
+          .map((item) => ({ id: item.id, rating: item.rating!, description: item.description, publishedAt: item.publishedAt! })),
+      ),
       feedback: (input) =>
         request('POST', '/feedback', input, () => {
           if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5)
@@ -165,7 +191,7 @@ export function createMockAdapter(
           repo.save({
             ...db,
             submissions: [
-              { id, kind: 'feedback', rating: input.rating, description: input.suggestion.trim(), createdAt: new Date().toISOString() },
+              { id, kind: 'feedback', rating: input.rating, description: input.suggestion.trim(), dashboardConsent: input.dashboardConsent, publishedAt: input.dashboardConsent ? new Date().toISOString() : undefined, createdAt: new Date().toISOString() },
               ...db.submissions,
             ],
           })
