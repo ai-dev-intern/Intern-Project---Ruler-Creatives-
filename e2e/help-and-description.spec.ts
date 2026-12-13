@@ -44,6 +44,8 @@ test('mobile Help has its own viewport space and respects reduced motion', async
   await page.setViewportSize({ width: 390, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/create')
+  await expect(page.locator('.help-speech-bubble')).toContainText('Need Help!')
+  await expect(page.locator('.help-speech-bubble')).toContainText('Ask me')
   await expect(page.locator('.robot-wave-arm')).toHaveCSS('animation-name', 'none')
   await page.getByRole('button', { name: 'Open help' }).click()
   const panel = page.getByRole('dialog', { name: 'ContentStudio help' })

@@ -199,7 +199,19 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.15;
+  text-align: left;
   box-shadow: inset 0 0 0 1px #e5defb;
+}
+.help-speech-bubble strong,
+.help-speech-bubble span {
+  display: block;
+}
+.help-speech-bubble strong {
+  font-size: 14px;
+}
+.help-speech-bubble span {
+  margin-top: 2px;
+  font-weight: 600;
 }
 .help-speech-bubble::before {
   position: absolute;
