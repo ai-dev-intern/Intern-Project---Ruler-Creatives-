@@ -60,18 +60,39 @@ function Mascot({
   onWaveEnd: () => void
 }) {
   return (
-    <span className="help-mascot" data-state={state} aria-hidden="true">
-      <span className="mascot-shadow" />
-      <span className="mascot-body">
-        <span className="mascot-leaf" />
-        <span className="mascot-face">
-          <span className="mascot-eye" />
-          <span className="mascot-eye" />
-          <span className="mascot-mouth" />
-        </span>
-      </span>
-      <span className="mascot-paw" onAnimationEnd={onWaveEnd} />
-    </span>
+    <svg
+      className="help-mascot"
+      data-state={state}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <ellipse className="spark-shadow" cx="24" cy="43" rx="12" ry="2.5" />
+      <path
+        className="spark-trail"
+        d="M9 15 6.5 12m32.5 5 3-2"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path
+        className="spark-body"
+        d="M24 3c2.5 0 3.1 6.2 5.1 8.2s8.2 1.4 9.2 3.8-3.5 6.4-3.5 9.2 4.5 6.2 3.4 8.6-7.3 1.5-9.5 3.3S26 44 23.5 44s-3.7-6.1-5.8-7.8-8.4-.9-9.5-3.3 3.5-5.8 3.5-8.6-4.5-6.8-3.5-9.2 7.3-1.6 9.3-3.8S21.5 3 24 3Z"
+      />
+      <path className="spark-glint" d="m19 8-1.2 3.1L15 12l2.8 1 1.2 3 1-3 3-1-3-1.1L19 8Z" />
+      <g className="spark-face">
+        <ellipse className="spark-cheek" cx="16" cy="27" rx="2.4" ry="1.4" />
+        <ellipse className="spark-cheek" cx="32" cy="27" rx="2.4" ry="1.4" />
+        <ellipse className="spark-eye" cx="19" cy="23" rx="1.35" ry="2" />
+        <ellipse className="spark-eye" cx="29" cy="23" rx="1.35" ry="2" />
+        <path className="spark-smile" d="M21 28q3 3 6 0" />
+      </g>
+      <path
+        className="spark-hand"
+        d="M35 31q3-1 4 1l2 2q1 1 0 2t-2 0l-2-1q-2 2-4 0"
+        onAnimationEnd={onWaveEnd}
+      />
+      <path className="spark-twinkle" d="m41 8 .8 2.2L44 11l-2.2.8L41 14l-.8-2.2L38 11l2.2-.8L41 8Z" />
+    </svg>
   )
 }
 
