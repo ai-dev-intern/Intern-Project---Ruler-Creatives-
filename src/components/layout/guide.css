@@ -149,3 +149,44 @@ html:has(.guide[open]) .help-widget * {
 .guide[data-sidebar] .guide-ring[data-track] {
   transition: none;
 }
+
+.guide-card[data-welcome] {
+  text-align: center;
+  padding: 26px 20px 18px;
+  width: min(360px, calc(100vw - 20px));
+}
+.guide-card[data-welcome] h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.guide-wave {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  font-size: 36px;
+  margin-bottom: 12px;
+  transform-origin: 65% 85%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-wave {
+    animation: guide-wave 1.4s ease-in-out 2;
+  }
+}
+@keyframes guide-wave {
+  0%,
+  75%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  45% {
+    transform: rotate(18deg);
+  }
+  30%,
+  60% {
+    transform: rotate(-9deg);
+  }
+}

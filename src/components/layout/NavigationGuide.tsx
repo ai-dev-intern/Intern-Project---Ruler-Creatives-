@@ -61,6 +61,11 @@ export function NavigationGuide({ userId, menu }: { userId?: string; menu: Group
 }
 
 type Step = { selector: string; title: string; text?: string; items?: Group['items'] }
+const welcome: Step = {
+  selector: '',
+  title: 'Welcome to ContentStudio!',
+  text: 'Plan, create, and publish your posts in one place. Follow the spotlight for a quick tour of your workspace.',
+}
 const search: Step = {
   selector: '.search-button',
   title: 'Search workspace',
@@ -112,12 +117,13 @@ function getSteps(menu: Group[]) {
 function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; close: () => void }) {
   const initialMenu = useRef(menu)
   const [steps, setSteps] = useState<Step[]>([search])
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(-1)
+  const opening = step === -1
   const [playing, setPlaying] = useState(autoplay)
   const dialog = useRef<HTMLDialogElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
-  const { selector, title, text, items } = steps[step]
+  const { selector, title, text, items } = opening ? welcome : steps[step]
   const last = step > 0 && step === steps.length - 1
   function move(next: number) {
     setPlaying(false)
@@ -153,7 +159,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
     return () => clearTimeout(timer)
   }, [playing, last, step, menu, items])
   useLayoutEffect(() => {
-    const target = document.querySelector(selector)
+    const target = selector ? document.querySelector(selector) : null
     const box = card.current!
     const focus = ring.current!
     const sidebar = target?.closest('.sidebar')
@@ -247,16 +253,21 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       aria-label="Navigation guide"
       onCancel={close}
       onKeyDown={(event) => {
-        if (event.key === 'ArrowLeft' && step) move(step - 1)
+        if (event.key === 'ArrowLeft' && !opening) move(step - 1)
         if (event.key === 'ArrowRight' && !last) move(step + 1)
       }}
     >
       <div className="guide-ring" ref={ring} />
-      <div className="guide-card" ref={card}>
+      <div className="guide-card" data-welcome={opening || undefined} ref={card}>
         <Button size="icon" variant="ghost" aria-label="Skip guide" onClick={close}>
           <X size={16} />
         </Button>
         <div aria-live="polite">
+          {opening && (
+            <span className="guide-wave" aria-hidden="true">
+              ??
+            </span>
+          )}
           <h3>{title}</h3>
           {text && <p>{text}</p>}
           {items && (
@@ -269,14 +280,22 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
             </ul>
           )}
         </div>
-        <progress value={step + 1} max={steps.length} aria-label="Guide progress" />
+        {!opening && <progress value={step + 1} max={steps.length} aria-label="Guide progress" />}
         <div className="guide-controls">
-          <Button size="sm" variant="outline" disabled={!step} onClick={() => move(step - 1)}>
-            Back
-          </Button>
-          <span>
-            {step + 1} / {steps.length}
-          </span>
+          {opening ? (
+            <Button size="sm" variant="ghost" onClick={close}>
+              Skip tour
+            </Button>
+          ) : (
+            <>
+              <Button size="sm" variant="outline" onClick={() => move(step - 1)}>
+                Back
+              </Button>
+              <span>
+                {step + 1} / {steps.length}
+              </span>
+            </>
+          )}
           {!last && (
             <Button
               size="icon"
@@ -288,7 +307,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
             </Button>
           )}
           <Button size="sm" onClick={() => (last ? close() : move(step + 1))}>
-            {last ? 'Finish' : 'Next'}
+            {opening ? 'Start tour' : last ? 'Finish' : 'Next'}
           </Button>
         </div>
       </div>

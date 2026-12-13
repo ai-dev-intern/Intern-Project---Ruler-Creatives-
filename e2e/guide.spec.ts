@@ -1,12 +1,28 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+async function startTour(page: Page) {
+  await page.getByRole('button', { name: 'Navigation guide' }).click()
+  const guide = page.getByRole('dialog', { name: 'Navigation guide' })
+  await expect(guide.locator('h3')).toHaveText('Welcome to ContentStudio!')
+  await expect(guide.locator('progress')).toHaveCount(0)
+  await expect(guide.locator('.guide-controls span')).toHaveCount(0)
+  await expect(guide.locator('.guide-wave')).toBeVisible()
+  const card = (await guide.locator('.guide-card').boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(Math.abs(card.x + card.width / 2 - viewport.width / 2)).toBeLessThan(1)
+  expect(Math.abs(card.y + card.height / 2 - viewport.height / 2)).toBeLessThan(1)
+  await guide.getByRole('button', { name: 'Start tour' }).click()
+  await expect(guide.locator('progress')).toHaveAttribute('value', '1')
+  return guide
+}
+
 for (const width of [390, 1280]) {
   test('spotlight follows navigation at width ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await expect(page.locator('.metrics-grid')).toBeVisible()
-    await page.getByRole('button', { name: 'Navigation guide' }).click()
-    const guide = page.getByRole('dialog', { name: 'Navigation guide' })
+    const guide = await startTour(page)
     const titles = []
     const positions = () =>
       page.locator('.sidebar').evaluate((sidebar) => ({
@@ -84,8 +100,7 @@ for (const width of [390, 1250, 1280]) {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
     await expect(page.locator('.metrics-grid')).toBeVisible()
-    await page.getByRole('button', { name: 'Navigation guide' }).click()
-    const guide = page.getByRole('dialog', { name: 'Navigation guide' })
+    const guide = await startTour(page)
     for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
     await expect(guide.locator('h3')).toHaveText('Performance & Goals')
     const start = await page.evaluate(
@@ -186,8 +201,7 @@ test('dashboard pixels stay unchanged while the sidebar advances', async ({ page
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/')
   await expect(page.locator('.metrics-grid')).toBeVisible()
-  await page.getByRole('button', { name: 'Navigation guide' }).click()
-  const guide = page.getByRole('dialog', { name: 'Navigation guide' })
+  const guide = await startTour(page)
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
   await expect(guide.locator('h3')).toHaveText('Workspace')
   await expect

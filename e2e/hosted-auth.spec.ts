@@ -141,6 +141,8 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   const navigation = page.getByRole('navigation', { name: 'Main navigation' })
   const guide = page.getByRole('dialog', { name: 'Navigation guide' })
   await expect(guide).toBeVisible()
+  await expect(guide).toContainText('Welcome to ContentStudio!')
+  await expect(guide).toContainText('Search workspace', { timeout: 10000 })
   await guide.getByRole('button', { name: 'Pause guide' }).click()
   await expect(guide).toContainText('Search workspace')
   const ring = guide.locator('.guide-ring')
