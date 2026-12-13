@@ -79,6 +79,9 @@ export default function Dashboard() {
   const analytics = useResource(services.analytics.overview)
   const accounts = useResource(services.platforms.list)
   const drafts = useResource(services.drafts.list)
+  const recentDraft = drafts.data
+    ?.filter((draft) => Boolean(draft.business) === business)
+    .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))[0]
   const [range, setRange] = useState(30)
   const data = analytics.data
   const history = (data?.history ?? []).filter(
@@ -139,30 +142,35 @@ export default function Dashboard() {
           </span>
         )}
       </PageHeader>
-      <section className="welcome">
-        <div className="welcome-art" aria-hidden>
-          <div />
-          <span>
-            <Sparkles size={54} strokeWidth={1.1} />
-          </span>
-          <i />
-          <b />
-        </div>
+      <section className="welcome" aria-labelledby="welcome-title">
         <div className="welcome-content">
-          <h2>Welcome back, {greetingName}.</h2>
-          <p>Turn one idea into content for your publishing channels.</p>
+          <p className="welcome-kicker"><Sparkles size={14} /> Your next good idea starts here</p>
+          <h2 id="welcome-title">Good to see you, {greetingName}.</h2>
+          <p>Shape one idea into content worth sharing.</p>
           <div className="actions">
-            <Button asChild>
+            <Button className="welcome-create" asChild>
               <Link to="/create">
-                <Plus size={17} /> Create post
+                <Plus size={17} /> Create a post
               </Link>
             </Button>
-            <Button variant="outline" asChild>
-              <Link to="/studio">
-                <Sparkles size={16} /> Open Smart Studio <ArrowRight size={15} />
+            <Button className="welcome-continue" variant="outline" asChild>
+              <Link to={recentDraft ? '/create?draft=' + recentDraft.id : '/drafts'}>
+                <FileText size={16} /> Continue a draft <ArrowRight size={15} />
               </Link>
             </Button>
           </div>
+        </div>
+        <div className="welcome-art" aria-hidden="true">
+          <div className="welcome-orbit" />
+          <div className="welcome-paper">
+            <span className="welcome-paper-label">FIELD NOTES&nbsp; / &nbsp;01</span>
+            <span className="welcome-paper-title">Ideas in<br />good company.</span>
+            <span className="welcome-paper-rule" />
+            <span className="welcome-paper-lines"><i /><i /><i /></span>
+            <span className="welcome-paper-stamp"><Sparkles size={19} /></span>
+          </div>
+          <span className="welcome-art-spark">✳</span>
+          <span className="welcome-art-dot" />
         </div>
       </section>
       <ResourceStatus {...analytics} />
