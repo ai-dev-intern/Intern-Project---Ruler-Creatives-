@@ -191,7 +191,18 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       box.dataset.side = side
       Object.assign(box.style, { left: x + 'px', top: y + 'px' })
     }
-    target?.scrollIntoView({ block: sidebar ? 'start' : 'center', behavior: 'instant' })
+    if (sidebar && target) {
+      // Keep the dashboard fixed while the tour moves between navigation groups.
+      const offset = target.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
+      sidebar.scrollTo({
+        top: sidebar.scrollTop + offset - 16,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+      })
+    } else {
+      target?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
     place()
     const observer = new ResizeObserver(place)
     observer.observe(box)
