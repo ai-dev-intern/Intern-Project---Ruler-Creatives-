@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import '@/features/dashboard/BusinessOverview.css'
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router'
 import {
   Activity,
@@ -107,6 +108,7 @@ export default function AppLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { session } = useAuth()
+  const businessLight = session?.workspaceRole === 'business' && theme === 'light'
   async function confirmSignOut() {
     if (signingOut) return
     setSigningOut(true)
@@ -124,7 +126,11 @@ export default function AppLayout() {
     items: group.items.filter(
       ({ path }) =>
         (path !== '/developer' || config.devtools) && (path !== '/calendar' || scheduling),
-    ),
+    ).map((item) => {
+      if (businessLight && item.path === '/') return { ...item, label: 'Overview' }
+      if (businessLight && item.path === '/integrations') return { ...item, label: 'Social accounts' }
+      return item
+    }),
   }))
   const entries = menu.flatMap((group) => group.items)
   const label = entries.find(({ path }) => path === pathname)?.label
@@ -168,7 +174,7 @@ export default function AppLayout() {
     return () => window.removeEventListener('keydown', shortcut)
   }, [navigate])
   return (
-    <div className={'app-shell' + (collapsed ? ' collapsed' : '')}>
+    <div className={'app-shell' + (collapsed ? ' collapsed' : '')} data-business-light={businessLight || undefined}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -291,9 +297,9 @@ export default function AppLayout() {
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </Button>
             <Button asChild className="top-create">
-              <Link to="/create" aria-label="New post">
+              <Link to="/create" aria-label={businessLight ? 'Create post' : 'New post'}>
                 <Plus size={17} />
-                <span>New post</span>
+                <span>{businessLight ? 'Create post' : 'New post'}</span>
               </Link>
             </Button>
           </div>

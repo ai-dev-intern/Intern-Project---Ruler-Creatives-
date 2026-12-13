@@ -26,11 +26,13 @@ import { useResource } from '@/hooks/useResource'
 import { useWorkspace } from '@/stores/workspace'
 import { useDeveloper } from '@/stores/developer'
 import { services } from '@/services'
-import { isBusinessPlatform } from '@/constants/businessChannels'
+import { businessChannels, isBusinessPlatform } from '@/constants/businessChannels'
+import type { Publication } from '@/types/content'
 import { dateLabel } from '@/utils/content'
 import { useAuth } from '@/app/AuthContext'
 import { workspaceDisplayName } from '@/services/auth'
 import PublishedFeedbackCarousel from '@/features/support/PublishedFeedbackCarousel'
+import BusinessOverview from './BusinessOverview'
 
 const quick = [
   {
@@ -62,20 +64,28 @@ const quick = [
     tint: 'blue',
   },
 ]
+function ScheduledIcon({ platform }: Pick<Publication, 'platform'>) {
+  const channel = businessChannels.find(({ id }) => id === String(platform))
+  if (!channel) return <PlatformIcon platform={platform} />
+  const Icon = channel.icon
+  return <Icon size={20} color={channel.color} aria-label={channel.name} />
+}
+
 export default function Dashboard() {
-  const { name } = useWorkspace()
+  const { name, theme } = useWorkspace()
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
-  const developerDark = useWorkspace((state) => state.theme === 'dark') && !business
+  const developerDark = theme === 'dark' && !business
   const greetingName =
     workspaceDisplayName(session?.user, session?.workspaceRole) ??
     (business ? 'there' : name.trim().split(/\s+/)[0])
   const flags = useDeveloper((state) => state.flags)
   const analytics = useResource(services.analytics.overview)
   const drafts = useResource(services.drafts.list)
-  const recentDraft = drafts.data
+  const workspaceDrafts = drafts.data
     ?.filter((draft) => Boolean(draft.business) === business)
-    .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))[0]
+    .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
+  const recentDraft = workspaceDrafts?.[0]
   const data = analytics.data
   const history = (data?.history ?? []).filter(
     ({ platform }) => isBusinessPlatform(platform) === business,
@@ -84,6 +94,18 @@ export default function Dashboard() {
   const scheduled = history
     .filter((post) => post.status === 'Scheduled')
     .sort((a, b) => (a.scheduledFor ?? '').localeCompare(b.scheduledFor ?? ''))
+  if (business && theme === 'light') {
+    return (
+      <BusinessOverview
+        name={greetingName}
+        scheduled={data ? scheduled : undefined}
+        drafts={workspaceDrafts}
+        scheduling={flags.scheduling}
+        postStatus={<ResourceStatus {...analytics} />}
+        draftStatus={<ResourceStatus {...drafts} />}
+      />
+    )
+  }
   const stats = [
     {
       label: 'Total Posts',
@@ -242,7 +264,7 @@ export default function Dashboard() {
             <div className="rows">
               {scheduled.slice(0, 3).map((post) => (
                 <div className="data-row" key={post.id}>
-                  <PlatformIcon platform={post.platform} />
+                  <ScheduledIcon platform={post.platform} />
                   <div className="row-main">
                     <strong>{post.title}</strong>
                     <small>{dateLabel(post.scheduledFor || post.date)}</small>
