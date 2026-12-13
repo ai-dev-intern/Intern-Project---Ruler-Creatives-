@@ -109,11 +109,15 @@ export default function PostTasks() {
             <Lightbulb size={21} />
           </span>
           <div className="post-task-progress">
+            <span className="idea-bank-kicker">THE IDEA BOARD</span>
             <h2 id="post-task-heading">A little spark goes a long way</h2>
             <p aria-live="polite">
-              {tasks.length - completed} ideas to explore · {completed} completed
+              {tasks.length - completed} ideas to explore <span aria-hidden="true">·</span> {completed} completed
             </p>
           </div>
+          <span className="idea-board-count" aria-label={`${visible.length} ideas shown`}>
+            {String(visible.length).padStart(2, '0')} <span>IDEAS</span>
+          </span>
         </div>
         <div className="idea-bank-toolbar">
           <div className="post-task-filters" role="group" aria-label="Filter by status">
@@ -180,7 +184,7 @@ export default function PostTasks() {
                   </div>
                   <div className="post-task-content">
                     <h3 className={task.completed ? 'post-task-done' : undefined}>{task.text}</h3>
-                    <p>{task.notes || 'A fresh idea, ready for a few more details.'}</p>
+                    <p className={task.notes ? undefined : 'idea-card-placeholder'}>{task.notes || 'A fresh idea, ready for a few more details.'}</p>
                     {task.dueDate && (
                       <time dateTime={task.dueDate}>
                         <CalendarDays size={14} /> Due {dateFormat.format(new Date(task.dueDate))}
