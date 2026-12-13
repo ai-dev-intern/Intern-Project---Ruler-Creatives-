@@ -144,6 +144,23 @@ export default function Dashboard() {
       </PageHeader>
       <section className="welcome" aria-labelledby="welcome-title">
         {!business && (
+          <>
+            <video
+              className="welcome-background-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              tabIndex={-1}
+            >
+              <source src={`${import.meta.env.BASE_URL}developer-binary-rain.mp4`} type="video/mp4" />
+            </video>
+            <span className="welcome-video-overlay" aria-hidden="true" />
+          </>
+        )}
+        {!business && (
           <div className="code-rain" aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
               <span key={i} style={{ marginTop: -(i * 73 % 210) }}>

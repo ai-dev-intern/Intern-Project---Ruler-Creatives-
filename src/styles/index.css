@@ -3642,6 +3642,27 @@ select.compact-select {
   }
 }
 
+.app-shell[data-workspace-role='developer'] .welcome-background-video {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+}
+.app-shell[data-workspace-role='developer'] .welcome-video-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #00140fe0 0%, #00140fa8 50%, #00140f60 100%);
+}
+.app-shell[data-workspace-role='developer'] .code-rain { z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell[data-workspace-role='developer'] .welcome-background-video { display: none; }
+}
+
 /* Keep role colors consistent on every authenticated page, including Information pages. */
 .app-shell[data-workspace-role='developer'] {
   --accent: #087a53;
