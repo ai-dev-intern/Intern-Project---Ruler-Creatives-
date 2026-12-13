@@ -16,7 +16,7 @@ for (const role of ['business', 'developer']) {
         )
       }, role)
       const business = role === 'business'
-      const label = business ? 'Instagram' : 'LinkedIn'
+      const label = business ? 'Instagram' : width === 390 ? 'Reddit' : 'LinkedIn'
       const accounts = [1, 2, 3].map((i) => ({
         id: String(i),
         platform: label.toLowerCase(),
@@ -59,6 +59,8 @@ for (const role of ['business', 'developer']) {
       const social = cards.filter({ hasText: 'In development' })
       await expect(social).toHaveCount(business ? 3 : 2)
       for (const card of await social.all()) {
+        await expect(card.getByText('In development')).toBeVisible()
+        await expect(card.getByRole('heading', { name: 'Accounts' })).toBeVisible()
         const button = card.getByRole('button', {
           name: (await card.locator('.integration-row').count())
             ? 'Connect another account'
@@ -69,6 +71,10 @@ for (const role of ['business', 'developer']) {
         await expect(button).toBeDisabled()
         await button.click({ force: true })
         const guide = card.getByRole('link', { name: /setup guide/ })
+        if (!business) {
+          await expect(card.getByRole('link')).toHaveCount(0)
+          continue
+        }
         const popup = page.waitForEvent('popup')
         await guide.click()
         const tab = await popup

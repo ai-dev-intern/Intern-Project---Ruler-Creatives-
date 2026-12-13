@@ -14,15 +14,7 @@ import { businessChannels } from '@/constants/businessChannels'
 import type { BusinessPlatform, Platform } from '@/types/content'
 import WordPressConnection from './WordPressConnection'
 
-const developerChannels = [
-  {
-    id: 'linkedin',
-    guide:
-      'https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow',
-  },
-  { id: 'reddit', guide: 'https://www.reddit.com/wiki/api/' },
-  { id: 'blog', guide: null },
-] as const
+const developerChannels = [{ id: 'linkedin' }, { id: 'reddit' }, { id: 'blog' }] as const
 
 type ListedAccount = Omit<Account, 'platform'> & { platform: Platform | BusinessPlatform }
 
@@ -80,7 +72,9 @@ export default function Integrations() {
                   ) : (
                     <PlatformIcon platform={channel.id} />
                   )}
-                  {channel.guide && <span className="badge badge-cancelled">In development</span>}
+                  {channel.id !== 'blog' && (
+                    <span className="badge badge-cancelled">In development</span>
+                  )}
                 </div>
                 <CardHead title={label} description={description} />
                 <div className="integration-accounts">
@@ -119,18 +113,20 @@ export default function Integrations() {
                     </div>
                   ))}
                 </div>
-                {channel.guide && (
+                {channel.id !== 'blog' && (
                   <div className="integration-actions">
-                    <Button size="sm" variant="outline" asChild>
-                      <a
-                        href={channel.guide}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={label + ' setup guide'}
-                      >
-                        Setup guide <ArrowUpRight size={15} />
-                      </a>
-                    </Button>
+                    {'guide' in channel && (
+                      <Button size="sm" variant="outline" asChild>
+                        <a
+                          href={channel.guide}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={label + ' setup guide'}
+                        >
+                          Setup guide <ArrowUpRight size={15} />
+                        </a>
+                      </Button>
+                    )}
                     <Button size="sm" disabled type="button">
                       {rows?.length ? 'Connect another account' : 'Connect'}
                     </Button>

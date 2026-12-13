@@ -430,6 +430,11 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  border-color: currentColor;
+  box-shadow: 0 3px 10px #0002;
+}
+.button.sign-out-button:hover {
+  box-shadow: 0 0 0 3px var(--danger-soft), 0 4px 12px #0003;
 }
 .sign-out-button:focus-visible {
   outline: 3px solid var(--accent);
@@ -691,6 +696,20 @@ kbd {
   gap: 12px 28px;
 }
 @media (min-width: 661px) {
+  .application-frame:has(.sign-out-button) .help-toggle {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+  }
+  .application-frame:has(.sign-out-button) .help-companion-face,
+  .application-frame:has(.sign-out-button) .help-mascot {
+    flex-basis: 44px;
+    width: 44px;
+    height: 50px;
+  }
+  .application-frame:has(.sign-out-button) .help-speech-bubble {
+    display: none;
+  }
   .app-shell:has(.sign-out-button) .site-footer {
     padding-right: 148px;
   }
@@ -3201,6 +3220,7 @@ select.compact-select {
 @media (max-width: 660px) {
   .application-frame {
     --bottom-control-size: 48px;
+    --help-toggle-width: min(216px, calc(100vw - var(--bottom-control-right) - 76px));
     --bottom-control-right: calc(12px + env(safe-area-inset-right));
     --bottom-control-bottom: calc(8px + env(safe-area-inset-bottom));
     display: grid;
@@ -3250,8 +3270,12 @@ select.compact-select {
     width: min(380px, 100%);
     height: min(350px, 52dvh);
   }
+  .application-frame:has(.sign-out-button) .help-toggle {
+    width: var(--help-toggle-width);
+    white-space: normal;
+  }
   .button.sign-out-button {
-    right: calc(var(--bottom-control-right) + var(--bottom-control-size) + 12px);
+    right: calc(var(--bottom-control-right) + var(--help-toggle-width) + 12px);
     bottom: var(--bottom-control-bottom);
     z-index: 21;
     width: var(--bottom-control-size);
