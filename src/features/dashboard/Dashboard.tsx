@@ -130,8 +130,8 @@ export default function Dashboard() {
   return (
     <div className="dashboard flow">
       <PageHeader
-        title="Dashboard"
-        description="Track your content, publishing schedule, and platform activity."
+        title="Home"
+        description="A clear view of your content, schedule, and publishing activity."
       >
         {config.mock && (
           <span className="demo-label">
@@ -183,6 +183,28 @@ export default function Dashboard() {
           ))}
         </div>
       )}
+      <section className="home-actions" aria-labelledby="home-actions-title">
+        <div className="home-section-heading">
+          <div>
+            <h2 id="home-actions-title">Ready for what's next?</h2>
+            <p>Jump into a task and keep your ideas moving.</p>
+          </div>
+        </div>
+        <div className="quick-grid">
+          {quick.map(({ title, text, route, icon: Icon, tint }) => (
+            <Link className="card quick-action" to={route} key={route}>
+              <span className={'icon-tile tint-' + tint}>
+                <Icon size={19} />
+              </span>
+              <div>
+                <strong>{title}</strong>
+                <small>{text}</small>
+              </div>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
       {data && (
         <div className="dashboard-charts">
           <Card>
@@ -206,20 +228,6 @@ export default function Dashboard() {
           </Card>
         </div>
       )}
-      <div className="quick-grid">
-        {quick.map(({ title, text, route, icon: Icon, tint }) => (
-          <Link className="card quick-action" to={route} key={route}>
-            <span className={'icon-tile tint-' + tint}>
-              <Icon size={18} />
-            </span>
-            <div>
-              <strong>{title}</strong>
-              <small>{text}</small>
-            </div>
-            <ArrowRight size={16} />
-          </Link>
-        ))}
-      </div>
       {data && (
         <div className="dashboard-charts">
           <Card>

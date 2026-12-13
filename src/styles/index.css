@@ -1907,15 +1907,40 @@ select.compact-select {
 .quick-action {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+.quick-action:hover,
+.quick-action:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.quick-action .icon-tile {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+.home-actions {
+  display: grid;
+  gap: 12px;
+}
+.home-section-heading h2 {
+  font-size: 16px;
+  letter-spacing: -0.25px;
+}
+.home-section-heading p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .quick-action strong,
 .quick-action small {
   display: block;
 }
 .quick-action strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 .quick-action small {
   font-size: 11px;
@@ -1924,6 +1949,11 @@ select.compact-select {
 .quick-action > svg {
   margin-left: auto;
   color: var(--muted);
+  transition: transform 150ms ease;
+}
+.quick-action:hover > svg,
+.quick-action:focus-visible > svg {
+  transform: translateX(3px);
 }
 .data-row {
   display: flex;

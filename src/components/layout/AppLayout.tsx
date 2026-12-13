@@ -48,7 +48,7 @@ const groups = [
   {
     name: 'Workspace',
     items: [
-      { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { path: '/', label: 'Home', icon: LayoutDashboard },
       { path: '/create', label: 'Create Post', icon: FileText },
       { path: '/studio', label: 'Smart Studio', icon: Sparkles },
       { path: '/drafts', label: 'Drafts', icon: FileText },
