@@ -416,7 +416,7 @@
 }
 .button.sign-out-button {
   position: fixed;
-  right: 92px;
+  right: 24px;
   bottom: 30px;
   z-index: 19;
   width: 44px;
@@ -2956,15 +2956,15 @@ select.compact-select {
   width: 9px;
   height: 9px;
   border-radius: 3px;
-  background: #56b999;
+  background: var(--accent);
 }
 .settings-theme-preview i:nth-child(2) {
   width: 30%;
-  background: color-mix(in srgb, #92a39b 45%, transparent);
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 .settings-theme-preview i:nth-child(3) {
   width: 20%;
-  background: color-mix(in srgb, #92a39b 27%, transparent);
+  background: color-mix(in srgb, var(--muted) 27%, transparent);
 }
 .settings-theme-preview b {
   position: absolute;
@@ -2975,12 +2975,12 @@ select.compact-select {
   height: 24px;
   place-items: center;
   border-radius: 7px;
-  background: #dff3eb;
-  color: #117d63;
+  background: var(--mint);
+  color: var(--mint-ink);
 }
 .theme-preview-dark b {
-  background: #213d32;
-  color: #88dfc0;
+  background: var(--mint);
+  color: var(--mint-ink);
 }
 .settings-theme-copy strong,
 .settings-theme-copy small {
@@ -3301,7 +3301,7 @@ select.compact-select {
   }
   .help-widget {
     position: fixed;
-    right: 12px;
+    right: calc(var(--bottom-control-right) + var(--bottom-control-size) + 12px);
     bottom: 12px;
     inset: auto 12px 12px auto;
     z-index: 30;
@@ -3342,7 +3342,7 @@ select.compact-select {
     white-space: normal;
   }
   .button.sign-out-button {
-    right: calc(var(--bottom-control-right) + var(--help-toggle-width) + 12px);
+    right: var(--bottom-control-right);
     bottom: var(--bottom-control-bottom);
     z-index: 21;
     width: var(--bottom-control-size);
@@ -3649,6 +3649,14 @@ select.compact-select {
   --mint: #d8f1e6;
   --mint-ink: #075c40;
 }
+.app-shell[data-workspace-role='business'] .sidebar-nav a.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.app-shell[data-workspace-role='business'] .theme-preview-light { background: #fff4e6; }
+.app-shell[data-workspace-role='business'] .theme-preview-dark { background: #32121c; }
+.app-shell[data-workspace-role='developer'] .theme-preview-light { background: #f1fbf6; }
+.app-shell[data-workspace-role='developer'] .theme-preview-dark { background: #001410; }
 :root[data-theme='dark'] .app-shell[data-workspace-role='developer'] {
   --bg: #001410;
   --surface: #041e19;

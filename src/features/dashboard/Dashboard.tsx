@@ -170,18 +170,20 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
-        <div className="welcome-art" aria-hidden="true">
-          <div className="welcome-orbit" />
-          <div className="welcome-paper">
-            <span className="welcome-paper-label">FIELD NOTES&nbsp; / &nbsp;01</span>
-            <span className="welcome-paper-title">Ideas in<br />good company.</span>
-            <span className="welcome-paper-rule" />
-            <span className="welcome-paper-lines"><i /><i /><i /></span>
-            <span className="welcome-paper-stamp"><Sparkles size={19} /></span>
+        {business && (
+          <div className="welcome-art" aria-hidden="true">
+            <div className="welcome-orbit" />
+            <div className="welcome-paper">
+              <span className="welcome-paper-label">FIELD NOTES&nbsp; / &nbsp;01</span>
+              <span className="welcome-paper-title">Ideas in<br />good company.</span>
+              <span className="welcome-paper-rule" />
+              <span className="welcome-paper-lines"><i /><i /><i /></span>
+              <span className="welcome-paper-stamp"><Sparkles size={19} /></span>
+            </div>
+            <span className="welcome-art-spark">✳</span>
+            <span className="welcome-art-dot" />
           </div>
-          <span className="welcome-art-spark">✳</span>
-          <span className="welcome-art-dot" />
-        </div>
+        )}
       </section>
       <ResourceStatus {...analytics} />
       {data && (
