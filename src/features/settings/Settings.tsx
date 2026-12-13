@@ -9,9 +9,11 @@ import {
   Linkedin,
   LogOut,
   MessageCircle,
+  Moon,
   Newspaper,
   Save,
   Sparkles,
+  Sun,
 } from 'lucide-react'
 import { useNavigate, useOutletContext } from 'react-router'
 import { Card, CardHead, Field, PageHeader, PlatformIcon } from '@/components/shared/ui'
@@ -33,6 +35,7 @@ import { platformInfo } from '@/constants/platforms'
 import { platforms, type Platform } from '@/types/content'
 
 const schema = z.object({
+  theme: z.enum(['light', 'dark']),
   name: z.string().trim().min(2, 'Enter a display name.').max(50),
   goal: z.number().int().min(1, 'Set a goal of at least one post.').max(100),
   linkedinLimit: z.number().int().min(300, 'Use a limit between 300 and 3,000 characters.').max(3000),
@@ -85,6 +88,7 @@ export default function Settings() {
     errors.contentDefaults?.purpose?.message,
   ].filter((message): message is string => Boolean(message))
   const preferredPlatforms = watch('preferredPlatforms') ?? []
+  const theme = watch('theme')
   const contentDefaults = watch('contentDefaults')
   const platformChoices = workspaceRole === 'business'
     ? businessChannels.map(({ id, name, icon }) => ({ id, name, icon }))
@@ -298,6 +302,27 @@ export default function Settings() {
             notify('Settings saved.')
           })}
         >
+          <fieldset className="settings-preference-group">
+            <legend>Workspace appearance</legend>
+            <p className="muted">Choose the look you want across the whole workspace.</p>
+            <div className="settings-theme-grid">
+              {([
+                ['light', 'Daylight', 'Bright, crisp surfaces', Sun],
+                ['dark', 'Evening', 'Soft contrast for low light', Moon],
+              ] as const).map(([value, title, detail, Icon]) => (
+                <label className={'settings-theme-card' + (theme === value ? ' selected' : '')} key={value}>
+                  <input type="radio" value={value} {...register('theme')} />
+                  <span className={'settings-theme-preview theme-preview-' + value} aria-hidden="true">
+                    <i /><i /><i />
+                    <b><Icon size={17} /></b>
+                  </span>
+                  <span className="settings-theme-copy"><strong>{title}</strong><small>{detail}</small></span>
+                  <Check size={16} aria-hidden="true" />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <fieldset className="settings-preference-group">
             <legend>Preferred platforms</legend>
             <p className="muted">Preselected when you start a new post or open Smart Studio.</p>
