@@ -4,7 +4,6 @@ import {
   Activity,
   ArrowDownLeft,
   ArrowRight,
-  Bell,
   Building2,
   CalendarDays,
   CircleHelp,
@@ -278,17 +277,6 @@ export default function AppLayout() {
                 <Command size={11} /> K
               </kbd>
             </button>
-            <Button
-              size="icon"
-              variant="ghost"
-              title="Scheduled posts"
-              aria-label="Scheduled posts"
-              asChild
-            >
-              <Link to={scheduling ? '/calendar' : '/history'}>
-                <Bell size={18} />
-              </Link>
-            </Button>
             <Button
               size="icon"
               variant="ghost"
