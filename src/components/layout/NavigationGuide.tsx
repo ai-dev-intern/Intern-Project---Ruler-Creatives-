@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Compass, Pause, Play, X, type LucideIcon } from 'lucide-react'
+import { Compass, Pause, Play, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { createPortal } from 'react-dom'
 import { guideKey } from '@/services/auth'
@@ -264,8 +264,8 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
         </Button>
         <div aria-live="polite">
           {opening && (
-            <span className="guide-wave" aria-hidden="true">
-              ??
+            <span className="brand-mark" aria-hidden="true">
+              <Sparkles size={34} fill="currentColor" strokeWidth={1.4} />
             </span>
           )}
           <h3>{title}</h3>

@@ -159,34 +159,9 @@ html:has(.guide[open]) .help-widget * {
   margin: 0;
   font-size: 20px;
 }
-.guide-wave {
-  display: inline-grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  font-size: 36px;
-  margin-bottom: 12px;
-  transform-origin: 65% 85%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .guide-wave {
-    animation: guide-wave 1.4s ease-in-out 2;
-  }
-}
-@keyframes guide-wave {
-  0%,
-  75%,
-  100% {
-    transform: rotate(0);
-  }
-  15%,
-  45% {
-    transform: rotate(18deg);
-  }
-  30%,
-  60% {
-    transform: rotate(-9deg);
-  }
+.guide-card[data-welcome] .brand-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  margin: 0 auto 12px;
 }

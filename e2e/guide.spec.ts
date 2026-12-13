@@ -6,7 +6,8 @@ async function startTour(page: Page) {
   await expect(guide.locator('h3')).toHaveText('Welcome to ContentStudio!')
   await expect(guide.locator('progress')).toHaveCount(0)
   await expect(guide.locator('.guide-controls span')).toHaveCount(0)
-  await expect(guide.locator('.guide-wave')).toBeVisible()
+  await expect(guide.locator('.brand-mark svg.lucide-sparkles')).toBeVisible()
+  await expect(guide).not.toContainText('??')
   const card = (await guide.locator('.guide-card').boundingBox())!
   const viewport = page.viewportSize()!
   expect(Math.abs(card.x + card.width / 2 - viewport.width / 2)).toBeLessThan(1)
