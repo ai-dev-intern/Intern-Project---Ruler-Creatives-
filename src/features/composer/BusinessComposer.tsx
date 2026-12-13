@@ -8,15 +8,26 @@ import { useResource } from '@/hooks/useResource'
 import { repository, services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import { createDraft, type BusinessPlatform, type BusinessPost, type Draft } from '@/types/content'
+import { useWorkspace } from '@/stores/workspace'
 
 type BusinessPostDraft = Draft & { business: NonNullable<Draft['business']> }
 
-function createBusinessDraft(targets: string[], taskId?: string | null): BusinessPostDraft {
+function createBusinessDraft(
+  targets: string[],
+  taskId: string | null | undefined,
+  defaults: ReturnType<typeof useWorkspace>['contentDefaults'],
+  preferred: string[],
+): BusinessPostDraft {
   const task = taskId ? repository.read().postTasks.find((item) => item.id === taskId) : undefined
+  const selected = targets.length
+    ? targets
+    : preferred.some((id) => businessChannels.some((channel) => channel.id === id))
+      ? preferred
+      : businessChannels.map(({ id }) => id)
   return {
-    ...createDraft(task ? [task.text, task.notes].filter(Boolean).join('\n\n') : ''),
+    ...createDraft(task ? [task.text, task.notes].filter(Boolean).join('\n\n') : '', defaults),
     business: {
-      selected: businessChannels.map(({ id }) => id).filter((id) => targets.includes(id)),
+      selected: businessChannels.map(({ id }) => id).filter((id) => selected.includes(id)),
       posts: {},
     },
   }
@@ -64,7 +75,13 @@ function BusinessEditor({
   taskId?: string | null
   targets?: string[]
 }) {
-  const [draft, setDraft] = useState(() => initial ?? createBusinessDraft(targets, taskId))
+  const workspace = useWorkspace()
+  const [draft, setDraft] = useState(() => initial ?? createBusinessDraft(
+    targets,
+    taskId,
+    workspace.contentDefaults,
+    workspace.preferredPlatforms,
+  ))
   const [active, setActive] = useState<BusinessPlatform | undefined>(draft.business.selected[0])
   const [busy, setBusy] = useState(false)
   const { selected, posts } = draft.business

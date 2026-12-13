@@ -2555,6 +2555,287 @@ select.compact-select {
 .settings-card {
   width: min(100%, 640px);
 }
+.settings-control-card {
+  width: 100%;
+  padding: clamp(16px, 2.5vw, 26px);
+}
+.settings-welcome {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border));
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 90% 20%, color-mix(in srgb, var(--purple) 82%, transparent), transparent 32%),
+    linear-gradient(115deg, var(--welcome-bg), color-mix(in srgb, var(--welcome-bg) 74%, var(--blue)));
+  color: var(--welcome-ink);
+}
+.settings-welcome-icon,
+.settings-mode-icon,
+.settings-style-icon,
+.settings-live-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+.settings-welcome h2 {
+  max-width: 700px;
+  margin-top: 3px;
+  font-size: clamp(21px, 2.5vw, 30px);
+  line-height: 1.18;
+  letter-spacing: -.55px;
+}
+.settings-welcome p:last-child {
+  margin-top: 7px;
+  color: var(--welcome-muted);
+}
+.settings-eyebrow {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.settings-mode-grid,
+.settings-platform-grid,
+.settings-style-grid,
+.settings-defaults-grid {
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+}
+.settings-mode-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  padding: 0;
+}
+.settings-mode-card,
+.settings-platform-tile,
+.settings-style-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+.settings-mode-card:hover,
+.settings-platform-tile:hover,
+.settings-style-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  transform: translateY(-1px);
+}
+.settings-mode-card:has(input:checked),
+.settings-platform-tile.selected,
+.settings-style-card:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 68%, var(--border));
+  background: color-mix(in srgb, var(--mint) 38%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.settings-mode-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+}
+.settings-mode-card input,
+.settings-style-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.settings-mode-copy strong,
+.settings-mode-copy small {
+  display: block;
+}
+.settings-mode-copy small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.settings-mode-check {
+  color: transparent;
+}
+.settings-mode-card:has(input:checked) .settings-mode-check {
+  color: var(--accent);
+}
+.settings-preference-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 17px 0 0;
+}
+.settings-preference-group legend {
+  padding: 0 8px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.settings-preference-group > .muted {
+  margin-top: -8px;
+  font-size: 12px;
+}
+.settings-platform-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.settings-platform-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+.settings-platform-tile > input {
+  width: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  height: 16px;
+  grid-column: 3;
+  grid-row: 1;
+  z-index: 1;
+}
+.settings-platform-tile > span:nth-of-type(2) {
+  min-width: 0;
+}
+.settings-platform-tile strong,
+.settings-platform-tile small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.settings-platform-tile small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.settings-platform-tile > svg:last-child {
+  display: none;
+}
+.settings-platform-mark {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--blue);
+  color: var(--blue-ink);
+}
+.settings-style-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settings-style-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+}
+.settings-style-card:focus-within,
+.settings-mode-card:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.settings-style-card strong {
+  font-size: 13px;
+}
+.settings-style-card small,
+.settings-style-card em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+.settings-style-card em {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text);
+}
+.settings-style-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.settings-defaults-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.settings-live-example {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-alt);
+}
+.settings-live-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
+.settings-live-example strong {
+  font-size: 12px;
+}
+.settings-live-example p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.settings-secondary-preferences {
+  display: grid;
+  gap: 11px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.settings-secondary-preferences h3 {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .settings-platform-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings-defaults-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .settings-welcome {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .settings-mode-grid,
+  .settings-platform-grid,
+  .settings-style-grid,
+  .settings-defaults-grid {
+    grid-template-columns: 1fr;
+  }
+  .settings-mode-card,
+  .settings-platform-tile,
+  .settings-style-card {
+    padding: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-mode-card,
+  .settings-platform-tile,
+  .settings-style-card {
+    transition: none;
+  }
+  .settings-mode-card:hover,
+  .settings-platform-tile:hover,
+  .settings-style-card:hover {
+    transform: none;
+  }
+}
 .studio-note {
   margin-top: 12px;
   font-size: 12px;

@@ -6,6 +6,7 @@ import { services } from '@/services'
 import { descriptionField, descriptionTemplate } from '@/services/ai/description'
 import type { DescriptionAction, WritingStyle } from '@/services/api/contracts'
 import type { Draft, Platform } from '@/types/content'
+import { useWorkspace } from '@/stores/workspace'
 
 export function DescriptionControls({
   draft,
@@ -18,7 +19,8 @@ export function DescriptionControls({
 }) {
   const id = useId()
   const [action, setAction] = useState<DescriptionAction>('generate')
-  const [style, setStyle] = useState<WritingStyle>('normal')
+  const { descriptionStyle } = useWorkspace()
+  const [style, setStyle] = useState<WritingStyle>(descriptionStyle)
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

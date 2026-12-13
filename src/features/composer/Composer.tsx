@@ -78,9 +78,16 @@ export default function Composer() {
   return <NewDraft key={taskId ?? 'new'} taskId={taskId} />
 }
 function NewDraft({ taskId }: { taskId: string | null }) {
+  const workspace = useWorkspace()
   const [initial] = useState(() => {
     const task = taskId ? repository.read().postTasks.find((item) => item.id === taskId) : undefined
-    return createDraft(task ? [task.text, task.notes].filter(Boolean).join('\n\n') : '')
+    const draft = createDraft(
+      task ? [task.text, task.notes].filter(Boolean).join('\n\n') : '',
+      workspace.contentDefaults,
+    )
+    const preferred = platforms.filter((platform) => workspace.preferredPlatforms.includes(platform))
+    draft.selected = preferred.length ? preferred : [...platforms]
+    return draft
   })
   return <Editor initial={initial} />
 }

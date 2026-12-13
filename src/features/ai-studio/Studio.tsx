@@ -7,6 +7,7 @@ import { config } from '@/app/config'
 import { useAuth } from '@/app/AuthContext'
 import { platformInfo } from '@/constants/platforms'
 import { useDeveloper } from '@/stores/developer'
+import { useWorkspace } from '@/stores/workspace'
 import { notify, notifyError } from '@/stores/notifications'
 import { services } from '@/services'
 import { createDraft, platforms } from '@/types/content'
@@ -48,11 +49,18 @@ export default function Studio() {
 }
 
 function DeveloperStudio() {
+  const workspace = useWorkspace()
   const interviewEnabled = useDeveloper((state) => state.flags.interview)
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [invalidStep, setInvalidStep] = useState<number>()
-  const [draft, setDraft] = useState(() => ({ ...createDraft(), selected: [...platforms] }))
+  const [draft, setDraft] = useState(() => {
+    const preferred = platforms.filter((platform) => workspace.preferredPlatforms.includes(platform))
+    return {
+      ...createDraft('', workspace.contentDefaults),
+      selected: preferred.length ? preferred : [...platforms],
+    }
+  })
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
   const [key, title, hint] = questions[step]

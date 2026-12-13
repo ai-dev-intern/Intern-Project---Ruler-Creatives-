@@ -4,12 +4,17 @@ import { ArrowRight } from 'lucide-react'
 import { Card, CardHead, PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { businessChannels } from '@/constants/businessChannels'
+import { useWorkspace } from '@/stores/workspace'
 import type { BusinessPlatform } from '@/types/content'
 
 export default function BusinessStudio() {
-  const [targets, setTargets] = useState<BusinessPlatform[]>(() =>
-    businessChannels.map(({ id }) => id),
-  )
+  const workspace = useWorkspace()
+  const [targets, setTargets] = useState<BusinessPlatform[]>(() => {
+    const preferred = businessChannels
+      .map(({ id }) => id)
+      .filter((id) => workspace.preferredPlatforms.includes(id))
+    return preferred.length ? preferred : businessChannels.map(({ id }) => id)
+  })
   const navigate = useNavigate()
 
   function openComposer() {

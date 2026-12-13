@@ -2,9 +2,19 @@ import { useState, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { LogOut, Save } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  Check,
+  Code2,
+  Linkedin,
+  LogOut,
+  MessageCircle,
+  Newspaper,
+  Save,
+  Sparkles,
+} from 'lucide-react'
 import { useNavigate, useOutletContext } from 'react-router'
-import { Card, CardHead, Field, PageHeader } from '@/components/shared/ui'
+import { Card, CardHead, Field, PageHeader, PlatformIcon } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/stores/workspace'
 import { useDeveloper } from '@/stores/developer'
@@ -18,11 +28,25 @@ import {
   workspaceTypes,
 } from '@/services/auth'
 import ChangePassword from './ChangePassword'
+import { businessChannels } from '@/constants/businessChannels'
+import { platformInfo } from '@/constants/platforms'
+import { platforms, type Platform } from '@/types/content'
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Enter a display name.').max(50),
   goal: z.number().int().min(1, 'Set a goal of at least one post.').max(100),
+  linkedinLimit: z.number().int().min(300, 'Use a limit between 300 and 3,000 characters.').max(3000),
   reminder: z.string().trim().max(180),
+  preferredPlatforms: z.array(z.string()).min(1, 'Choose at least one preferred platform.'),
+  descriptionStyle: z.enum(['normal', 'human']),
+  contentDefaults: z.object({
+    tone: z.enum(['Professional', 'Conversational', 'Educational']),
+    audience: z.string().max(120),
+    length: z.enum(['Short', 'Medium', 'Long']),
+    language: z.enum(['English', 'Spanish', 'French']),
+    style: z.enum(['Storytelling', 'Concise', 'Structured']),
+    purpose: z.enum(['Share a lesson', 'Start a discussion', 'Explain a topic']),
+  }),
 })
 export default function Settings() {
   const workspace = useWorkspace()
@@ -43,8 +67,32 @@ export default function Settings() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: workspace })
+  const defaultErrors = [
+    errors.name?.message,
+    errors.goal?.message,
+    errors.linkedinLimit?.message,
+    errors.reminder?.message,
+    errors.preferredPlatforms?.message,
+    errors.contentDefaults?.tone?.message,
+    errors.contentDefaults?.audience?.message,
+    errors.contentDefaults?.length?.message,
+    errors.contentDefaults?.language?.message,
+    errors.contentDefaults?.style?.message,
+    errors.contentDefaults?.purpose?.message,
+  ].filter((message): message is string => Boolean(message))
+  const preferredPlatforms = watch('preferredPlatforms') ?? []
+  const contentDefaults = watch('contentDefaults')
+  const platformChoices = workspaceRole === 'business'
+    ? businessChannels.map(({ id, name, icon }) => ({ id, name, icon }))
+    : platforms.map((id) => ({
+        id,
+        name: platformInfo[id].label,
+        icon: id === 'linkedin' ? Linkedin : id === 'reddit' ? MessageCircle : Newspaper,
+      }))
   async function sendAccountEmail(action: 'verify' | 'reset') {
     if (!email) return
     setAccountAction(action)
@@ -112,8 +160,16 @@ export default function Settings() {
     <div className="flow">
       <PageHeader
         title="Settings"
-        description="Manage your account, workspace preferences, and publishing defaults."
+        description="Shape a workspace that sounds like you and fits the way you create."
       />
+      <section className="settings-welcome" aria-labelledby="settings-welcome-title">
+        <span className="settings-welcome-icon" aria-hidden="true"><Sparkles size={23} /></span>
+        <div>
+          <p className="settings-eyebrow">Your creative control center</p>
+          <h2 id="settings-welcome-title">Make every draft feel more like yours.</h2>
+          <p>Choose a workspace, set your go-to channels, and tune the voice for new ideas.</p>
+        </div>
+      </section>
       {user && (
         <Card className="settings-card">
           <CardHead title="Account & security" />
@@ -202,17 +258,25 @@ export default function Settings() {
       {passwordOpen && <ChangePassword onClose={() => setPasswordOpen(false)} />}
       {workspaceRole && (
         <Card className="settings-card">
-          <CardHead
-            title="Workspace type"
-            description={`Current workspace: ${workspaceTypes[workspaceRole]}.`}
-          />
+          <CardHead title="Choose your workspace" description={`Currently using ${workspaceTypes[workspaceRole]}. Your workspace changes which channels and tools are available.`} />
           <form className="form-stack" onSubmit={saveWorkspaceType}>
-            <Field label="Workspace type">
-              <select name="workspaceType" defaultValue={workspaceRole} disabled={!!accountAction}>
-                <option value="developer">{workspaceTypes.developer}</option>
-                <option value="business">{workspaceTypes.business}</option>
-              </select>
-            </Field>
+            <fieldset className="settings-mode-grid" disabled={!!accountAction}>
+              <legend className="sr-only">Workspace mode</legend>
+              {(['developer', 'business'] as const).map((role) => {
+                const Icon = role === 'developer' ? Code2 : BriefcaseBusiness
+                return (
+                  <label className="settings-mode-card" key={role}>
+                    <input type="radio" name="workspaceType" value={role} defaultChecked={role === workspaceRole} />
+                    <span className="settings-mode-icon"><Icon size={21} /></span>
+                    <span className="settings-mode-copy">
+                      <strong>{workspaceTypes[role]}</strong>
+                      <small>{role === 'developer' ? 'LinkedIn, Reddit, and long-form posts' : 'Facebook, Instagram, and YouTube content'}</small>
+                    </span>
+                    <Check className="settings-mode-check" size={17} aria-hidden="true" />
+                  </label>
+                )
+              })}
+            </fieldset>
             {workspaceError && <p className="auth-error" role="alert">{workspaceError}</p>}
             <div>
               <Button type="submit" variant="outline" disabled={!!accountAction}>
@@ -222,19 +286,109 @@ export default function Settings() {
           </form>
         </Card>
       )}
-      {(consistency || !user) && (
-        <Card className="settings-card">
-          <CardHead
-            title="Workspace preferences"
-            description="Settings are saved in this browser."
-          />
-          <form
-            className="form-stack"
-            onSubmit={handleSubmit((values) => {
-              workspace.update(values)
-              notify('Settings saved.')
-            })}
-          >
+      <Card className="settings-control-card">
+        <CardHead
+          title="Content preferences"
+          description="These saved defaults guide new drafts and description suggestions."
+        />
+        <form
+          className="form-stack"
+          onSubmit={handleSubmit((values) => {
+            workspace.update(values)
+            notify('Settings saved.')
+          })}
+        >
+          <fieldset className="settings-preference-group">
+            <legend>Preferred platforms</legend>
+            <p className="muted">Preselected when you start a new post or open Smart Studio.</p>
+            <div className="settings-platform-grid">
+              {platformChoices.map(({ id, name, icon: Icon }) => {
+                const selected = preferredPlatforms.includes(id)
+                return (
+                  <label className={'settings-platform-tile' + (selected ? ' selected' : '')} key={id}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={(event) => {
+                        const next = event.target.checked
+                          ? [...preferredPlatforms, id]
+                          : preferredPlatforms.filter((item) => item !== id)
+                        setValue('preferredPlatforms', next, { shouldDirty: true, shouldValidate: true })
+                      }}
+                    />
+                    {workspaceRole === 'business' ? <span className="settings-platform-mark"><Icon size={20} /></span> : <PlatformIcon platform={id as Platform} />}
+                    <span><strong>{name}</strong><small>{selected ? 'In your go-to set' : 'Available to select'}</small></span>
+                    <Check size={16} aria-hidden="true" />
+                  </label>
+                )
+              })}
+            </div>
+            {preferredPlatforms.length === 0 && <small className="text-danger" role="alert">Choose at least one preferred platform.</small>}
+          </fieldset>
+
+          <fieldset className="settings-preference-group">
+            <legend>Description voice</legend>
+            <p className="muted">Choose the starting point for generated and refined descriptions.</p>
+            <div className="settings-style-grid">
+              {([
+                ['normal', 'Clear & polished', 'A direct, natural description that keeps the meaning up front.'],
+                ['human', 'Warm & personal', 'A more relaxed, personable voice with a little extra warmth.'],
+              ] as const).map(([value, title, preview]) => (
+                <label className="settings-style-card" key={value}>
+                  <input type="radio" value={value} {...register('descriptionStyle')} />
+                  <span className="settings-style-icon"><Sparkles size={17} /></span>
+                  <strong>{title}</strong>
+                  <small>{preview}</small>
+                  <em>"A little preview of your {value === 'normal' ? 'clear' : 'warm'} voice."</em>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="settings-preference-group">
+            <legend>Writing defaults</legend>
+            <p className="muted">These choices prefill the generation controls for each new draft.</p>
+            <div className="settings-defaults-grid">
+              <Field label="Tone">
+                <select {...register('contentDefaults.tone')}>
+                  <option>Professional</option><option>Conversational</option><option>Educational</option>
+                </select>
+              </Field>
+              <Field label="Length">
+                <select {...register('contentDefaults.length')}>
+                  <option>Short</option><option>Medium</option><option>Long</option>
+                </select>
+              </Field>
+              <Field label="Language">
+                <select {...register('contentDefaults.language')}>
+                  <option>English</option><option>Spanish</option><option>French</option>
+                </select>
+              </Field>
+              <Field label="Structure">
+                <select {...register('contentDefaults.style')}>
+                  <option>Storytelling</option><option>Concise</option><option>Structured</option>
+                </select>
+              </Field>
+              <Field label="Post goal">
+                <select {...register('contentDefaults.purpose')}>
+                  <option>Share a lesson</option><option>Start a discussion</option><option>Explain a topic</option>
+                </select>
+              </Field>
+              <Field label="Audience" hint="Optional; used as a starting point in new drafts.">
+                <input maxLength={120} {...register('contentDefaults.audience')} placeholder="e.g. Small business owners" />
+              </Field>
+              {workspaceRole !== 'business' && <Field label="LinkedIn character limit" hint="Used by the post readiness check.">
+                <input type="number" min={300} max={3000} {...register('linkedinLimit', { valueAsNumber: true })} />
+              </Field>}
+            </div>
+            {contentDefaults && <div className="settings-live-example" aria-live="polite">
+              <span className="settings-live-icon" aria-hidden="true"><Sparkles size={17} /></span>
+              <div><strong>Live example</strong><p>{contentDefaults.tone} / {contentDefaults.length.toLowerCase()} / {contentDefaults.language} / {contentDefaults.purpose.toLowerCase()}{contentDefaults.audience.trim() ? ` for ${contentDefaults.audience.trim()}` : ''}</p></div>
+            </div>}
+          </fieldset>
+
+          {(consistency || !user) && (
+            <div className="settings-secondary-preferences">
             {!user && (
               <Field label="Display name">
                 <input {...register('name')} aria-invalid={!!errors.name} />
@@ -242,7 +396,7 @@ export default function Settings() {
             )}
             {consistency && (
               <>
-                <CardHead title="Publishing preferences" />
+                <h3>Publishing rhythm</h3>
                 <Field label="Weekly publishing goal">
                   <input
                     type="number"
@@ -258,9 +412,11 @@ export default function Settings() {
                 </Field>
               </>
             )}
-            {Object.values(errors).map((error, index) => (
+            </div>
+          )}
+            {defaultErrors.map((message, index) => (
               <small className="text-danger" role="alert" key={index}>
-                {error.message}
+                {message}
               </small>
             ))}
             <div>
@@ -268,9 +424,8 @@ export default function Settings() {
                 <Save size={16} /> Save preferences
               </Button>
             </div>
-          </form>
-        </Card>
-      )}
+        </form>
+      </Card>
       <Card className="settings-card">
         <CardHead title="Keyboard shortcuts" />
         <div className="data-row">

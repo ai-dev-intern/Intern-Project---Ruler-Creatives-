@@ -4,6 +4,7 @@ import { useAuth } from '@/app/AuthContext'
 import { accountStorageScope } from '@/services/auth'
 import { config } from '@/app/config'
 import { persist } from 'zustand/middleware'
+import { defaultSettings, type Settings } from '@/types/content'
 
 type Workspace = {
   theme: 'light' | 'dark'
@@ -12,6 +13,9 @@ type Workspace = {
   linkedinLimit: number
   collapsed: boolean
   reminder: string
+  preferredPlatforms: string[]
+  descriptionStyle: 'normal' | 'human'
+  contentDefaults: Settings
 }
 type State = Workspace & { update: (values: Partial<Workspace>) => void }
 function createWorkspaceStore(name: string) {
@@ -24,6 +28,16 @@ function createWorkspaceStore(name: string) {
         linkedinLimit: 3000,
         collapsed: false,
         reminder: '',
+        preferredPlatforms: [
+          'linkedin',
+          'reddit',
+          'blog',
+          'facebook',
+          'instagram',
+          'youtube-shorts',
+        ],
+        descriptionStyle: 'normal',
+        contentDefaults: { ...defaultSettings },
         update: (values) => set(values),
       }),
       { name },

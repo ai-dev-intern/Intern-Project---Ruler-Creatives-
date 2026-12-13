@@ -108,7 +108,7 @@ export const defaultSettings: Settings = {
   style: 'Storytelling',
   purpose: 'Share a lesson',
 }
-export function createDraft(idea = ''): Draft {
+export function createDraft(idea = '', contentDefaults: Partial<Settings> = {}): Draft {
   return {
     id: crypto.randomUUID(),
     idea,
@@ -119,13 +119,19 @@ export function createDraft(idea = ''): Draft {
       blog: { ...emptyVersion },
     },
     settings: {
-      linkedin: { ...defaultSettings },
-      reddit: { ...defaultSettings, tone: 'Conversational', purpose: 'Start a discussion' },
+      linkedin: { ...defaultSettings, ...contentDefaults },
+      reddit: {
+        ...defaultSettings,
+        tone: 'Conversational',
+        purpose: 'Start a discussion',
+        ...contentDefaults,
+      },
       blog: {
         ...defaultSettings,
         tone: 'Educational',
         style: 'Structured',
         purpose: 'Explain a topic',
+        ...contentDefaults,
       },
     },
     updatedAt: new Date().toISOString(),
