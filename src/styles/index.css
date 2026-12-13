@@ -2265,6 +2265,20 @@ select.compact-select {
   gap: 14px;
   align-items: start;
 }
+.composer-start {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.preview-slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
 .composer-grid > .card {
   padding: 15px;
 }
@@ -3284,14 +3298,17 @@ select.compact-select {
     min-height: 100%;
   }
   .help-widget {
-    position: relative;
-    inset: auto;
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    inset: auto 12px 12px auto;
+    z-index: 30;
     display: grid;
     justify-items: end;
     gap: 6px;
-    padding: 8px var(--bottom-control-right) var(--bottom-control-bottom) 12px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
   .help-widget .help-toggle {
     width: auto;
@@ -3621,4 +3638,75 @@ select.compact-select {
     .home-section-heading { min-height: 106px; }
     .home-actions { margin-top: 12px; gap: 28px; }
   }
+}
+
+/* Keep the developer dashboard layout consistent in both color themes. */
+.app-shell:not([data-business-light]) .dashboard {
+  gap: clamp(18px, 2vw, 32px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.app-shell:not([data-business-light]) .dashboard > .page-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.app-shell:not([data-business-light]) .dashboard .welcome {
+  min-height: clamp(340px, 24vw, 390px);
+  border-radius: 25px;
+}
+.app-shell:not([data-business-light]) .code-rain {
+  position: absolute;
+  inset: 0 4% 0 32%;
+  display: flex;
+  justify-content: space-between;
+  mask-image: linear-gradient(90deg, transparent, black 50%, transparent);
+  color: #117d6320;
+  font: 13px monospace;
+}
+.app-shell:not([data-business-light]) .code-rain span {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  height: max-content;
+  mask-image: linear-gradient(transparent, black 72%, transparent);
+}
+.app-shell:not([data-business-light]) .metric {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px;
+}
+.app-shell:not([data-business-light]) .metric-wave {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: 65%;
+  opacity: .3;
+  background: none;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.app-shell:not([data-business-light]) .home-section-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 24px;
+}
+.app-shell:not([data-business-light]) .home-section-heading > div {
+  flex: 1 1 230px;
+}
+.app-shell:not([data-business-light]) .action-waves {
+  position: absolute;
+  z-index: -1;
+  right: 9%;
+  bottom: 0;
+  width: 55%;
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 20%, transparent);
+  stroke-width: .6;
 }

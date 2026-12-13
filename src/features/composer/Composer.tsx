@@ -4,6 +4,7 @@ import {
   CalendarClock,
   Check,
   ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   Eye,
@@ -86,7 +87,7 @@ function NewDraft({ taskId }: { taskId: string | null }) {
       workspace.contentDefaults,
     )
     const preferred = platforms.filter((platform) => workspace.preferredPlatforms.includes(platform))
-    draft.selected = preferred.length ? preferred : [...platforms]
+    draft.selected = preferred
     return draft
   })
   return <Editor initial={initial} />
@@ -108,6 +109,7 @@ function ExistingDraft({ id }: { id: string }) {
 function Editor({ initial, existing = false }: { initial: Draft; existing?: boolean }) {
   const [draft, setDraft] = useState(initial)
   const [active, setActive] = useState<Platform>(initial.selected[0] ?? 'linkedin')
+  const [previewIndex, setPreviewIndex] = useState(0)
   const [sync, setSync] = useState(existing ? 'Saved' : 'New draft')
   const [busy, setBusy] = useState('')
   const [pending, setPending] = useState<'publish' | 'schedule' | null>(null)
@@ -121,10 +123,11 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
   const saved = useRef(existing ? initial.updatedAt : '')
   const { current: autosave } = useRef<{ pending?: Draft; inFlight?: Promise<void> }>({})
   const accounts = useResource(services.platforms.list)
-  const { name, linkedinLimit } = useWorkspace()
+  const { name, linkedinLimit, descriptionStyle } = useWorkspace()
   const flags = useDeveloper((state) => state.flags)
   const navigate = useNavigate()
   const version = draft.versions[active]
+  const previewPlatform = draft.selected[previewIndex] ?? draft.selected[0] ?? active
   const submitting = busy === 'submit'
   const update = (patch: Partial<Draft>) =>
     setDraft((state) => ({
@@ -218,6 +221,20 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
           targets.length +
           (targets.length === 1 ? ' platform version.' : ' platform versions.'),
       )
+    })
+  }
+  async function generateDescriptions() {
+    await run('generation', async () => {
+      const results = await Promise.all(draft.selected.map(async (platform) => {
+        const result = await services.ai.generateDescription({ draft, platform, action: 'generate', style: descriptionStyle })
+        return [platform, { [descriptionField(platform)]: result.description }] as const
+      }))
+      const generated = Object.fromEntries(results)
+      const versions = { ...draft.versions }
+      for (const platform of draft.selected) versions[platform] = { ...versions[platform], ...generated[platform] }
+      setPrevious((stack) => [...stack.slice(-9), { before: draft.versions, generated }])
+      update({ versions })
+      notify('Descriptions generated for the selected platforms.')
     })
   }
   function undo() {
@@ -368,6 +385,20 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
           <Save size={16} /> Save draft
         </Button>
       </PageHeader>
+      <Card className="composer-start">
+        <CardHead title="Start with your content" description="Paste your draft or idea here, choose platforms, then generate a version for each one." />
+        <Field label="Paste your content or idea">
+          <textarea rows={4} value={draft.idea} onChange={(event) => update({ idea: event.target.value })} placeholder="Paste text here, or write the key points you want to share." />
+        </Field>
+        <div className="actions editor-actions">
+          <Button disabled={!draft.selected.length || !draft.idea.trim() || !!busy || !flags.intelligence} onClick={() => void generateDescriptions()}>
+            <Sparkles size={16} /> Generate descriptions for selected platforms
+          </Button>
+          <Button variant="outline" disabled={!draft.selected.length || !draft.idea.trim() || !!busy || !flags.intelligence} onClick={() => void generate(draft.selected)}>
+            Generate full platform posts
+          </Button>
+        </div>
+      </Card>
       <div className="composer-grid">
         <Card className="composer-rail">
           <CardHead title="Platforms" description="Choose where this post will go." />
@@ -437,14 +468,6 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
             </span>
           </CardHead>
           <fieldset disabled={!!busy} className="form-stack">
-            <Field label="Your idea">
-              <textarea
-                rows={4}
-                value={draft.idea}
-                onChange={(event) => update({ idea: event.target.value })}
-                placeholder="What do you want to share? Add context, lessons, or notes to work from."
-              />
-            </Field>
             {flags.intelligence && (
               <details className="generation-details">
                 <summary>
@@ -574,7 +597,12 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
           </CardHead>
           {!!draft.selected.length && (
             <>
-              <PlatformPreview platform={active} version={version} name={name} />
+              <div className="preview-slider-controls">
+                <Button variant="outline" size="icon" aria-label="Previous preview" disabled={draft.selected.length < 2} onClick={() => setPreviewIndex((index) => (index - 1 + draft.selected.length) % draft.selected.length)}><ChevronLeft size={16} /></Button>
+                <span>{previewPlatform ? platformInfo[previewPlatform].label : ''} · {previewIndex + 1}/{draft.selected.length}</span>
+                <Button variant="outline" size="icon" aria-label="Next preview" disabled={draft.selected.length < 2} onClick={() => setPreviewIndex((index) => (index + 1) % draft.selected.length)}><ChevronRight size={16} /></Button>
+              </div>
+              <PlatformPreview platform={previewPlatform} version={draft.versions[previewPlatform]} name={name} />
               {flags.readiness && (
                 <ReadinessPanel
                   result={readiness[active]}

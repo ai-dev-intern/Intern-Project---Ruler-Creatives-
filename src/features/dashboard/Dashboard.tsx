@@ -94,7 +94,7 @@ export default function Dashboard() {
   const scheduled = history
     .filter((post) => post.status === 'Scheduled')
     .sort((a, b) => (a.scheduledFor ?? '').localeCompare(b.scheduledFor ?? ''))
-  if (business && theme === 'light') {
+  if (business) {
     return (
       <BusinessOverview
         name={greetingName}
@@ -145,7 +145,7 @@ export default function Dashboard() {
         )}
       </PageHeader>
       <section className="welcome" aria-labelledby="welcome-title">
-        {developerDark && (
+        {!business && (
           <div className="code-rain" aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
               <span key={i} style={{ marginTop: -(i * 73 % 210) }}>
@@ -156,13 +156,13 @@ export default function Dashboard() {
         )}
         <div className="welcome-content">
           <p className="welcome-kicker"><Sparkles size={14} /> Your next good idea starts here</p>
-          <h2 id="welcome-title">Good to see you, {developerDark ? <><br /><span>{greetingName}</span></> : greetingName}.</h2>
+          <h2 id="welcome-title">Good to see you, {!business ? <><br /><span>{greetingName}</span></> : greetingName}.</h2>
           <p>Shape one idea into content worth sharing.</p>
           <div className="actions">
             <Button className="welcome-create" asChild>
               <Link to="/create">
                 <Plus size={17} /> Create a post
-                {developerDark && <ArrowRight size={15} />}
+                {!business && <ArrowRight size={15} />}
               </Link>
             </Button>
             <Button className="welcome-continue" variant="outline" asChild>
@@ -199,7 +199,7 @@ export default function Dashboard() {
               <span className="metric-label">{label}</span>
               <strong>{value.toLocaleString()}</strong>
               <small>{note}</small>
-              {developerDark && (
+              {!business && (
                 <svg className={'metric-wave tint-' + tint} viewBox="0 0 200 90" aria-hidden="true">
                   <defs>
                     <linearGradient id={'wave-' + tint} x2="0" y2="1">
@@ -216,7 +216,7 @@ export default function Dashboard() {
       )}
       <section className="home-actions" aria-labelledby="home-actions-title">
         <div className="home-section-heading">
-          {developerDark && (
+          {!business && (
             <>
               <Zap size={32} fill="currentColor" aria-hidden="true" />
               <svg className="action-waves" viewBox="0 0 600 100" aria-hidden="true">
@@ -230,7 +230,7 @@ export default function Dashboard() {
             <h2 id="home-actions-title">Ready for what's next?</h2>
             <p>Jump into a task and keep your ideas moving.</p>
           </div>
-          {developerDark && (
+          {!business && (
             <Button asChild>
               <a href="#dashboard-actions">Explore Dashboard <ArrowRight size={16} /></a>
             </Button>

@@ -22,9 +22,7 @@ function createBusinessDraft(
   const task = taskId ? repository.read().postTasks.find((item) => item.id === taskId) : undefined
   const selected = targets.length
     ? targets
-    : preferred.some((id) => businessChannels.some((channel) => channel.id === id))
-      ? preferred
-      : businessChannels.map(({ id }) => id)
+    : preferred.filter((id) => businessChannels.some((channel) => channel.id === id))
   return {
     ...createDraft(task ? [task.text, task.notes].filter(Boolean).join('\n\n') : '', defaults),
     business: {
