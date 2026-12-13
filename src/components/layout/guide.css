@@ -1,5 +1,12 @@
 html:has(.guide[open]) {
+  overflow-anchor: none;
   overflow: hidden;
+}
+@media (max-width: 660px) {
+  html:has(.guide[open]) .application-content {
+    overflow-anchor: none;
+    overflow: hidden;
+  }
 }
 .app-shell .sidebar.guide-visible {
   visibility: visible;
@@ -132,5 +139,34 @@ dialog.guide {
 @media (max-width: 620px) {
   .guide-items {
     max-height: calc(50vh - 95px);
+  }
+}
+
+/* Keep motion inside the sidebar, including the first frame after leaving Home. */
+.guide[data-sidebar] .guide-ring,
+.guide[data-sidebar] .guide-card {
+  transition: none;
+}
+.guide[data-sidebar] .guide-card {
+  height: min(372px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+}
+.guide[data-sidebar] .guide-card > [aria-live] {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.guide[data-sidebar] .guide-items {
+  max-height: none;
+  overflow: visible;
+}
+.guide[data-sidebar] .guide-controls,
+.guide[data-sidebar] progress {
+  flex-shrink: 0;
+}
+@media (max-width: 604px) {
+  .guide[data-sidebar] .guide-card {
+    height: min(372px, 48dvh);
   }
 }

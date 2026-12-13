@@ -100,7 +100,7 @@ function getSteps(menu: Group[]) {
       )
     } else add(selector, name, undefined, items)
   }
-  add('.sign-out-button', 'Sign out', 'End your session here when you?re done.')
+  add('.sign-out-button', 'Sign out', 'End your session here when you finish.')
   return steps
 }
 
@@ -123,6 +123,8 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
     const modal = dialog.current!
     const sidebar = document.querySelector('.sidebar')!
     const scroll = sidebar.scrollTop
+    const content = document.querySelector('.application-content')!
+    const contentY = content.scrollTop
     const y = window.scrollY
     const frame = requestAnimationFrame(() => setSteps(getSteps(initialMenu.current)))
     modal.showModal()
@@ -130,6 +132,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       cancelAnimationFrame(frame)
       modal.close()
       sidebar.scrollTop = scroll
+      content.scrollTop = contentY
       window.scrollTo({ top: y, behavior: 'instant' })
     }
   }, [])
@@ -149,6 +152,8 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
     const box = card.current!
     const focus = ring.current!
     const sidebar = target?.closest('.sidebar')
+    const modal = dialog.current!
+    modal.toggleAttribute('data-sidebar', !!sidebar)
     sidebar?.classList.add('guide-visible')
     function place() {
       const w = window.innerWidth,
@@ -169,7 +174,17 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
           width: r.width + 8 + 'px',
           height: r.height + 8 + 'px',
         })
-        if (r.right + cw + 32 < w) {
+        if (sidebar) {
+          // Anchor the card to the sidebar, independent of the scrolling target.
+          const edge = sidebar.getBoundingClientRect().right
+          if (edge + cw + 24 <= w) {
+            x = edge + 12
+            y = 16
+          } else {
+            x = (w - cw) / 2
+            y = h - ch - 12
+          }
+        } else if (r.right + cw + 32 < w) {
           side = 'right'
           x = r.right + 20
           y = midY - ch / 2
@@ -192,7 +207,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       Object.assign(box.style, { left: x + 'px', top: y + 'px' })
     }
     if (sidebar && target) {
-      // Keep the dashboard fixed while the tour moves between navigation groups.
+      // Scroll only the navigation pane.
       const offset = target.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
       sidebar.scrollTo({
         top: sidebar.scrollTop + offset - 16,

@@ -10,7 +10,7 @@ for (const width of [390, 1280]) {
     const titles = []
     const positions = () =>
       page.locator('.sidebar').evaluate((sidebar) => ({
-        dashboard: window.scrollY,
+        dashboard: window.scrollY + document.querySelector('.application-content')!.scrollTop,
         sidebar: sidebar.scrollTop,
       }))
     let performanceY = 0
@@ -59,31 +59,54 @@ for (const width of [390, 1280]) {
   })
 }
 
-test('Entering Workspace and Manage scrolls the sidebar smoothly without moving the dashboard', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  await expect(page.locator('.metrics-grid')).toBeVisible()
-  await page.getByRole('button', { name: 'Navigation guide' }).click()
-  const guide = page.getByRole('dialog', { name: 'Navigation guide' })
-  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
-  await expect(guide.locator('h3')).toHaveText('Performance & Goals')
-  const start = await page.evaluate(() => window.scrollY)
-  expect(start).toBeGreaterThan(0)
-  await guide.getByRole('button', { name: 'Next' }).click()
-  await expect(guide.locator('h3')).toHaveText('Workspace')
-  const groupTop = (name: string) =>
-    page
-      .locator('[data-guide-group="' + name + '"]')
-      .evaluate((el) => el.getBoundingClientRect().top)
-  await expect.poll(() => groupTop('Workspace')).toBeCloseTo(16, 0)
-  expect(await page.evaluate(() => window.scrollY)).toBe(start)
-  await guide.getByRole('button', { name: 'Next' }).click()
-  await expect.poll(() => groupTop('Manage')).toBeCloseTo(16, 0)
-  await expect
-    .poll(() => guide.locator('.guide-ring').evaluate((el) => el.getBoundingClientRect().top))
-    .toBeCloseTo(12, 0)
-  expect(await page.evaluate(() => window.scrollY)).toBe(start)
-})
+for (const width of [390, 1280]) {
+  test('dashboard stays still throughout steps 5 to 8 at width ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await expect(page.locator('.metrics-grid')).toBeVisible()
+    await page.getByRole('button', { name: 'Navigation guide' }).click()
+    const guide = page.getByRole('dialog', { name: 'Navigation guide' })
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
+    await expect(guide.locator('h3')).toHaveText('Performance & Goals')
+    const start = await page.evaluate(
+      () => window.scrollY + document.querySelector('.application-content')!.scrollTop,
+    )
+    expect(start).toBeGreaterThan(0)
+    const samples = await guide.evaluate(async (modal) => {
+      const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+      const dashboard = () => {
+        const r = bounds('[data-guide="performance"]')
+        return [r.x, r.y, window.scrollY, document.querySelector('.application-content')!.scrollTop]
+      }
+      const initial = dashboard()
+      const frames = []
+      for (const heading of ['Workspace', 'Manage', 'Settings']) {
+        modal.querySelector<HTMLButtonElement>('.guide-controls button:last-child')!.click()
+        const end = performance.now() + 750
+        do {
+          await new Promise(requestAnimationFrame)
+          const card = bounds('.guide-card')
+          const ring = bounds('.guide-ring')
+          const next = bounds('.guide-controls button:last-child')
+          frames.push({
+            heading: modal.querySelector('h3')!.textContent,
+            expected: heading,
+            dashboard: dashboard(),
+            panel: [card.x, card.y, card.width, card.height, next.x, next.y],
+            outside: ring.right - bounds('.sidebar').right,
+          })
+        } while (performance.now() < end)
+      }
+      return { initial, frames }
+    })
+    const { frames, initial } = samples
+    expect(frames.find((f) => f.heading !== f.expected)).toBeUndefined()
+    expect(frames.find((f) => f.dashboard.some((v, i) => v !== initial[i]))).toBeUndefined()
+    expect(frames.find((f) => f.panel.some((v, i) => v !== frames[0].panel[i]))).toBeUndefined()
+    expect(Math.max(...frames.map((f) => f.outside))).toBeLessThanOrEqual(0)
+    await expect(page.locator('.sidebar-nav a[aria-label="Settings"]')).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.application-content')).toHaveJSProperty('scrollTop', 0)
+  })
+}
