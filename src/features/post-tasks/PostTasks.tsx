@@ -4,6 +4,7 @@ import { ArrowUpRight, BookOpen, CalendarDays, Lightbulb, Pencil, Plus, Rocket, 
 import { Empty, Field, PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
+import { useAuth } from '@/app/AuthContext'
 import { repository } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import type { IdeaCategory, PostTask } from '@/types/content'
@@ -23,6 +24,7 @@ function todayDate() {
 }
 
 export default function PostTasks() {
+  const { session } = useAuth()
   const [query, setQuery] = useSearchParams()
   const [tasks, setTasks] = useState(() => repository.read().postTasks)
   const [filter, setFilter] = useState<(typeof filters)[number]>('Open')
@@ -93,7 +95,7 @@ export default function PostTasks() {
   }
 
   return (
-    <div className="flow">
+    <div className="flow" data-idea-workspace={session?.workspaceRole ?? 'developer'}>
       <PageHeader
         title="Idea Bank"
         description="Keep promising topics close, then turn one into a post when you are ready."

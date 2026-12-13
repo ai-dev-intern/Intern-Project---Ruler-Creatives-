@@ -55,6 +55,49 @@
 :root[data-theme='dark'] .idea-card-product { --idea-accent: #aab8ff; --idea-tint: #2a3150; --idea-label-bg: #4857bd; --idea-action-bg: #4857bd; }
 :root[data-theme='dark'] .idea-card-community { --idea-accent: #e59abc; --idea-tint: #432b38; --idea-label-bg: #a83265; --idea-action-bg: #a83265; }
 :root[data-theme='dark'] .idea-card-other { --idea-accent: #cfadf1; --idea-tint: #392e47; --idea-label-bg: #7650a3; --idea-action-bg: #7650a3; }
+
+:root[data-theme='dark'] [data-idea-workspace='developer'] .idea-bank {
+  --board-ink: var(--text);
+  --board-paper: var(--surface);
+  --board-line: var(--border);
+  box-shadow: var(--shadow);
+
+  .post-task-header {
+    background: radial-gradient(ellipse at 86% 45%, #005434, transparent 44%), #001712;
+    box-shadow: inset 0 0 45px #00ed9326;
+  }
+  .post-task-header::before { background: var(--accent); opacity: .06; }
+  .post-task-header::after {
+    border-color: #20ca91;
+    box-shadow: 0 0 22px #23ffb844, 0 0 0 26px #38f4be0a, 0 0 0 54px #38f4be08;
+  }
+  .idea-bank-kicker, .idea-board-count { color: var(--accent); }
+  .post-task-header p, .idea-board-count span { color: var(--muted); }
+  .idea-bank-mark, .post-task-filters button[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 0 18px #00ffa234;
+  }
+  :focus-visible { outline-color: var(--accent); }
+  .idea-card-grid { background: var(--bg); }
+  .idea-card {
+    --idea-accent: var(--accent);
+    --idea-tint: var(--mint);
+    --idea-label-bg: var(--mint);
+    --idea-label-ink: var(--accent);
+    --idea-action-bg: var(--accent);
+    --idea-action-ink: var(--on-accent);
+    background: linear-gradient(150deg, #043128, #021815 55%, #03231c);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+  .idea-card::before {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .idea-card:hover { border-color: var(--accent); }
+}
 .idea-card-top { display: flex; align-items: center; gap: 9px; padding-top: 3px; }
 .idea-card-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 12px; background: var(--idea-tint); color: var(--idea-accent); }
 .idea-category-label { overflow: hidden; max-width: calc(100% - 65px); padding: 6px 10px; border-radius: 6px; background: var(--idea-label-bg); color: var(--idea-label-ink); font-size: .64rem; font-weight: 800; letter-spacing: .025em; text-overflow: ellipsis; white-space: nowrap; }

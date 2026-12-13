@@ -3416,8 +3416,9 @@ select.compact-select {
   }
 }
 
-/* Developer Home only. Keep shared layout colors local to this route. */
-.app-shell:has(.dashboard[data-developer-dark]) {
+/* Shared dark shell for developer Home and Idea Bank. */
+.app-shell:has(.dashboard[data-developer-dark]),
+:root[data-theme='dark'] .app-shell:has([data-idea-workspace='developer']) {
   --bg: #001410;
   --surface: #041e19;
   --surface-alt: #082e26;
@@ -3452,6 +3453,9 @@ select.compact-select {
     border-radius: 14px;
   }
   .button-primary:hover:not(:disabled) { background: var(--accent-hover); }
+}
+
+.app-shell:has(.dashboard[data-developer-dark]) {
   .page-heading {
     position: absolute;
     width: 1px;
