@@ -61,7 +61,9 @@ export default function Inbox() {
   const [filter, setFilter] = useState<'All' | 'Feedback' | 'Complaints'>('All')
   const [busyId, setBusyId] = useState('')
   const [actionError, setActionError] = useState('')
-  const entries = resource.data?.submissions ?? []
+  const entries = useMemo(
+    () => resource.data?.submissions ?? [],[resource.data?.submissions],
+  )
   const rows = useMemo(
     () => entries.filter((item) => filter === 'All' || (filter === 'Feedback' ? item.kind === 'feedback' : item.kind === 'complaint')),
     [entries, filter],
