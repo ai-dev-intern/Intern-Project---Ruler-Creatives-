@@ -1,19 +1,14 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import {
-  Activity,
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
-  Check,
   FileText,
-  Globe2,
   Layers3,
   ListTodo,
   Plug,
   Plus,
   Sparkles,
-  Target,
 } from 'lucide-react'
 import { config } from '@/app/config'
 import {
@@ -26,16 +21,14 @@ import {
   ResourceStatus,
 } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
-import { ActivityChart, Distribution } from '@/features/analytics/Charts'
-import { weeklyProgress } from '@/features/consistency/progress'
 import { useResource } from '@/hooks/useResource'
 import { useWorkspace } from '@/stores/workspace'
 import { useDeveloper } from '@/stores/developer'
 import { services } from '@/services'
 import { isBusinessPlatform } from '@/constants/businessChannels'
+import { dateLabel } from '@/utils/content'
 import { useAuth } from '@/app/AuthContext'
 import { workspaceDisplayName } from '@/services/auth'
-import { dateLabel } from '@/utils/content'
 import PublishedFeedbackCarousel from '@/features/support/PublishedFeedbackCarousel'
 
 const quick = [
@@ -69,7 +62,7 @@ const quick = [
   },
 ]
 export default function Dashboard() {
-  const { name, goal, reminder } = useWorkspace()
+  const { name } = useWorkspace()
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
   const greetingName =
@@ -77,25 +70,18 @@ export default function Dashboard() {
     (business ? 'there' : name.trim().split(/\s+/)[0])
   const flags = useDeveloper((state) => state.flags)
   const analytics = useResource(services.analytics.overview)
-  const accounts = useResource(services.platforms.list)
   const drafts = useResource(services.drafts.list)
   const recentDraft = drafts.data
     ?.filter((draft) => Boolean(draft.business) === business)
     .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))[0]
-  const [range, setRange] = useState(30)
   const data = analytics.data
   const history = (data?.history ?? []).filter(
     ({ platform }) => isBusinessPlatform(platform) === business,
-  )
-  const connectedAccounts = accounts.data?.filter(
-    ({ platform, connected }) => connected && isBusinessPlatform(platform) === business,
   )
   const published = history.filter((post) => post.status === 'Published')
   const scheduled = history
     .filter((post) => post.status === 'Scheduled')
     .sort((a, b) => (a.scheduledFor ?? '').localeCompare(b.scheduledFor ?? ''))
-  const weekly = weeklyProgress(history)
-  const engagement = published.reduce((sum, post) => sum + post.engagement, 0)
   const stats = [
     {
       label: 'Total Posts',
@@ -120,14 +106,6 @@ export default function Dashboard() {
       icon: FileText,
       tint: 'purple',
       route: '/drafts',
-    },
-    {
-      label: 'Connected Platforms',
-      value: business ? (connectedAccounts?.length ?? 0) : (data?.connectedCount ?? 0),
-      note: 'Active connections',
-      icon: Globe2,
-      tint: 'amber',
-      route: '/integrations',
     },
   ]
   return (
@@ -214,161 +192,31 @@ export default function Dashboard() {
         </div>
       </section>
       {data && (
-        <div className="dashboard-charts" data-guide="publishing">
-          <Card>
-            <CardHead title="Publishing Activity" description="Simulated posts published over time">
-              <select
-                aria-label="Publishing activity range"
-                className="compact-select"
-                value={range}
-                onChange={(event) => setRange(Number(event.target.value))}
-              >
-                <option value={7}>Last 7 days</option>
-                <option value={14}>Last 14 days</option>
-                <option value={30}>Last 30 days</option>
-              </select>
-            </CardHead>
-            <ActivityChart history={history} days={range} />
-          </Card>
-          <Card>
-            <CardHead title="Platform Distribution" description="Published posts by channel" />
-            <Distribution history={history} business={business} />
-          </Card>
-        </div>
-      )}
-      {data && (
-        <div className="dashboard-charts">
-          <Card>
-            <CardHead title="Upcoming Posts" description="Your next scheduled publications">
-              <Button variant="ghost" size="sm" asChild>
-                <Link to={flags.scheduling ? '/calendar' : '/history'}>
-                  View schedule <ArrowRight size={14} />
-                </Link>
-              </Button>
-            </CardHead>
-            {scheduled.length ? (
-              <div className="rows">
-                {scheduled.slice(0, 3).map((post) => (
-                  <div className="data-row" key={post.id}>
-                    <PlatformIcon platform={post.platform} />
-                    <div className="row-main">
-                      <strong>{post.title}</strong>
-                      <small>{dateLabel(post.scheduledFor || post.date)}</small>
-                    </div>
-                    <Badge status={post.status} simulated={post.simulated} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <Empty
-                title="Nothing scheduled"
-                description="Schedule your next post from the editor."
-              />
-            )}
-          </Card>
-          <Card>
-            <CardHead title="Connected Accounts" description="Accounts available for publishing">
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/integrations">
-                  Manage <ArrowRight size={14} />
-                </Link>
-              </Button>
-            </CardHead>
-            <ResourceStatus {...accounts} />
-            {connectedAccounts?.map((account) => (
-              <div className="data-row" key={account.id}>
-                <PlatformIcon platform={account.platform} />
-                <div className="row-main">
-                  <strong>{account.name}</strong>
-                  <small>{account.detail}</small>
-                </div>
-                <span className="badge badge-published">
-                  <Check size={12} /> Connected
-                </span>
-              </div>
-            ))}
-            {connectedAccounts?.length === 0 && (
-              <Empty
-                title="No connected accounts"
-                description={
-                  business
-                    ? 'Set up a channel in Connected Platforms.'
-                    : 'Connect a demo account to simulate publishing.'
-                }
-              />
-            )}
-          </Card>
-        </div>
-      )}
-      {data && (
-        <div className="dashboard-charts">
-          <Card>
-            <CardHead title="Recent Activity" description="Latest publishing status by platform">
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/history">
-                  View history <ArrowRight size={14} />
-                </Link>
-              </Button>
-            </CardHead>
-            {history.length ? (
-              [...history]
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .slice(0, 4)
-                .map((post) => (
-                  <div className="data-row" key={post.id}>
-                    <PlatformIcon platform={post.platform} />
-                    <div className="row-main">
-                      <strong>{post.title}</strong>
-                      <small>{dateLabel(post.date)}</small>
-                    </div>
-                    <Badge status={post.status} simulated={post.simulated} />
-                  </div>
-                ))
-            ) : (
-              <Empty
-                title="No activity yet"
-                description="Your publishing activity will appear here."
-              />
-            )}
-          </Card>
-          <Card data-guide="performance">
-            <CardHead
-              title="Performance & Goals"
-              description="Engagement and publishing consistency"
-            />
-            <div className="data-row">
-              <span className="icon-tile tint-purple">
-                <Activity size={17} />
-              </span>
-              <div className="row-main">
-                <strong>{engagement.toLocaleString()} engagements</strong>
-                <small>Demonstration data</small>
-              </div>
-            </div>
-            {flags.consistency && (
-              <div className="goal">
-                <div className="data-row">
-                  <span className="icon-tile tint-mint">
-                    <Target size={17} />
-                  </span>
+        <Card>
+          <CardHead title="Upcoming Posts" description="Your next scheduled publications">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to={flags.scheduling ? '/calendar' : '/history'}>
+                View schedule <ArrowRight size={14} />
+              </Link>
+            </Button>
+          </CardHead>
+          {scheduled.length ? (
+            <div className="rows">
+              {scheduled.slice(0, 3).map((post) => (
+                <div className="data-row" key={post.id}>
+                  <PlatformIcon platform={post.platform} />
                   <div className="row-main">
-                    <strong>Weekly publishing goal</strong>
-                    <small>
-                      {weekly} of {goal} posts completed this week
-                    </small>
+                    <strong>{post.title}</strong>
+                    <small>{dateLabel(post.scheduledFor || post.date)}</small>
                   </div>
+                  <Badge status={post.status} simulated={post.simulated} />
                 </div>
-                <progress value={Math.min(weekly, goal)} max={goal} />
-                {reminder && <p className="muted">{reminder}</p>}
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/settings">
-                    Edit goal <ArrowRight size={14} />
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </Card>
-        </div>
+              ))}
+            </div>
+          ) : (
+            <Empty title="Nothing scheduled" description="Schedule your next post from the editor." />
+          )}
+        </Card>
       )}
       <PublishedFeedbackCarousel />
     </div>

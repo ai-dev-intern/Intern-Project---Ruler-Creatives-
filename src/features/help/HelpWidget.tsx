@@ -59,6 +59,12 @@ function Mascot({
   state: 'wave' | 'thinking' | 'idle' | 'open'
   onWaveEnd: () => void
 }) {
+  useEffect(() => {
+    if (state !== 'wave') return
+    const timeout = window.setTimeout(onWaveEnd, 1250)
+    return () => window.clearTimeout(timeout)
+  }, [onWaveEnd, state])
+
   return (
     <svg
       className="help-mascot"
@@ -67,31 +73,29 @@ function Mascot({
       aria-hidden="true"
       focusable="false"
     >
-      <ellipse className="spark-shadow" cx="24" cy="43" rx="12" ry="2.5" />
-      <path
-        className="spark-trail"
-        d="M9 15 6.5 12m32.5 5 3-2"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path
-        className="spark-body"
-        d="M24 3c2.5 0 3.1 6.2 5.1 8.2s8.2 1.4 9.2 3.8-3.5 6.4-3.5 9.2 4.5 6.2 3.4 8.6-7.3 1.5-9.5 3.3S26 44 23.5 44s-3.7-6.1-5.8-7.8-8.4-.9-9.5-3.3 3.5-5.8 3.5-8.6-4.5-6.8-3.5-9.2 7.3-1.6 9.3-3.8S21.5 3 24 3Z"
-      />
-      <path className="spark-glint" d="m19 8-1.2 3.1L15 12l2.8 1 1.2 3 1-3 3-1-3-1.1L19 8Z" />
-      <g className="spark-face">
-        <ellipse className="spark-cheek" cx="16" cy="27" rx="2.4" ry="1.4" />
-        <ellipse className="spark-cheek" cx="32" cy="27" rx="2.4" ry="1.4" />
-        <ellipse className="spark-eye" cx="19" cy="23" rx="1.35" ry="2" />
-        <ellipse className="spark-eye" cx="29" cy="23" rx="1.35" ry="2" />
-        <path className="spark-smile" d="M21 28q3 3 6 0" />
+      <ellipse className="robot-shadow" cx="24" cy="43" rx="13" ry="2.5" />
+      <path className="robot-antenna" d="M24 9V5" />
+      <circle className="robot-antenna-tip" cx="24" cy="4" r="2.5" />
+      <path className="robot-ear" d="M8 19H5v9h3m32-9h3v9h-3" />
+      <rect className="robot-body" x="8" y="10" width="32" height="29" rx="11" />
+      <path className="robot-cap" d="M11 17c.8-4.8 4.3-7 8-7h10c3.7 0 7.2 2.2 8 7" />
+      <rect className="robot-visor" x="12" y="18" width="24" height="13" rx="6.5" />
+      <g className="robot-face">
+        <ellipse className="robot-eye" cx="19" cy="24.5" rx="2" ry="2.8" />
+        <ellipse className="robot-eye" cx="29" cy="24.5" rx="2" ry="2.8" />
+        <circle className="robot-eye-glint" cx="19.7" cy="23.5" r=".7" />
+        <circle className="robot-eye-glint" cx="29.7" cy="23.5" r=".7" />
       </g>
+      <path className="robot-smile" d="M21 34q3 2.5 6 0" />
+      <circle className="robot-cheek" cx="13" cy="32" r="1.4" />
+      <circle className="robot-cheek" cx="35" cy="32" r="1.4" />
+      <path className="robot-badge" d="m24 34 .8 1.7 1.7.3-1.2 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.2-1.2 1.7-.3.8-1.7Z" />
       <path
-        className="spark-hand"
-        d="M35 31q3-1 4 1l2 2q1 1 0 2t-2 0l-2-1q-2 2-4 0"
+        className="robot-hand"
+        d="M35 32q2-2 4 0l2 2q1 1 0 2t-2 0l-1-1q-2 2-4 0"
         onAnimationEnd={onWaveEnd}
       />
-      <path className="spark-twinkle" d="m41 8 .8 2.2L44 11l-2.2.8L41 14l-.8-2.2L38 11l2.2-.8L41 8Z" />
+      <path className="robot-spark" d="m41 10 .8 2.2L44 13l-2.2.8L41 16l-.8-2.2L38 13l2.2-.8L41 10Z" />
     </svg>
   )
 }
