@@ -709,18 +709,16 @@ kbd {
 }
 @media (min-width: 661px) {
   .application-frame:has(.sign-out-button) .help-toggle {
-    width: 56px;
-    height: 56px;
-    padding: 0;
+    width: auto;
+    min-width: 176px;
+    height: 72px;
+    padding: 4px 10px 4px 5px;
   }
   .application-frame:has(.sign-out-button) .help-companion-face,
   .application-frame:has(.sign-out-button) .help-mascot {
     flex-basis: 44px;
     width: 44px;
     height: 50px;
-  }
-  .application-frame:has(.sign-out-button) .help-speech-bubble {
-    display: none;
   }
   .app-shell:has(.sign-out-button) .site-footer {
     padding-right: 148px;
