@@ -21,6 +21,15 @@ for (const width of [390, 1280]) {
       await expect(guide.locator('.guide-card')).toBeInViewport({ ratio: 0.99 })
       await expect(guide.locator('.guide-ring')).toBeInViewport()
       if (title === 'Performance & Goals') performanceY = (await positions()).dashboard
+      if (title === 'ContentStudio Help') {
+        expect(titles.length).toBe(6)
+        expect((await positions()).dashboard).toBe(performanceY)
+        const icon = await page.locator('.help-toggle').boundingBox()
+        const ring = await guide.locator('.guide-ring').boundingBox()
+        expect(ring!.x).toBeCloseTo(icon!.x - 4, 0)
+        expect(ring!.y).toBeCloseTo(icon!.y - 4, 0)
+        await expect(page.locator('.help-toggle')).toHaveAttribute('aria-expanded', 'false')
+      }
       if (title === 'Workspace') {
         workspacePosition = await positions()
         expect(workspacePosition.dashboard).toBe(performanceY)
@@ -56,6 +65,7 @@ for (const width of [390, 1280]) {
       'Quick actions',
       'Publishing Activity & Platform Distribution',
       'Performance & Goals',
+      'ContentStudio Help',
       'Workspace',
       'Manage',
       'Settings',
@@ -69,7 +79,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [390, 1250, 1280]) {
-  test('dashboard stays still throughout steps 5 to 8 at width ' + width, async ({ page }) => {
+  test('dashboard stays still throughout steps 5 to 9 at width ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1250 ? 660 : 720 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
@@ -82,6 +92,14 @@ for (const width of [390, 1250, 1280]) {
       () => window.scrollY + document.querySelector('.application-content')!.scrollTop,
     )
     expect(start).toBeGreaterThan(0)
+    await page.keyboard.press('ArrowRight')
+    await expect(guide.locator('h3')).toHaveText('ContentStudio Help')
+    await expect(guide.locator('.guide-card')).toBeInViewport({ ratio: 1 })
+    expect(
+      await page.evaluate(
+        () => window.scrollY + document.querySelector('.application-content')!.scrollTop,
+      ),
+    ).toBe(start)
     const samples = await guide.evaluate(async (modal) => {
       const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
       const dashboard = () => {
@@ -170,7 +188,7 @@ test('dashboard pixels stay unchanged while the sidebar advances', async ({ page
   await expect(page.locator('.metrics-grid')).toBeVisible()
   await page.getByRole('button', { name: 'Navigation guide' }).click()
   const guide = page.getByRole('dialog', { name: 'Navigation guide' })
-  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
   await expect(guide.locator('h3')).toHaveText('Workspace')
   await expect
     .poll(() => guide.locator('.guide-card').evaluate((el) => el.getAnimations().length))

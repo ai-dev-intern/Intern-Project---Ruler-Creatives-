@@ -87,6 +87,11 @@ function getSteps(menu: Group[]) {
     'Performance & Goals',
     'Check engagement and track progress toward your publishing goals.',
   )
+  add(
+    '.help-toggle',
+    'ContentStudio Help',
+    'Select this icon to ask a question or find help with creating, scheduling, and publishing posts.',
+  )
   for (const { name, items } of menu) {
     const selector = '[data-guide-group="' + name + '"]'
     if (name === 'Preferences') {
@@ -215,7 +220,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
             : 'smooth',
         })
       }
-    } else {
+    } else if (selector !== '.help-toggle') {
       target?.scrollIntoView({
         block: 'center',
         behavior: 'instant',
