@@ -32,6 +32,18 @@ export default function BusinessOverview({
   return (
     <div className="owner-overview">
       <section className="owner-greeting">
+        <video
+          className="owner-greeting-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
+        >
+          <source src={`${import.meta.env.BASE_URL}business-greeting-waves.mp4`} type="video/mp4" />
+        </video>
         <h1>Good to see you, {name}.</h1>
         <p>Manage your social posts in one place.</p>
       </section>
