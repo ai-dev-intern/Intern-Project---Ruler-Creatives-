@@ -59,47 +59,39 @@ function Mascot({
   state: 'wave' | 'thinking' | 'idle' | 'open'
   onWaveEnd: () => void
 }) {
-  useEffect(() => {
-    if (state !== 'wave') return
-    const timeout = window.setTimeout(onWaveEnd, 1250)
-    return () => window.clearTimeout(timeout)
-  }, [onWaveEnd, state])
-
   return (
     <svg
       className="help-mascot"
       data-state={state}
-      viewBox="0 0 72 82"
+      viewBox="0 0 48 48"
       aria-hidden="true"
       focusable="false"
     >
-      <ellipse className="robot-shadow" cx="36" cy="77" rx="19" ry="3" />
-      <path className="robot-antenna" d="M36 12V7" />
-      <circle className="robot-antenna-tip" cx="36" cy="5" r="2.4" />
-      <circle className="robot-ear" cx="12" cy="31" r="5.5" />
-      <circle className="robot-ear" cx="60" cy="31" r="5.5" />
-      <circle className="robot-ear-core" cx="12" cy="31" r="2.2" />
-      <circle className="robot-ear-core" cx="60" cy="31" r="2.2" />
-      <path className="robot-limb robot-left-arm" d="M25 52c-5 1-7 5-10 8" />
-      <path className="robot-hand" d="M12 58q-3 0-3 3t3 3h3q3 0 3-3t-3-3" />
-      <path className="robot-leg" d="M30 63v8m12-8v8" />
-      <rect className="robot-foot" x="23" y="69" width="13" height="6" rx="3" />
-      <rect className="robot-foot" x="37" y="69" width="13" height="6" rx="3" />
-      <rect className="robot-torso" x="23" y="45" width="26" height="22" rx="9" />
-      <path className="robot-chest-light" d="M29 49h14" />
-      <circle className="robot-badge" cx="36" cy="58" r="2.4" />
-      <path className="robot-neck" d="M32 43h8v5h-8z" />
-      <rect className="robot-body" x="13" y="11" width="46" height="38" rx="15" />
-      <path className="robot-cap" d="M15 29c0-11 7-18 17-18h8c10 0 17 7 17 18v2H15z" />
-      <rect className="robot-visor" x="17" y="21" width="38" height="21" rx="10.5" />
-      <g className="robot-face">
-        <rect className="robot-eye" x="23" y="26" width="7" height="10" rx="3.5" />
-        <rect className="robot-eye" x="42" y="26" width="7" height="10" rx="3.5" />
+      <ellipse className="spark-shadow" cx="24" cy="43" rx="12" ry="2.5" />
+      <path
+        className="spark-trail"
+        d="M9 15 6.5 12m32.5 5 3-2"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path
+        className="spark-body"
+        d="M24 3c2.5 0 3.1 6.2 5.1 8.2s8.2 1.4 9.2 3.8-3.5 6.4-3.5 9.2 4.5 6.2 3.4 8.6-7.3 1.5-9.5 3.3S26 44 23.5 44s-3.7-6.1-5.8-7.8-8.4-.9-9.5-3.3 3.5-5.8 3.5-8.6-4.5-6.8-3.5-9.2 7.3-1.6 9.3-3.8S21.5 3 24 3Z"
+      />
+      <path className="spark-glint" d="m19 8-1.2 3.1L15 12l2.8 1 1.2 3 1-3 3-1-3-1.1L19 8Z" />
+      <g className="spark-face">
+        <ellipse className="spark-cheek" cx="16" cy="27" rx="2.4" ry="1.4" />
+        <ellipse className="spark-cheek" cx="32" cy="27" rx="2.4" ry="1.4" />
+        <ellipse className="spark-eye" cx="19" cy="23" rx="1.35" ry="2" />
+        <ellipse className="spark-eye" cx="29" cy="23" rx="1.35" ry="2" />
+        <path className="spark-smile" d="M21 28q3 3 6 0" />
       </g>
-      <g className="robot-wave-arm">
-        <path className="robot-limb" d="M47 51c6-2 9-7 12-12" />
-        <path className="robot-hand robot-wave-hand" d="M57 38q-2-3 1-5t4 1l1 3q3-1 4 2t-2 4q1 3-2 4t-4-2l-2-3q-3-1-2-4Z" />
-      </g>
+      <path
+        className="spark-hand"
+        d="M35 31q3-1 4 1l2 2q1 1 0 2t-2 0l-2-1q-2 2-4 0"
+        onAnimationEnd={onWaveEnd}
+      />
+      <path className="spark-twinkle" d="m41 8 .8 2.2L44 11l-2.2.8L41 14l-.8-2.2L38 11l2.2-.8L41 8Z" />
     </svg>
   )
 }
@@ -317,8 +309,8 @@ function HelpConversation({ historyKey }: { historyKey: string | null }) {
           <Mascot state={state} onWaveEnd={() => setWave(false)} />
         </span>
         <span className="help-speech-bubble" aria-hidden="true">
-          <strong>Need Help!</strong>
-          <span>Ask me</span>
+          <strong>Need Help?</strong>
+          <span>Ask me!</span>
         </span>
       </Button>
     </div>
