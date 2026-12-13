@@ -42,6 +42,7 @@ import { Toasts } from '@/components/shared/ui'
 import { useAuth } from '@/app/AuthContext'
 import { auth, workspaceDisplayName } from '@/services/auth'
 import { notifyError } from '@/stores/notifications'
+import { NavigationGuide } from './NavigationGuide'
 
 const groups = [
   {
@@ -146,6 +147,7 @@ export default function AppLayout() {
   }, [theme])
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
+      if (document.querySelector('[role="dialog"]')) return
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setSearchOpen(true)
@@ -277,6 +279,7 @@ export default function AppLayout() {
                 <Command size={11} /> K
               </kbd>
             </button>
+            <NavigationGuide key={session?.user.id} userId={session?.user.id} menu={menu} />
             <Button
               size="icon"
               variant="ghost"

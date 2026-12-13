@@ -5,6 +5,8 @@ type ProfileMetadata = {
   user_name?: string
 }
 
+export const guideKey = (id: string) => 'contentstudio:guide:' + id
+
 export type AuthUser = {
   id: string
   email?: string
@@ -298,6 +300,8 @@ export const auth = {
       password,
       data: { username, full_name: username },
     })
+    const id = data.user?.id ?? data.id
+    if (id && typeof localStorage !== 'undefined') localStorage.setItem(guideKey(id), 'pending')
     if (data.access_token) return saveSession(data)
     if (typeof localStorage !== 'undefined') localStorage.setItem(emailKey, email)
     return null

@@ -1,0 +1,48 @@
+.guide progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.guide h3 {
+  font-size: 16px;
+  margin: 16px 0;
+}
+.guide p {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 12px 0;
+}
+.guide p svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.guide strong {
+  color: var(--text);
+  margin-right: 4px;
+}
+.guide-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.guide-controls button:first-child {
+  margin-right: auto;
+}
+@media (max-width: 600px) {
+  .topbar .top-crumb {
+    min-width: 0;
+  }
+  .topbar .top-crumb strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .top-actions {
+    flex-shrink: 0;
+  }
+}
