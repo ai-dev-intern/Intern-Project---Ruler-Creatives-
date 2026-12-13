@@ -146,6 +146,6 @@ html:has(.guide[open]) .help-widget * {
   animation-play-state: paused;
 }
 /* Track sidebar scrolling directly while the arrow card glides to its target. */
-.guide[data-sidebar] .guide-ring {
+.guide[data-sidebar] .guide-ring[data-track] {
   transition: none;
 }

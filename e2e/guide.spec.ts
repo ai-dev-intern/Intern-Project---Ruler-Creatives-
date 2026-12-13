@@ -35,8 +35,13 @@ for (const width of [390, 1280]) {
         await expect(guide.locator('li')).toHaveCount(4)
         const current = await positions()
         expect(current.dashboard).toBe(workspacePosition.dashboard)
-        expect(current.sidebar).toBeGreaterThan(workspacePosition.sidebar)
+        expect(current.sidebar).toBe(workspacePosition.sidebar)
         await expect(page.locator('[data-guide-group="Manage"]')).toBeInViewport({ ratio: 1 })
+      }
+      if (title === 'Settings') expect(await positions()).toEqual(workspacePosition)
+      if (title === 'Information') {
+        await expect(page.locator('[data-guide-group="Information"]')).toBeInViewport({ ratio: 1 })
+        expect((await positions()).sidebar).toBeGreaterThan(workspacePosition.sidebar)
       }
       if (await guide.getByText('Finish', { exact: true }).count()) break
       await page.keyboard.press('ArrowRight')
@@ -59,9 +64,9 @@ for (const width of [390, 1280]) {
   })
 }
 
-for (const width of [390, 1280]) {
+for (const width of [390, 1250, 1280]) {
   test('dashboard stays still throughout steps 5 to 8 at width ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 720 })
+    await page.setViewportSize({ width, height: width === 1250 ? 660 : 720 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
     await expect(page.locator('.metrics-grid')).toBeVisible()
@@ -92,7 +97,7 @@ for (const width of [390, 1280]) {
             heading: modal.querySelector('h3')!.textContent,
             expected: heading,
             dashboard: dashboard(),
-
+            menuTop: bounds('[data-guide-group="Workspace"]').top,
             outside: ring.right - bounds('.sidebar').right,
           })
         } while (performance.now() < end)
@@ -119,10 +124,15 @@ for (const width of [390, 1280]) {
     const { frames, initial } = samples
     expect(frames.find((f) => f.heading !== f.expected)).toBeUndefined()
     expect(frames.find((f) => f.dashboard.some((v, i) => v !== initial[i]))).toBeUndefined()
+    expect(new Set(frames.map((f) => f.menuTop)).size).toBe(1)
+    if (width >= 1250) {
+      expect(samples.stops[1].y).toBeGreaterThan(samples.stops[0].y)
+      expect(samples.stops[2].y).toBeGreaterThan(samples.stops[1].y)
+    }
     for (const stop of samples.stops) {
       expect(stop.visible).toBe(true)
       expect(stop.aligned).toBe(true)
-      expect(stop.side).toBe(width === 390 ? 'below' : 'right')
+      expect(width === 390 ? ['above', 'below'] : ['right']).toContain(stop.side)
     }
     expect(new Set(samples.stops.map((s) => s.y)).size).toBeGreaterThan(1)
     expect(Math.max(...frames.map((f) => f.outside))).toBeLessThanOrEqual(0)

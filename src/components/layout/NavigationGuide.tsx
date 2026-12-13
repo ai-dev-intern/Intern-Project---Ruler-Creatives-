@@ -152,7 +152,9 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
     const box = card.current!
     const focus = ring.current!
     const sidebar = target?.closest('.sidebar')
-    dialog.current!.toggleAttribute('data-sidebar', !!sidebar)
+    const modal = dialog.current!
+    const wasSidebar = modal.hasAttribute('data-sidebar')
+    modal.toggleAttribute('data-sidebar', !!sidebar)
     sidebar?.classList.add('guide-visible')
     function place() {
       const w = window.innerWidth,
@@ -196,14 +198,21 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       Object.assign(box.style, { left: x + 'px', top: y + 'px' })
     }
     if (sidebar && target) {
-      // Scroll only the navigation pane.
-      const offset = target.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
-      sidebar.scrollTo({
-        top: sidebar.scrollTop + offset - 16,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-      })
+      // Move the spotlight between visible links without repositioning the menu.
+      const pane = sidebar.getBoundingClientRect()
+      const rect = target.getBoundingClientRect()
+      const above = rect.top - pane.top - 8
+      const below = rect.bottom - pane.bottom + 8
+      const delta = Math.min(0, above) || Math.max(0, below)
+      focus.toggleAttribute('data-track', !wasSidebar || delta !== 0)
+      if (delta) {
+        sidebar.scrollBy({
+          top: delta,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
+        })
+      }
     } else {
       target?.scrollIntoView({
         block: 'center',
