@@ -152,8 +152,10 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
     const box = card.current!
     const focus = ring.current!
     const sidebar = target?.closest('.sidebar')
+    // Dock before leaving Performance so Next stays under the pointer through Settings.
+    const docked = !!sidebar || target?.matches('[data-guide="performance"]') === true
     const modal = dialog.current!
-    modal.toggleAttribute('data-sidebar', !!sidebar)
+    modal.toggleAttribute('data-docked', docked)
     sidebar?.classList.add('guide-visible')
     function place() {
       const w = window.innerWidth,
@@ -174,10 +176,10 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
           width: r.width + 8 + 'px',
           height: r.height + 8 + 'px',
         })
-        if (sidebar) {
+        if (docked) {
           // Anchor the card to the sidebar, independent of the scrolling target.
-          const edge = sidebar.getBoundingClientRect().right
-          if (edge + cw + 24 <= w) {
+          const edge = document.querySelector('.sidebar')!.getBoundingClientRect().right
+          if (w > 930 && edge + cw + 24 <= w) {
             x = edge + 12
             y = 16
           } else {
@@ -216,7 +218,10 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
           : 'smooth',
       })
     } else {
-      target?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      target?.scrollIntoView({
+        block: docked && window.innerWidth <= 930 ? 'start' : 'center',
+        behavior: 'instant',
+      })
     }
     place()
     const observer = new ResizeObserver(place)

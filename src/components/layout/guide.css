@@ -142,31 +142,34 @@ dialog.guide {
   }
 }
 
-/* Keep motion inside the sidebar, including the first frame after leaving Home. */
-.guide[data-sidebar] .guide-ring,
-.guide[data-sidebar] .guide-card {
+html:has(.guide[open]) .help-widget * {
+  animation-play-state: paused;
+}
+/* Keep the controls stationary from Performance through the sidebar steps. */
+.guide[data-docked] .guide-ring,
+.guide[data-docked] .guide-card {
   transition: none;
 }
-.guide[data-sidebar] .guide-card {
+.guide[data-docked] .guide-card {
   height: min(372px, calc(100dvh - 32px));
   display: flex;
   flex-direction: column;
 }
-.guide[data-sidebar] .guide-card > [aria-live] {
+.guide[data-docked] .guide-card > [aria-live] {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
-.guide[data-sidebar] .guide-items {
+.guide[data-docked] .guide-items {
   max-height: none;
   overflow: visible;
 }
-.guide[data-sidebar] .guide-controls,
-.guide[data-sidebar] progress {
+.guide[data-docked] .guide-controls,
+.guide[data-docked] progress {
   flex-shrink: 0;
 }
-@media (max-width: 604px) {
-  .guide[data-sidebar] .guide-card {
+@media (max-width: 930px) {
+  .guide[data-docked] .guide-card {
     height: min(372px, 48dvh);
   }
 }
