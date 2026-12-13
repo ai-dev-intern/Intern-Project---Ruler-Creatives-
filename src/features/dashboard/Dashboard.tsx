@@ -9,6 +9,7 @@ import {
   Plug,
   Plus,
   Sparkles,
+  Zap,
 } from 'lucide-react'
 import { config } from '@/app/config'
 import {
@@ -65,6 +66,7 @@ export default function Dashboard() {
   const { name } = useWorkspace()
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
+  const developerDark = useWorkspace((state) => state.theme === 'dark') && !business
   const greetingName =
     workspaceDisplayName(session?.user, session?.workspaceRole) ??
     (business ? 'there' : name.trim().split(/\s+/)[0])
@@ -109,7 +111,7 @@ export default function Dashboard() {
     },
   ]
   return (
-    <div className="dashboard flow">
+    <div className="dashboard flow" data-developer-dark={developerDark || undefined}>
       <PageHeader
         title="Home"
         description="A clear view of your content, schedule, and publishing activity."
@@ -121,14 +123,24 @@ export default function Dashboard() {
         )}
       </PageHeader>
       <section className="welcome" aria-labelledby="welcome-title">
+        {developerDark && (
+          <div className="code-rain" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, i) => (
+              <span key={i} style={{ marginTop: -(i * 73 % 210) }}>
+                {(77319 * (i + 9)).toString(2)}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="welcome-content">
           <p className="welcome-kicker"><Sparkles size={14} /> Your next good idea starts here</p>
-          <h2 id="welcome-title">Good to see you, {greetingName}.</h2>
+          <h2 id="welcome-title">Good to see you, {developerDark ? <><br /><span>{greetingName}</span></> : greetingName}.</h2>
           <p>Shape one idea into content worth sharing.</p>
           <div className="actions">
             <Button className="welcome-create" asChild>
               <Link to="/create">
                 <Plus size={17} /> Create a post
+                {developerDark && <ArrowRight size={15} />}
               </Link>
             </Button>
             <Button className="welcome-continue" variant="outline" asChild>
@@ -165,18 +177,44 @@ export default function Dashboard() {
               <span className="metric-label">{label}</span>
               <strong>{value.toLocaleString()}</strong>
               <small>{note}</small>
+              {developerDark && (
+                <svg className={'metric-wave tint-' + tint} viewBox="0 0 200 90" aria-hidden="true">
+                  <defs>
+                    <linearGradient id={'wave-' + tint} x2="0" y2="1">
+                      <stop stopColor="currentColor" stopOpacity=".25" />
+                      <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path fill={'url(#wave-' + tint + ')'} stroke="currentColor" d="M0 85 Q25 85 46 65 C67 43 72 80 104 42 S141 61 165 28 Q180 9 202 8 V95 H0" />
+                </svg>
+              )}
             </Link>
           ))}
         </div>
       )}
       <section className="home-actions" aria-labelledby="home-actions-title">
         <div className="home-section-heading">
+          {developerDark && (
+            <>
+              <Zap size={32} fill="currentColor" aria-hidden="true" />
+              <svg className="action-waves" viewBox="0 0 600 100" aria-hidden="true">
+                {Array.from({ length: 22 }, (_, i) => (
+                  <path key={i} d={`M0 105 C180 ${115 - i * 3} ${290 + i * 8} ${-90 + i * 4} 600 110`} />
+                ))}
+              </svg>
+            </>
+          )}
           <div>
             <h2 id="home-actions-title">Ready for what's next?</h2>
             <p>Jump into a task and keep your ideas moving.</p>
           </div>
+          {developerDark && (
+            <Button asChild>
+              <a href="#dashboard-actions">Explore Dashboard <ArrowRight size={16} /></a>
+            </Button>
+          )}
         </div>
-        <div className="quick-grid">
+        <div className="quick-grid" id="dashboard-actions">
           {quick.map(({ title, text, route, icon: Icon, tint }) => (
             <Link className="card quick-action" to={route} key={route}>
               <span className={'icon-tile tint-' + tint}>
