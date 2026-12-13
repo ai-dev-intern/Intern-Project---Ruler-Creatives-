@@ -203,7 +203,9 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       const rect = target.getBoundingClientRect()
       const above = rect.top - pane.top - 8
       const below = rect.bottom - pane.bottom + 8
-      const delta = Math.min(0, above) || Math.max(0, below)
+      const delta = target.matches('[data-guide-group="Information"]')
+        ? sidebar.scrollHeight - sidebar.clientHeight - sidebar.scrollTop
+        : Math.min(0, above) || Math.max(0, below)
       focus.toggleAttribute('data-track', !wasSidebar || delta !== 0)
       if (delta) {
         sidebar.scrollBy({

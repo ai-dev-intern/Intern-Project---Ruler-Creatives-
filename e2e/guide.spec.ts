@@ -41,7 +41,11 @@ for (const width of [390, 1280]) {
       if (title === 'Settings') expect(await positions()).toEqual(workspacePosition)
       if (title === 'Information') {
         await expect(page.locator('[data-guide-group="Information"]')).toBeInViewport({ ratio: 1 })
-        expect((await positions()).sidebar).toBeGreaterThan(workspacePosition.sidebar)
+        const end = await page
+          .locator('.sidebar')
+          .evaluate((el) => el.scrollHeight - el.clientHeight)
+        expect(await positions()).toEqual({ dashboard: workspacePosition.dashboard, sidebar: end })
+        await expect(page.locator('.sidebar .profile')).toBeInViewport({ ratio: 1 })
       }
       if (await guide.getByText('Finish', { exact: true }).count()) break
       await page.keyboard.press('ArrowRight')
@@ -138,6 +142,23 @@ for (const width of [390, 1250, 1280]) {
     expect(Math.max(...frames.map((f) => f.outside))).toBeLessThanOrEqual(0)
     await expect(page.locator('.sidebar-nav a[aria-label="Settings"]')).toBeInViewport()
     await expect(page.locator('.mascot-body')).toHaveCSS('animation-play-state', 'paused')
+    // Development builds also show Developer Tools between Settings and Information.
+    await page.keyboard.press('ArrowRight')
+    if ((await guide.locator('h3').innerText()) === 'Developer Tools')
+      await page.keyboard.press('ArrowRight')
+    await expect(guide.locator('h3')).toHaveText('Information')
+    await expect
+      .poll(() =>
+        page
+          .locator('.sidebar')
+          .evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop)),
+      )
+      .toBeLessThan(1)
+    expect(
+      await page.evaluate(
+        () => window.scrollY + document.querySelector('.application-content')!.scrollTop,
+      ),
+    ).toBe(start)
     await page.keyboard.press('Escape')
     await expect(page.locator('.application-content')).toHaveJSProperty('scrollTop', 0)
   })
