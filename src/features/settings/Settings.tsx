@@ -83,13 +83,18 @@ export default function Settings() {
   const preferredPlatforms = watch('preferredPlatforms') ?? []
   const theme = watch('theme')
   const contentDefaults = watch('contentDefaults')
-  const platformChoices = workspaceRole === 'business'
-    ? businessChannels.map(({ id, name, icon }) => ({ id, name, icon }))
-    : platforms.map((id) => ({
+  const workspacePlatforms: readonly string[] = workspaceRole === 'business'
+    ? businessChannels.map(({ id }) => id)
+    : platforms
+  const platformChoices = [
+    ...platforms.map((id) => ({
         id,
         name: platformInfo[id].label,
         icon: id === 'linkedin' ? Linkedin : id === 'reddit' ? MessageCircle : Newspaper,
-      }))
+        business: false,
+      })),
+    ...businessChannels.map(({ id, name, icon }) => ({ id, name, icon, business: true })),
+  ]
   async function sendAccountEmail(action: 'verify' | 'reset') {
     if (!email) return
     setAccountAction(action)
@@ -318,10 +323,11 @@ export default function Settings() {
 
           <fieldset className="settings-preference-group">
             <legend>Preferred platforms</legend>
-            <p className="muted">Preselected when you start a new post or open Smart Studio.</p>
+            <p className="muted">Choose your preferred platforms. Your workspace’s platforms are used by default; other channels stay optional unless selected.</p>
             <div className="settings-platform-grid">
-              {platformChoices.map(({ id, name, icon: Icon }) => {
+              {platformChoices.map(({ id, name, icon: Icon, business: isBusinessPlatform }) => {
                 const selected = preferredPlatforms.includes(id)
+                const availableInWorkspace = workspacePlatforms.includes(id)
                 return (
                   <label className={'settings-platform-tile' + (selected ? ' selected' : '')} key={id}>
                     <input
@@ -334,8 +340,8 @@ export default function Settings() {
                         setValue('preferredPlatforms', next, { shouldDirty: true, shouldValidate: true })
                       }}
                     />
-                    {workspaceRole === 'business' ? <span className="settings-platform-mark"><Icon size={20} /></span> : <PlatformIcon platform={id as Platform} />}
-                    <span><strong>{name}</strong><small>{selected ? 'In your go-to set' : 'Available to select'}</small></span>
+                    {isBusinessPlatform ? <span className="settings-platform-mark"><Icon size={20} /></span> : <PlatformIcon platform={id as Platform} />}
+                    <span><strong>{name}</strong><small>{availableInWorkspace ? (selected ? 'Preferred for this workspace' : 'Workspace platform') : (selected ? 'Optional preference selected' : 'Optional channel')}</small></span>
                     <Check size={16} aria-hidden="true" />
                   </label>
                 )
