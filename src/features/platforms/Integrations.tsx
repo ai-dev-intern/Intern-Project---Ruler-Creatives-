@@ -1,15 +1,8 @@
 import { useState } from 'react'
-import { Plug, Unplug } from 'lucide-react'
+import { ArrowUpRight, Plug, Unplug } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import {
-  Card,
-  CardHead,
-  PageHeader,
-  PlatformIcon,
-  ResourceStatus,
-  Empty,
-} from '@/components/shared/ui'
+import { Card, CardHead, PageHeader, PlatformIcon, ResourceStatus } from '@/components/shared/ui'
 import { config } from '@/app/config'
 import { useAuth } from '@/app/AuthContext'
 import { platformInfo } from '@/constants/platforms'
@@ -17,23 +10,31 @@ import { useResource } from '@/hooks/useResource'
 import { services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import type { Account } from '@/types/content'
-import BusinessIntegrations from './BusinessIntegrations'
+import { businessChannels } from '@/constants/businessChannels'
+import type { BusinessPlatform, Platform } from '@/types/content'
 import WordPressConnection from './WordPressConnection'
+
+const developerChannels = [
+  {
+    id: 'linkedin',
+    guide:
+      'https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow',
+  },
+  { id: 'reddit', guide: 'https://www.reddit.com/wiki/api/' },
+  { id: 'blog', guide: null },
+] as const
+
+type ListedAccount = Omit<Account, 'platform'> & { platform: Platform | BusinessPlatform }
 
 export default function Integrations() {
   const { session } = useAuth()
-  return session?.workspaceRole === 'business' ? (
-    <BusinessIntegrations />
-  ) : (
-    <DeveloperIntegrations />
-  )
-}
-
-function DeveloperIntegrations() {
-  const resource = useResource(services.platforms.list)
-  const [confirm, setConfirm] = useState<Account>()
+  const business = session?.workspaceRole === 'business'
+  const channels = business ? businessChannels : developerChannels
+  const resource = useResource<ListedAccount[]>(services.platforms.list)
+  const accounts = resource.data?.filter((account) => !account.id.startsWith('preview-'))
+  const [confirm, setConfirm] = useState<ListedAccount>()
   const [busy, setBusy] = useState('')
-  async function change(account: Account) {
+  async function change(account: ListedAccount) {
     setBusy(account.id)
     try {
       await (account.connected
@@ -53,62 +54,94 @@ function DeveloperIntegrations() {
       <PageHeader
         title="Connected Platforms"
         description={
-          config.mock
-            ? 'Manage demonstration accounts for LinkedIn, Reddit, and blogs.'
-            : 'Manage publishing accounts for LinkedIn, Reddit, and blogs.'
+          business
+            ? 'Set up your business social channels.'
+            : config.mock
+              ? 'Manage demonstration accounts for LinkedIn, Reddit, and blogs.'
+              : 'Manage publishing accounts for LinkedIn, Reddit, and blogs.'
         }
       />
       <ResourceStatus {...resource} />
-      <div className="feature-grid">
-        {resource.data?.map((account) => (
-          <Card className="integration-card" key={account.id}>
-            <div className="integration-top">
-              <PlatformIcon platform={account.platform} />
-              <span
-                className={'badge ' + (account.connected ? 'badge-published' : 'badge-cancelled')}
-              >
-                {account.connected ? 'Connected' : 'Disconnected'}
-              </span>
-            </div>
-            <CardHead
-              title={
-                account.platform === 'blog' ? account.detail : platformInfo[account.platform].label
-              }
-              description={
-                account.name + (account.platform !== 'blog' ? ' · ' + account.detail : '')
-              }
-            />
-            <Button
-              variant={account.connected ? 'outline' : 'default'}
-              disabled={!!busy || (!config.mock && !account.connected)}
-              onClick={() => {
-                if (account.connected) setConfirm(account)
-                else if (config.mock) void change(account)
-              }}
-            >
-              {account.connected ? <Unplug size={16} /> : <Plug size={16} />}
-              {busy === account.id
-                ? 'Updating…'
-                : account.connected
-                  ? 'Disconnect'
-                  : config.mock
-                    ? 'Connect demo account'
-                    : account.platform === 'blog'
-                      ? 'Connect below'
-                      : 'Preview only'}
-            </Button>
-          </Card>
-        ))}
-      </div>
-      {!config.mock && <WordPressConnection onConnect={resource.refresh} />}
-      {resource.data?.length === 0 && (
-        <Card>
-          <Empty
-            title="No platform accounts"
-            description="The configured gateway did not return any accounts."
-          />
-        </Card>
-      )}
+      <section className="flow" aria-label={business ? 'Social channels' : 'Publishing channels'}>
+        <div className="feature-grid">
+          {channels.map((channel) => {
+            const rows = accounts?.filter((account) => account.platform === channel.id)
+            const { label, description } =
+              'name' in channel
+                ? { label: channel.name, description: channel.description }
+                : platformInfo[channel.id]
+            return (
+              <Card key={channel.id} className="integration-card">
+                <div className="integration-top">
+                  {'icon' in channel ? (
+                    <span className={'icon-tile ' + channel.tone} aria-hidden="true">
+                      <channel.icon size={18} />
+                    </span>
+                  ) : (
+                    <PlatformIcon platform={channel.id} />
+                  )}
+                  {channel.guide && <span className="badge badge-cancelled">In development</span>}
+                </div>
+                <CardHead title={label} description={description} />
+                <div className="integration-accounts">
+                  <h3>Accounts</h3>
+                  {rows?.length === 0 && <p>No accounts added yet</p>}
+                  {rows?.map((account) => (
+                    <div className="integration-row" key={account.id}>
+                      <div>
+                        <strong>{account.name || account.detail}</strong>
+                        {account.name && account.detail && <p>{account.detail}</p>}
+                      </div>
+                      <span
+                        className={
+                          'badge ' + (account.connected ? 'badge-published' : 'badge-cancelled')
+                        }
+                      >
+                        {account.connected ? 'Connected' : 'Disconnected'}
+                      </span>
+                      {channel.id === 'blog' && (account.connected || config.mock) && (
+                        <Button
+                          size="sm"
+                          variant={account.connected ? 'outline' : 'default'}
+                          disabled={!!busy}
+                          onClick={() =>
+                            account.connected ? setConfirm(account) : void change(account)
+                          }
+                        >
+                          {account.connected ? <Unplug size={16} /> : <Plug size={16} />}
+                          {busy === account.id
+                            ? 'Updating...'
+                            : account.connected
+                              ? 'Disconnect'
+                              : 'Connect demo account'}
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {channel.guide && (
+                  <div className="integration-actions">
+                    <Button size="sm" variant="outline" asChild>
+                      <a
+                        href={channel.guide}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={label + ' setup guide'}
+                      >
+                        Setup guide <ArrowUpRight size={15} />
+                      </a>
+                    </Button>
+                    <Button size="sm" disabled type="button">
+                      {rows?.length ? 'Connect another account' : 'Connect'}
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            )
+          })}
+        </div>
+      </section>
+      {!business && !config.mock && <WordPressConnection onConnect={resource.refresh} />}
       <Dialog
         open={!!confirm}
         onOpenChange={(open) => {

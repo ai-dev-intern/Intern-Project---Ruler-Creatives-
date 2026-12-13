@@ -2146,7 +2146,28 @@ select.compact-select {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
+.integration-accounts {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.integration-row,
+.integration-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.integration-row > div {
+  flex: 1 1 110px;
+}
+.integration-actions {
+  align-self: end;
+}
 .integration-card {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
   display: grid;
   gap: 13px;
   justify-items: start;
