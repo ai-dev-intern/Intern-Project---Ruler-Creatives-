@@ -229,7 +229,7 @@ test('creates an account, guides invalid logins, and remembers a successful sess
     await expect(channels.getByRole('heading', { name, exact: true })).toBeVisible()
     await expect(channels.getByRole('link', { name: name + ' setup guide' })).toBeVisible()
   }
-  await expect(channels.getByText('Setup required')).toHaveCount(3)
+  await expect(channels.getByText('In development')).toHaveCount(3)
   await expect(page.getByText(/reddit|wordpress|\bblog\b/i)).toHaveCount(0)
   await navigation.getByRole('link', { name: 'Create Post', exact: true }).click()
   await expect(page).toHaveURL(/\/create$/)
