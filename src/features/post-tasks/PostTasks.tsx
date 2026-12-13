@@ -218,7 +218,7 @@ export default function PostTasks() {
                   </div>
                 </li>
               )
-            ))}
+            })}
           </ul>
         ) : (
           <Empty
