@@ -8,6 +8,7 @@ import { useResource } from '@/hooks/useResource'
 import { repository, services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import { createDraft, type BusinessPlatform, type BusinessPost, type Draft } from '@/types/content'
+import type { Settings } from '@/types/content'
 import { useWorkspace } from '@/stores/workspace'
 
 type BusinessPostDraft = Draft & { business: NonNullable<Draft['business']> }
@@ -15,7 +16,7 @@ type BusinessPostDraft = Draft & { business: NonNullable<Draft['business']> }
 function createBusinessDraft(
   targets: string[],
   taskId: string | null | undefined,
-  defaults: ReturnType<typeof useWorkspace>['contentDefaults'],
+  defaults: Settings,
   preferred: string[],
 ): BusinessPostDraft {
   const task = taskId ? repository.read().postTasks.find((item) => item.id === taskId) : undefined

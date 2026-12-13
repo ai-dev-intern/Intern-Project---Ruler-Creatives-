@@ -4,7 +4,17 @@ import { useAuth } from '@/app/AuthContext'
 import { accountStorageScope } from '@/services/auth'
 import { config } from '@/app/config'
 import { persist } from 'zustand/middleware'
-import { defaultSettings, type Settings } from '@/types/content'
+import { defaultSettings } from '@/types/content'
+import { z } from 'zod'
+
+export const contentDefaultsSchema = z.object({
+  tone: z.enum(['Professional', 'Conversational', 'Educational']),
+  audience: z.string().max(120),
+  length: z.enum(['Short', 'Medium', 'Long']),
+  language: z.enum(['English', 'Spanish', 'French']),
+  style: z.enum(['Storytelling', 'Concise', 'Structured']),
+  purpose: z.enum(['Share a lesson', 'Start a discussion', 'Explain a topic']),
+})
 
 type Workspace = {
   theme: 'light' | 'dark'
@@ -15,7 +25,7 @@ type Workspace = {
   reminder: string
   preferredPlatforms: string[]
   descriptionStyle: 'normal' | 'human'
-  contentDefaults: Settings
+  contentDefaults: z.infer<typeof contentDefaultsSchema>
 }
 type State = Workspace & { update: (values: Partial<Workspace>) => void }
 function createWorkspaceStore(name: string) {
@@ -37,7 +47,7 @@ function createWorkspaceStore(name: string) {
           'youtube-shorts',
         ],
         descriptionStyle: 'normal',
-        contentDefaults: { ...defaultSettings },
+        contentDefaults: contentDefaultsSchema.parse(defaultSettings),
         update: (values) => set(values),
       }),
       { name },

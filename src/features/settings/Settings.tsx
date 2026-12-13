@@ -18,7 +18,7 @@ import {
 import { useNavigate, useOutletContext } from 'react-router'
 import { Card, CardHead, Field, PageHeader, PlatformIcon } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
-import { useWorkspace } from '@/stores/workspace'
+import { contentDefaultsSchema, useWorkspace } from '@/stores/workspace'
 import { useDeveloper } from '@/stores/developer'
 import { notify } from '@/stores/notifications'
 import { useAuth } from '@/app/AuthContext'
@@ -42,14 +42,7 @@ const schema = z.object({
   reminder: z.string().trim().max(180),
   preferredPlatforms: z.array(z.string()).min(1, 'Choose at least one preferred platform.'),
   descriptionStyle: z.enum(['normal', 'human']),
-  contentDefaults: z.object({
-    tone: z.enum(['Professional', 'Conversational', 'Educational']),
-    audience: z.string().max(120),
-    length: z.enum(['Short', 'Medium', 'Long']),
-    language: z.enum(['English', 'Spanish', 'French']),
-    style: z.enum(['Storytelling', 'Concise', 'Structured']),
-    purpose: z.enum(['Share a lesson', 'Start a discussion', 'Explain a topic']),
-  }),
+  contentDefaults: contentDefaultsSchema,
 })
 export default function Settings() {
   const workspace = useWorkspace()
