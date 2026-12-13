@@ -13,7 +13,7 @@ const hints: Record<string, string> = {
   '/calendar': 'Review upcoming posts by date.',
   '/history': 'Check publishing results and spot failures.',
   '/integrations': 'Connect the accounts you want to publish to.',
-  '/to-do': 'Track topics and tasks for upcoming posts.',
+  '/to-do': 'Browse saved ideas, organize them by category, and start a draft.',
   '/analytics': 'Review engagement across published posts.',
   '/settings': 'Edit your profile and workspace preferences.',
   '/developer': 'Inspect and configure development features.',

@@ -13,8 +13,8 @@ import {
   Flag,
   History,
   Inbox,
+  Lightbulb,
   LayoutDashboard,
-  ListTodo,
   LogOut,
   Menu,
   Mail,
@@ -60,7 +60,7 @@ const groups = [
     items: [
       { path: '/history', label: 'Publishing History', icon: History },
       { path: '/integrations', label: 'Connected Platforms', icon: Plug },
-      { path: '/to-do', label: 'To-do List', icon: ListTodo },
+      { path: '/to-do', label: 'Idea Bank', icon: Lightbulb },
       { path: '/analytics', label: 'Analytics', icon: Activity },
     ],
   },

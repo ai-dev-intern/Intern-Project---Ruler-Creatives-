@@ -54,8 +54,8 @@ const quick = [
     tint: 'purple',
   },
   {
-    title: 'Add a post task',
-    text: 'Plan a future post',
+    title: 'Save an idea',
+    text: 'Keep a topic for later',
     route: '/to-do?new=1',
     icon: ListTodo,
     tint: 'amber',

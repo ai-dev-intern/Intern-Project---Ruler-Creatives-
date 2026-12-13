@@ -71,8 +71,10 @@ export type PostTask = {
   text: string
   notes?: string
   dueDate?: string
+  category?: IdeaCategory
   completed: boolean
 }
+export type IdeaCategory = 'Tips & learning' | 'Behind the scenes' | 'Product updates' | 'Community' | 'Other'
 export type Readiness = {
   score: number
   checks: { label: string; detail: string; ok: boolean; blocking?: boolean }[]
