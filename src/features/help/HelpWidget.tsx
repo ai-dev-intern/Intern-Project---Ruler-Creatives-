@@ -69,33 +69,40 @@ function Mascot({
     <svg
       className="help-mascot"
       data-state={state}
-      viewBox="0 0 48 48"
+      viewBox="0 0 72 82"
       aria-hidden="true"
       focusable="false"
     >
-      <ellipse className="robot-shadow" cx="24" cy="43" rx="13" ry="2.5" />
-      <path className="robot-antenna" d="M24 9V5" />
-      <circle className="robot-antenna-tip" cx="24" cy="4" r="2.5" />
-      <path className="robot-ear" d="M8 19H5v9h3m32-9h3v9h-3" />
-      <rect className="robot-body" x="8" y="10" width="32" height="29" rx="11" />
-      <path className="robot-cap" d="M11 17c.8-4.8 4.3-7 8-7h10c3.7 0 7.2 2.2 8 7" />
-      <rect className="robot-visor" x="12" y="18" width="24" height="13" rx="6.5" />
+      <ellipse className="robot-shadow" cx="36" cy="77" rx="19" ry="3" />
+      <path className="robot-antenna" d="M36 12V7" />
+      <circle className="robot-antenna-tip" cx="36" cy="5" r="3" />
+      <path className="robot-ear" d="M15 24h-4v11h4m42-11h4v11h-4" />
+      <path className="robot-limb robot-left-arm" d="M25 52c-5 1-7 5-10 8" />
+      <path className="robot-hand" d="M12 58q-3 0-3 3t3 3h3q3 0 3-3t-3-3" />
+      <path className="robot-leg" d="M30 63v8m12-8v8" />
+      <rect className="robot-foot" x="23" y="69" width="13" height="6" rx="3" />
+      <rect className="robot-foot" x="37" y="69" width="13" height="6" rx="3" />
+      <rect className="robot-torso" x="24" y="46" width="24" height="21" rx="8" />
+      <path className="robot-chest-light" d="M30 49h12" />
+      <path className="robot-badge" d="m36 54 1.1 2.2 2.5.4-1.8 1.7.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.7 2.5-.4 1.1-2.2Z" />
+      <path className="robot-neck" d="M32 43h8v5h-8z" />
+      <rect className="robot-body" x="13" y="11" width="46" height="36" rx="14" />
+      <path className="robot-cap" d="M17 23c1-7 6-11 13-11h12c7 0 12 4 13 11" />
+      <rect className="robot-visor" x="19" y="22" width="34" height="17" rx="8.5" />
       <g className="robot-face">
-        <ellipse className="robot-eye" cx="19" cy="24.5" rx="2" ry="2.8" />
-        <ellipse className="robot-eye" cx="29" cy="24.5" rx="2" ry="2.8" />
-        <circle className="robot-eye-glint" cx="19.7" cy="23.5" r=".7" />
-        <circle className="robot-eye-glint" cx="29.7" cy="23.5" r=".7" />
+        <ellipse className="robot-eye" cx="29" cy="30" rx="3" ry="3.8" />
+        <ellipse className="robot-eye" cx="43" cy="30" rx="3" ry="3.8" />
+        <circle className="robot-eye-glint" cx="30" cy="28.5" r="1" />
+        <circle className="robot-eye-glint" cx="44" cy="28.5" r="1" />
       </g>
-      <path className="robot-smile" d="M21 34q3 2.5 6 0" />
-      <circle className="robot-cheek" cx="13" cy="32" r="1.4" />
-      <circle className="robot-cheek" cx="35" cy="32" r="1.4" />
-      <path className="robot-badge" d="m24 34 .8 1.7 1.7.3-1.2 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.2-1.2 1.7-.3.8-1.7Z" />
-      <path
-        className="robot-hand"
-        d="M35 32q2-2 4 0l2 2q1 1 0 2t-2 0l-1-1q-2 2-4 0"
-        onAnimationEnd={onWaveEnd}
-      />
-      <path className="robot-spark" d="m41 10 .8 2.2L44 13l-2.2.8L41 16l-.8-2.2L38 13l2.2-.8L41 10Z" />
+      <path className="robot-smile" d="M32 35q4 4 8 0" />
+      <circle className="robot-cheek" cx="22" cy="35" r="2" />
+      <circle className="robot-cheek" cx="50" cy="35" r="2" />
+      <g className="robot-wave-arm">
+        <path className="robot-limb" d="M47 51c6-2 9-7 12-12" />
+        <path className="robot-hand robot-wave-hand" d="M57 38q-2-3 1-5t4 1l1 3q3-1 4 2t-2 4q1 3-2 4t-4-2l-2-3q-3-1-2-4Z" />
+      </g>
+      <path className="robot-spark" d="m62 13 1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1 1.1-3Z" />
     </svg>
   )
 }
