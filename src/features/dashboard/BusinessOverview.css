@@ -1,17 +1,17 @@
 .app-shell[data-business-light],
 body:has(.app-shell[data-business-light]) .dialog-content {
-  --bg: #f6eadc;
-  --surface: #fff6ea;
-  --surface-alt: #efe5d5;
-  --text: #192d21;
-  --muted: #525d4c;
-  --border: #e2d4be;
-  --border-strong: #a39983;
-  --accent: #ac5129;
-  --accent-hover: #893c1c;
-  --on-accent: #fffaf2;
-  --mint: #dce5cc;
-  --mint-ink: #30462b;
+  --bg: #fff4e6;
+  --surface: #fffaf2;
+  --surface-alt: #f8e9d6;
+  --text: #29151a;
+  --muted: #6c5554;
+  --border: #ead6c1;
+  --border-strong: #c6a78d;
+  --accent: #710d27;
+  --accent-hover: #52091c;
+  --on-accent: #fff8ed;
+  --mint: #f3dfc2;
+  --mint-ink: #713517;
   --radius: 20px;
   --shadow: 0 5px 10px #55361612, 0 2px 3px #55361608;
   color-scheme: light;
@@ -21,19 +21,22 @@ body:has(.app-shell[data-business-light]) .dialog-content {
 
 .app-shell[data-business-light] {
   .sidebar {
-    background: #a1af96;
+    background: #fff0dc;
     border: 0;
     border-radius: 0 40px 40px 0;
-    --muted: #263b2a;
-    --border: #e8e6cf;
+    --muted: #6c5554;
+    --border: #ead6c1;
   }
   .brand-row {
     min-height: 82px;
   }
-  .brand-mark,
+  .brand-mark {
+    background: var(--surface-alt);
+    color: var(--accent);
+  }
   .sidebar-nav a.active {
-    background: var(--bg);
-    color: var(--text);
+    background: var(--accent);
+    color: var(--on-accent);
   }
   .sidebar-nav a {
     color: var(--text);
@@ -42,7 +45,7 @@ body:has(.app-shell[data-business-light]) .dialog-content {
     min-height: 42px;
   }
   .sidebar-nav a:hover {
-    background: #fff6ea80;
+    background: #ead6c180;
   }
   .topbar {
     background: var(--bg);
@@ -57,7 +60,7 @@ body:has(.app-shell[data-business-light]) .dialog-content {
     flex: 1;
     height: 1px;
     margin-inline: 14px;
-    background: #9aa78d;
+    background: #d9bda3;
   }
   .top-crumb strong {
     font-size: clamp(21px, 2.8vw, 42px);
@@ -114,7 +117,8 @@ body:has(.app-shell[data-business-light]) .dialog-content {
     isolation: isolate;
     overflow: hidden;
     padding: clamp(22px, 2.4vw, 38px);
-    background: linear-gradient(105deg, #b7c4aa, #c9d1ba);
+    background: linear-gradient(105deg, #65091f, #8b1731 62%, #a13d45);
+    color: #fff5e8;
     border-radius: 28px;
   }
   .owner-greeting::after {
@@ -127,10 +131,10 @@ body:has(.app-shell[data-business-light]) .dialog-content {
     height: 160%;
     border-radius: 60% 0 0 0;
     transform: rotate(-12deg);
-    background: #efdeca;
+    background: #e9c9a7;
     box-shadow:
-      -27px -8px #f9eddd,
-      -58px -13px #ffffff35;
+      -27px -8px #f8e5cb,
+      -58px -13px #fff8ed35;
   }
   h1,
   h2,
@@ -195,7 +199,7 @@ body:has(.app-shell[data-business-light]) .dialog-content {
     font-weight: 600;
   }
   .owner-account span svg {
-    background: #d6dec6;
+    background: #f3dfc2;
     border-radius: 50%;
     padding: 4px;
     width: 25px;
@@ -224,7 +228,7 @@ body:has(.app-shell[data-business-light]) .dialog-content {
     padding-bottom: 16px;
   }
   .owner-lists a {
-    color: #91431f;
+    color: #710d27;
     text-decoration: underline;
     text-underline-offset: 5px;
   }
@@ -233,7 +237,7 @@ body:has(.app-shell[data-business-light]) .dialog-content {
   }
   .owner-lists article,
   .owner-lists .card > p {
-    border-top: 1px solid #cdc1aa;
+    border-top: 1px solid #ead6c1;
     padding: 20px 0;
   }
   .owner-lists span {
