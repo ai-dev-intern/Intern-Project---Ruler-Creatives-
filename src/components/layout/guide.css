@@ -145,31 +145,7 @@ dialog.guide {
 html:has(.guide[open]) .help-widget * {
   animation-play-state: paused;
 }
-/* Keep the controls stationary from Performance through the sidebar steps. */
-.guide[data-docked] .guide-ring,
-.guide[data-docked] .guide-card {
+/* Track sidebar scrolling directly while the arrow card glides to its target. */
+.guide[data-sidebar] .guide-ring {
   transition: none;
-}
-.guide[data-docked] .guide-card {
-  height: min(372px, calc(100dvh - 32px));
-  display: flex;
-  flex-direction: column;
-}
-.guide[data-docked] .guide-card > [aria-live] {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-.guide[data-docked] .guide-items {
-  max-height: none;
-  overflow: visible;
-}
-.guide[data-docked] .guide-controls,
-.guide[data-docked] progress {
-  flex-shrink: 0;
-}
-@media (max-width: 930px) {
-  .guide[data-docked] .guide-card {
-    height: min(372px, 48dvh);
-  }
 }

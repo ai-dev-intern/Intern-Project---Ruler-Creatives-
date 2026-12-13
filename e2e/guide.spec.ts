@@ -80,13 +80,8 @@ for (const width of [390, 1280]) {
         return [r.x, r.y, window.scrollY, document.querySelector('.application-content')!.scrollTop]
       }
       const initial = dashboard()
-      const controls = () => {
-        const card = bounds('.guide-card')
-        const next = bounds('.guide-controls button:last-child')
-        return [card.x, card.y, card.width, card.height, next.x, next.y]
-      }
-      const initialPanel = controls()
       const frames = []
+      const stops = []
       for (const heading of ['Workspace', 'Manage', 'Settings']) {
         modal.querySelector<HTMLButtonElement>('.guide-controls button:last-child')!.click()
         const end = performance.now() + 750
@@ -97,19 +92,39 @@ for (const width of [390, 1280]) {
             heading: modal.querySelector('h3')!.textContent,
             expected: heading,
             dashboard: dashboard(),
-            panel: controls(),
+
             outside: ring.right - bounds('.sidebar').right,
           })
         } while (performance.now() < end)
+        const panel = modal.querySelector<HTMLElement>('.guide-card')!
+        const rect = panel.getBoundingClientRect()
+        const ring = bounds('.guide-ring')
+        const arrow = getComputedStyle(panel, '::before')
+        const side = panel.dataset.side
+        const tip =
+          side === 'right' ? rect.top + parseFloat(arrow.top) : rect.left + parseFloat(arrow.left)
+        stops.push({
+          x: rect.x,
+          y: rect.y,
+          side,
+          visible: arrow.display !== 'none',
+          aligned:
+            side === 'right'
+              ? tip >= ring.top && tip <= ring.bottom
+              : tip >= ring.left && tip <= ring.right,
+        })
       }
-      return { initial, frames, initialPanel }
+      return { initial, frames, stops }
     })
     const { frames, initial } = samples
     expect(frames.find((f) => f.heading !== f.expected)).toBeUndefined()
     expect(frames.find((f) => f.dashboard.some((v, i) => v !== initial[i]))).toBeUndefined()
-    expect(
-      frames.find((f) => f.panel.some((v, i) => v !== samples.initialPanel[i])),
-    ).toBeUndefined()
+    for (const stop of samples.stops) {
+      expect(stop.visible).toBe(true)
+      expect(stop.aligned).toBe(true)
+      expect(stop.side).toBe(width === 390 ? 'below' : 'right')
+    }
+    expect(new Set(samples.stops.map((s) => s.y)).size).toBeGreaterThan(1)
     expect(Math.max(...frames.map((f) => f.outside))).toBeLessThanOrEqual(0)
     await expect(page.locator('.sidebar-nav a[aria-label="Settings"]')).toBeInViewport()
     await expect(page.locator('.mascot-body')).toHaveCSS('animation-play-state', 'paused')
@@ -126,6 +141,9 @@ test('dashboard pixels stay unchanged while the sidebar advances', async ({ page
   const guide = page.getByRole('dialog', { name: 'Navigation guide' })
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
   await expect(guide.locator('h3')).toHaveText('Workspace')
+  await expect
+    .poll(() => guide.locator('.guide-card').evaluate((el) => el.getAnimations().length))
+    .toBe(0)
   const capture = () =>
     page.screenshot({ clip: { x: 620, y: 0, width: 746, height: 768 }, animations: 'allow' })
   const baseline = await capture()
