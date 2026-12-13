@@ -9,28 +9,34 @@ for (const width of [390, 1280]) {
     const guide = page.getByRole('dialog', { name: 'Navigation guide' })
     const titles = []
     for (let i = 0; i < 45; i++) {
-      await page.keyboard.press('ArrowRight')
       const title = await guide.locator('h3').innerText()
       titles.push(title)
       await expect(guide.locator('.guide-card')).toBeInViewport({ ratio: 0.99 })
       await expect(guide.locator('.guide-ring')).toBeInViewport()
-      if (title === 'Smart Studio') {
-        const target = await page.locator('.sidebar-nav a[aria-label="Smart Studio"]').boundingBox()
+      if (title === 'Workspace') {
+        await expect(guide.locator('li')).toHaveCount(5)
+        await expect(guide).toContainText('Smart Studio')
+        const target = await page.locator('[data-guide-group="Workspace"]').boundingBox()
         const ring = await guide.locator('.guide-ring').boundingBox()
         expect(ring!.x).toBeCloseTo(target!.x - 4, 0)
         expect(ring!.y).toBeCloseTo(target!.y - 4, 0)
       }
+      if (title === 'Manage') await expect(guide.locator('li')).toHaveCount(4)
       if (await guide.getByText('Finish', { exact: true }).count()) break
+      await page.keyboard.press('ArrowRight')
     }
-    expect(titles).toEqual(
-      expect.arrayContaining([
-        'Smart Studio',
-        'Feedback Inbox',
-        'Search workspace',
-        'Quick actions',
-        'Profile',
-      ]),
-    )
+    expect(titles).toEqual([
+      'Search workspace',
+      'Workspace overview',
+      'Quick actions',
+      'Publishing Activity & Platform Distribution',
+      'Performance & Goals',
+      'Workspace',
+      'Manage',
+      'Settings',
+      'Developer Tools',
+      'Information',
+    ])
     await guide.getByText('Finish', { exact: true }).click()
     await expect(guide).toHaveCount(0)
     expect(await page.evaluate(() => window.scrollY)).toBe(0)

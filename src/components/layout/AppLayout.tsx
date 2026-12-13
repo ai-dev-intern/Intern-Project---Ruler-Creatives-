@@ -213,7 +213,7 @@ export default function AppLayout() {
         </div>
         <nav aria-label="Main navigation" className="sidebar-nav">
           {menu.map((group) => (
-            <div className="nav-group" key={group.name}>
+            <div className="nav-group" data-guide-group={group.name} key={group.name}>
               <div className="nav-label side-text">{group.name}</div>
               {group.items.map(({ path, label, icon: Icon }) => (
                 <NavLink
@@ -247,7 +247,9 @@ export default function AppLayout() {
             <span className="avatar">{initials || 'A'}</span>
             <span className="side-text">
               <strong>{profileName}</strong>
-              <small>{session?.workspaceRole === 'business' ? 'Business owner' : 'Developer'}</small>
+              <small>
+                {session?.workspaceRole === 'business' ? 'Business owner' : 'Developer'}
+              </small>
             </span>
             <ChevronDown className="side-text profile-chevron" size={14} />
           </Link>

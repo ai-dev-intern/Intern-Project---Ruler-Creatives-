@@ -113,3 +113,24 @@ dialog.guide {
     overflow: auto;
   }
 }
+.guide-items {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  max-height: min(45vh, 320px);
+  overflow: auto;
+  color: var(--muted);
+}
+.guide-items strong {
+  color: var(--text);
+  margin-right: 4px;
+}
+@media (max-width: 620px) {
+  .guide-items {
+    max-height: calc(50vh - 95px);
+  }
+}

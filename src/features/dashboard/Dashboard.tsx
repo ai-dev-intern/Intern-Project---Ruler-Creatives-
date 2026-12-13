@@ -206,7 +206,7 @@ export default function Dashboard() {
         </div>
       </section>
       {data && (
-        <div className="dashboard-charts">
+        <div className="dashboard-charts" data-guide="publishing">
           <Card>
             <CardHead title="Publishing Activity" description="Simulated posts published over time">
               <select
@@ -323,7 +323,7 @@ export default function Dashboard() {
               />
             )}
           </Card>
-          <Card>
+          <Card data-guide="performance">
             <CardHead
               title="Performance & Goals"
               description="Engagement and publishing consistency"

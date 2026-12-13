@@ -60,63 +60,59 @@ export function NavigationGuide({ userId, menu }: { userId?: string; menu: Group
   )
 }
 
-const welcome = [
-  {
-    target: null as Element | null,
-    title: 'Welcome to ContentStudio',
-    text: 'Follow the spotlight to explore your workspace. Use Next or the arrow keys to move between controls.',
-  },
-]
+type Step = { selector: string; title: string; text?: string; items?: Group['items'] }
+const search: Step = {
+  selector: '.search-button',
+  title: 'Search workspace',
+  text: 'Find a page by name. Press Ctrl or ? + K to open search.',
+}
 function getSteps(menu: Group[]) {
-  const steps = [...welcome]
-  function add(selector: string, title: string, text: string) {
-    const target = document.querySelector(selector)
-    if (target) steps.push({ target, title, text })
+  const steps: Step[] = [search]
+  function add(selector: string, title: string, text?: string, items?: Group['items']) {
+    if (document.querySelector(selector)) steps.push({ selector, title, text, items })
   }
-  add(
-    '.search-button',
-    'Search workspace',
-    'Find a page by name. Press Ctrl or ⌘ + K to open search.',
-  )
-  add(
-    '.top-actions [aria-label="Navigation guide"]',
-    'Navigation guide',
-    'Select this compass whenever you want to replay the tour.',
-  )
-  add('.top-actions [aria-label*="theme"]', 'Appearance', 'Switch between light and dark themes.')
-  add('.top-create', 'New post', 'Start writing a post from any page.')
   add(
     '.dashboard .metrics-grid',
     'Workspace overview',
     'Select a metric to see the details behind it.',
   )
   add('.dashboard .home-actions', 'Quick actions', 'Jump straight to a common task.')
-  document.querySelectorAll('.dashboard-charts .card').forEach((card) => {
-    const title = card.querySelector('h2,h3')?.textContent
-    if (title && card.parentElement) {
-      steps.push({
-        target: card,
-        title,
-        text: card.querySelector('p')?.textContent || 'Review this section of your dashboard.',
-      })
-    }
-  })
-  for (const { items } of menu)
-    for (const { path, label } of items)
-      add('.sidebar-nav a[aria-label="' + label + '"]', label, hints[path])
-  add('.sidebar .profile', 'Profile', 'Select your name to open your account settings.')
-  add('.sign-out-button', 'Sign out', 'End your session here when you’re done.')
+  add(
+    '[data-guide="publishing"]',
+    'Publishing Activity & Platform Distribution',
+    'Compare posting activity over time and see how your posts are split across platforms.',
+  )
+  add(
+    '[data-guide="performance"]',
+    'Performance & Goals',
+    'Check engagement and track progress toward your publishing goals.',
+  )
+  for (const { name, items } of menu) {
+    const selector = '[data-guide-group="' + name + '"]'
+    if (name === 'Preferences') {
+      for (const { path, label } of items)
+        add('.sidebar-nav a[aria-label="' + label + '"]', label, hints[path])
+    } else if (name === 'Information') {
+      add(
+        selector,
+        name,
+        'Learn about ContentStudio, find help and policies, contact the team, or submit and review feedback and complaints.',
+      )
+    } else add(selector, name, undefined, items)
+  }
+  add('.sign-out-button', 'Sign out', 'End your session here when you?re done.')
   return steps
 }
 
 function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; close: () => void }) {
-  const [steps, setSteps] = useState(welcome)
+  const initialMenu = useRef(menu)
+  const [steps, setSteps] = useState<Step[]>([search])
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(autoplay)
   const dialog = useRef<HTMLDialogElement>(null)
   const ring = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
-  const { target, title, text } = steps[step]
+  const { selector, title, text, items } = steps[step]
   const last = step > 0 && step === steps.length - 1
   function move(next: number) {
     setPlaying(false)
@@ -128,8 +124,10 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
     const sidebar = document.querySelector('.sidebar')!
     const scroll = sidebar.scrollTop
     const y = window.scrollY
+    const frame = requestAnimationFrame(() => setSteps(getSteps(initialMenu.current)))
     modal.showModal()
     return () => {
+      cancelAnimationFrame(frame)
       modal.close()
       sidebar.scrollTop = scroll
       window.scrollTo({ top: y, behavior: 'instant' })
@@ -137,13 +135,17 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
   }, [])
   useEffect(() => {
     if (!playing || last) return
-    const timer = setTimeout(() => {
-      if (step === 0) setSteps(getSteps(menu))
-      setStep(step + 1)
-    }, 6500)
+    const timer = setTimeout(
+      () => {
+        if (step === 0) setSteps(getSteps(menu))
+        setStep(step + 1)
+      },
+      items ? 15000 : 6500,
+    )
     return () => clearTimeout(timer)
-  }, [playing, last, step, menu])
+  }, [playing, last, step, menu, items])
   useLayoutEffect(() => {
+    const target = document.querySelector(selector)
     const box = card.current!
     const focus = ring.current!
     const sidebar = target?.closest('.sidebar')
@@ -189,7 +191,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       box.dataset.side = side
       Object.assign(box.style, { left: x + 'px', top: y + 'px' })
     }
-    target?.scrollIntoView({ block: sidebar ? 'nearest' : 'center', behavior: 'instant' })
+    target?.scrollIntoView({ block: sidebar ? 'start' : 'center', behavior: 'instant' })
     place()
     const observer = new ResizeObserver(place)
     observer.observe(box)
@@ -202,7 +204,7 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
       window.removeEventListener('scroll', place, true)
       sidebar?.classList.remove('guide-visible')
     }
-  }, [target])
+  }, [selector])
   return (
     <dialog
       ref={dialog}
@@ -222,7 +224,16 @@ function Tour({ menu, autoplay, close }: { menu: Group[]; autoplay: boolean; clo
         </Button>
         <div aria-live="polite">
           <h3>{title}</h3>
-          <p>{text}</p>
+          {text && <p>{text}</p>}
+          {items && (
+            <ul className="guide-items">
+              {items.map(({ path, label }) => (
+                <li key={path}>
+                  <strong>{label}</strong> {hints[path]}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <progress value={step + 1} max={steps.length} aria-label="Guide progress" />
         <div className="guide-controls">
