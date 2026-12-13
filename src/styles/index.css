@@ -755,6 +755,8 @@ kbd {
 .info-page-help { --info-accent: #d37a37; }
 .info-page-terms { --info-accent: #6076b8; }
 .info-page-privacy { --info-accent: #248872; }
+.app-shell[data-workspace-role='business'] .info-page,
+.app-shell[data-workspace-role='developer'] .info-page { --info-accent: var(--accent); }
 .info-page .info-eyebrow { color: var(--info-accent, var(--accent)); }
 .about-workflow {
   position: relative;
@@ -3638,6 +3640,30 @@ select.compact-select {
     .home-section-heading { min-height: 106px; }
     .home-actions { margin-top: 12px; gap: 28px; }
   }
+}
+
+/* Keep role colors consistent on every authenticated page, including Information pages. */
+.app-shell[data-workspace-role='developer'] {
+  --accent: #087a53;
+  --accent-hover: #055b3e;
+  --mint: #d8f1e6;
+  --mint-ink: #075c40;
+}
+:root[data-theme='dark'] .app-shell[data-workspace-role='developer'] {
+  --bg: #001410;
+  --surface: #041e19;
+  --surface-alt: #082e26;
+  --border: #145044;
+  --border-strong: #347464;
+  --accent: #38f4be;
+  --accent-hover: #85ffda;
+  --mint: #033c30;
+  --mint-ink: var(--accent);
+  --muted: #bdd3cc;
+  --text: #f5fffc;
+  --radius: 17px;
+  --shadow: inset 1px 1px 0 #49ffbc20, 0 9px 25px #0003;
+  background: var(--bg);
 }
 
 /* Keep the developer dashboard layout consistent in both color themes. */

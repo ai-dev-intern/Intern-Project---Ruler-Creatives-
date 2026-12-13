@@ -174,7 +174,11 @@ export default function AppLayout() {
     return () => window.removeEventListener('keydown', shortcut)
   }, [navigate])
   return (
-    <div className={'app-shell' + (collapsed ? ' collapsed' : '')} data-business-light={businessLight || undefined}>
+    <div
+      className={'app-shell' + (collapsed ? ' collapsed' : '')}
+      data-business-light={businessLight || undefined}
+      data-workspace-role={session?.workspaceRole}
+    >
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
