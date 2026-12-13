@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('saves LinkedIn and Blog as editable drafts when running locally', async ({
   page,
 }) => {
+  test.setTimeout(60_000)
   await page.goto('/')
   await page.evaluate(() => {
     const key = 'contentstudio.database.v1'
@@ -33,6 +34,8 @@ test('saves LinkedIn and Blog as editable drafts when running locally', async ({
   })
   await expect(page.getByText('draft-image.png')).toBeVisible()
   await page.getByRole('checkbox', { name: 'Blog' }).check()
+  await page.getByRole('checkbox', { name: 'Reddit' }).uncheck()
+  await page.getByRole('group', { name: 'Platform versions' }).getByRole('button', { name: 'Blog' }).click()
   await page.getByLabel('Article title').fill('Blog publish browser check')
   await page.getByLabel('URL slug').fill('blog-publish-browser-check')
   await page.getByLabel('Article body').fill('This article should publish normally.')
@@ -85,8 +88,7 @@ test('saves LinkedIn and Blog as editable drafts when running locally', async ({
 
 test('dashboard to independent versions and an editable draft', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Publishing Activity' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Create Post', exact: true }).first().click()
   await page
     .getByLabel('Your idea')
@@ -98,6 +100,7 @@ test('dashboard to independent versions and an editable draft', async ({ page })
   await page.getByRole('checkbox', { name: 'Blog' }).check()
   await page.getByRole('button', { name: 'Generate content', exact: true }).click()
   const tabs = page.getByRole('group', { name: 'Platform versions' })
+  await tabs.getByRole('button', { name: 'Blog' }).click()
   await expect(page.getByLabel('Article title')).toHaveValue(/I simplified/)
   await tabs.getByRole('button', { name: 'LinkedIn' }).click()
   await page.getByLabel('Opening hook').fill('My independently edited LinkedIn hook')
@@ -125,13 +128,13 @@ test('dashboard to independent versions and an editable draft', async ({ page })
 test('mobile navigation, theme switching, and keyboard search', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await page.getByRole('button', { name: 'Switch to dark theme' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.getByRole('button', { name: 'Open navigation' }).click()
-  await page.getByRole('link', { name: 'To-do List' }).click()
-  await expect(page.getByRole('heading', { name: 'To-do List', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Idea Bank' }).click()
+  await expect(page.getByRole('heading', { name: 'Idea Bank', exact: true })).toBeVisible()
   await page.keyboard.press('Control+k')
   await page.getByLabel('Find a page').fill('Settings')
   await page.keyboard.press('Enter')

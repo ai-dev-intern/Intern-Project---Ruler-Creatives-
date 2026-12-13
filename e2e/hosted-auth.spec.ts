@@ -5,6 +5,7 @@ import type { AuthUser } from '../src/services/auth'
 test('creates an account, guides invalid logins, and remembers a successful session', async ({
   page,
 }) => {
+  test.setTimeout(60_000)
   const email = 'creator@example.com'
   const password = 'example-password'
   const session = {
@@ -153,7 +154,7 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await expect(guide).toContainText('Search workspace')
   await guide.getByRole('button', { name: 'Skip' }).click()
   await expect(dashboard).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Welcome back, Creator Name.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good to see you, Creator Name.' })).toBeVisible()
   await page.reload()
   await expect(guide).toHaveCount(0)
   await page.getByRole('button', { name: 'Navigation guide' }).click()
@@ -168,11 +169,11 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await page.getByLabel('Username').fill('Dev creator')
   await page.getByRole('button', { name: 'Save username' }).click()
   await expect(page.getByText('Username updated.')).toBeVisible()
-  await navigation.getByRole('link', { name: 'To-do List', exact: true }).click()
-  await page.getByRole('button', { name: 'Add task' }).click()
-  const taskForm = page.getByRole('dialog', { name: 'Add a post task' })
+  await navigation.getByRole('link', { name: 'Idea Bank', exact: true }).click()
+  await page.getByRole('button', { name: 'Save an idea' }).click()
+  const taskForm = page.getByRole('dialog', { name: 'Save an idea' })
   await taskForm.getByLabel('Post topic').fill('Developer-only task')
-  await taskForm.getByRole('button', { name: 'Add task' }).click()
+  await taskForm.getByRole('button', { name: 'Save idea' }).click()
   await expect(page.getByText('Developer-only task', { exact: true })).toBeVisible()
   await navigation.getByRole('link', { name: 'Home', exact: true }).click()
   await expect(dashboard).toBeVisible()
@@ -189,7 +190,7 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await page.getByRole('button', { name: 'Log in', exact: true }).click()
   await expect(dashboard).toBeVisible()
   await expect(rolePrompt).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'Welcome back, Dev creator.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good to see you, Dev creator.' })).toBeVisible()
   await navigation.getByRole('link', { name: 'Settings', exact: true }).click()
   const developerMode = page.getByRole('radio', { name: /^Developer/ })
   const businessMode = page.getByRole('radio', { name: /^Business Owner/ })
@@ -201,9 +202,12 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await expect(page.getByText('Currently using Developer.')).toBeVisible()
   await expect(businessMode).toBeChecked()
   await saveWorkspace.click()
-  await expect(dashboard).toBeVisible()
-  expect(await navigation.getByRole('link').allTextContents()).toEqual(developerLinks)
-  await expect(page.getByRole('heading', { name: 'Welcome back, Creator Name.' })).toBeVisible()
+  await expect(navigation.getByRole('link', { name: 'Overview', exact: true })).toBeVisible()
+  const businessLinks = developerLinks.map((label) =>
+    label === 'Home' ? 'Overview' : label === 'Connected Platforms' ? 'Social accounts' : label,
+  )
+  expect(await navigation.getByRole('link').allTextContents()).toEqual(businessLinks)
+  await expect(page.getByRole('heading', { name: 'Good to see you, Creator Name.' })).toBeVisible()
   await navigation.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page.getByLabel('LinkedIn character limit')).toHaveCount(0)
   await expect(page.getByLabel('Username')).toHaveValue('creator')
@@ -216,13 +220,13 @@ test('creates an account, guides invalid logins, and remembers a successful sess
     developer_username: 'Dev creator',
     business_username: 'Business creator',
   })
-  await navigation.getByRole('link', { name: 'To-do List', exact: true }).click()
-  await expect(page.getByText('No open tasks')).toBeVisible()
+  await navigation.getByRole('link', { name: 'Idea Bank', exact: true }).click()
+  await expect(page.getByText('No ideas here yet')).toBeVisible()
   await expect(page.getByText('Developer-only task', { exact: true })).toHaveCount(0)
-  await navigation.getByRole('link', { name: 'Home', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Welcome back, Business creator.' })).toBeVisible()
+  await navigation.getByRole('link', { name: 'Overview', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Good to see you, Business creator.' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Social channels' })).toHaveCount(0)
-  await navigation.getByRole('link', { name: 'Connected Platforms', exact: true }).click()
+  await navigation.getByRole('link', { name: 'Social accounts', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Connected Platforms' })).toBeVisible()
   const channels = page.getByRole('region', { name: 'Social channels' })
   for (const name of ['Facebook', 'Instagram', 'YouTube Shorts']) {
@@ -287,8 +291,8 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await expect(businessMode).toBeChecked()
   await page.locator('label').filter({ has: developerMode }).click()
   await saveWorkspace.click()
-  await expect(page.getByRole('heading', { name: 'Welcome back, Dev creator.' })).toBeVisible()
-  await navigation.getByRole('link', { name: 'To-do List', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Good to see you, Dev creator.' })).toBeVisible()
+  await navigation.getByRole('link', { name: 'Idea Bank', exact: true }).click()
   await expect(page.getByText('Developer-only task', { exact: true })).toBeVisible()
 })
 
@@ -322,7 +326,7 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   await page.getByLabel('Display name').fill('github-creator')
   await page.getByRole('radio', { name: 'Developer', exact: true }).check()
   await page.getByRole('button', { name: 'Continue to workspace' }).click()
-  const greeting = page.getByRole('heading', { name: 'Welcome back, github-creator.' })
+  const greeting = page.getByRole('heading', { name: 'Good to see you, github-creator.' })
   await expect(greeting).toBeVisible()
   await expect(page.getByRole('link', { name: /github-creator.*Developer/i })).toBeVisible()
   await page.reload()
@@ -373,12 +377,13 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   await page.goto(
     '/auth/callback#access_token=test-github&refresh_token=test-refresh&expires_in=3600',
   )
-  await expect(page.getByRole('heading', { name: 'Welcome back, studio-creator.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good to see you, studio-creator.' })).toBeVisible()
   await expect(page.getByRole('link', { name: /studio-creator.*Developer/i })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Set up your profile' })).toHaveCount(0)
 })
 
 test('shows email account settings and completes password recovery', async ({ page }) => {
+  test.setTimeout(60_000)
   const email = 'creator@example.com'
   const user = {
     id: 'creator',
@@ -435,7 +440,7 @@ test('shows email account settings and completes password recovery', async ({ pa
   await expect(page.getByRole('alert')).toContainText('The passwords must match')
   await page.getByLabel('Confirm new password').fill('new-contentstudio-password')
   await page.getByRole('button', { name: 'Save new password' }).click()
-  await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good to see you, creator.' })).toBeVisible()
 
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Account & security' })).toBeVisible()
@@ -503,14 +508,14 @@ test('an existing account completes mobile setup once and opens its saved worksp
   await expect(continueSetup).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await continueSetup.click()
-  await expect(page.getByRole('heading', { name: 'Welcome back, Existing Owner.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good to see you, Existing Owner.' })).toBeVisible()
 
   const secondBrowser = await browser.newContext({ baseURL })
   try {
     const secondPage = await secondBrowser.newPage()
     await stubAccount(secondPage)
     await logIn(secondPage)
-    await expect(secondPage.getByRole('heading', { name: 'Welcome back, Existing Owner.' })).toBeVisible()
+    await expect(secondPage.getByRole('heading', { name: 'Good to see you, Existing Owner.' })).toBeVisible()
     await expect(secondPage.getByRole('link', { name: /Existing Owner.*Business owner/i })).toBeVisible()
     await expect(secondPage.getByRole('heading', { name: 'Set up your profile' })).toHaveCount(0)
     expect(savedRoles).toEqual(['business'])

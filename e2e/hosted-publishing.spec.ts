@@ -92,6 +92,8 @@ async function stubGateway(page: Page) {
 async function fillLinkedIn(page: Page) {
   await page.getByLabel('Your idea').fill('Hosted draft fallback test')
   await page.getByRole('checkbox', { name: 'LinkedIn' }).check()
+  await page.getByRole('checkbox', { name: 'Reddit' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Blog' }).uncheck()
   await page.getByLabel('Opening hook').fill('LinkedIn draft from test')
   await page.getByLabel('Main post').fill('The original draft text.')
   await page.getByLabel('Attach image').setInputFiles({
@@ -107,6 +109,7 @@ async function fillLinkedIn(page: Page) {
 
 async function fillBlog(page: Page) {
   await page.getByRole('checkbox', { name: 'Blog' }).check()
+  await page.getByRole('group', { name: 'Platform versions' }).getByRole('button', { name: 'Blog' }).click()
   await page.getByLabel('Article title').fill('WordPress publishing test')
   await page.getByLabel('URL slug').fill('wordpress-publishing-test')
   await page.getByLabel('Article body').fill('This article goes to the stub.')
@@ -194,6 +197,8 @@ test('Blog reports malformed responses and accepts the current result envelope',
   const gateway = await stubGateway(page)
   gateway.publishFormat = 'malformed'
   await page.goto('/create')
+  await page.getByRole('checkbox', { name: 'LinkedIn' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Reddit' }).uncheck()
   await fillBlog(page)
   await publish(page)
   await expect(page.getByRole('alert')).toHaveText(

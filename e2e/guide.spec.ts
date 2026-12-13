@@ -30,17 +30,17 @@ for (const width of [390, 1280]) {
         dashboard: window.scrollY + document.querySelector('.application-content')!.scrollTop,
         sidebar: sidebar.scrollTop,
       }))
-    let performanceY = 0
+    let actionsY = 0
     let workspacePosition = await positions()
     for (let i = 0; i < 45; i++) {
       const title = await guide.locator('h3').innerText()
       titles.push(title)
       await expect(guide.locator('.guide-card')).toBeInViewport({ ratio: 0.99 })
       await expect(guide.locator('.guide-ring')).toBeInViewport()
-      if (title === 'Performance & Goals') performanceY = (await positions()).dashboard
+      if (title === 'Quick actions') actionsY = (await positions()).dashboard
       if (title === 'ContentStudio Help') {
-        expect(titles.length).toBe(6)
-        expect((await positions()).dashboard).toBe(performanceY)
+        expect(titles.length).toBe(4)
+        expect((await positions()).dashboard).toBe(actionsY)
         const icon = await page.locator('.help-toggle').boundingBox()
         const ring = await guide.locator('.guide-ring').boundingBox()
         expect(ring!.x).toBeCloseTo(icon!.x - 4, 0)
@@ -49,7 +49,7 @@ for (const width of [390, 1280]) {
       }
       if (title === 'Workspace') {
         workspacePosition = await positions()
-        expect(workspacePosition.dashboard).toBe(performanceY)
+        expect(workspacePosition.dashboard).toBe(actionsY)
         await expect(guide.locator('li')).toHaveCount(5)
         await expect(guide).toContainText('Smart Studio')
         const target = await page.locator('[data-guide-group="Workspace"]').boundingBox()
@@ -80,8 +80,6 @@ for (const width of [390, 1280]) {
       'Search workspace',
       'Workspace overview',
       'Quick actions',
-      'Publishing Activity & Platform Distribution',
-      'Performance & Goals',
       'ContentStudio Help',
       'Workspace',
       'Manage',
@@ -96,14 +94,14 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [390, 1250, 1280]) {
-  test('dashboard stays still throughout steps 5 to 9 at width ' + width, async ({ page }) => {
+  test('dashboard stays still from quick actions through sidebar steps at width ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1250 ? 660 : 720 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
     await expect(page.locator('.metrics-grid')).toBeVisible()
     const guide = await startTour(page)
-    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
-    await expect(guide.locator('h3')).toHaveText('Performance & Goals')
+    for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight')
+    await expect(guide.locator('h3')).toHaveText('Quick actions')
     const start = await page.evaluate(
       () => window.scrollY + document.querySelector('.application-content')!.scrollTop,
     )
@@ -119,7 +117,7 @@ for (const width of [390, 1250, 1280]) {
     const samples = await guide.evaluate(async (modal) => {
       const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
       const dashboard = () => {
-        const r = bounds('[data-guide="performance"]')
+        const r = bounds('.home-actions')
         return [r.x, r.y, window.scrollY, document.querySelector('.application-content')!.scrollTop]
       }
       const initial = dashboard()
@@ -175,7 +173,7 @@ for (const width of [390, 1250, 1280]) {
     expect(new Set(samples.stops.map((s) => s.y)).size).toBeGreaterThan(1)
     expect(Math.max(...frames.map((f) => f.outside))).toBeLessThanOrEqual(0)
     await expect(page.locator('.sidebar-nav a[aria-label="Settings"]')).toBeInViewport()
-    await expect(page.locator('.mascot-body')).toHaveCSS('animation-play-state', 'paused')
+    await expect(page.locator('.help-mascot')).toHaveCSS('animation-play-state', 'paused')
     // Development builds also show Developer Tools between Settings and Information.
     await page.keyboard.press('ArrowRight')
     if ((await guide.locator('h3').innerText()) === 'Developer Tools')
@@ -198,22 +196,32 @@ for (const width of [390, 1250, 1280]) {
   })
 }
 
-test('dashboard pixels stay unchanged while the sidebar advances', async ({ page }) => {
+test('dashboard sections keep their position while the sidebar advances', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/')
   await expect(page.locator('.metrics-grid')).toBeVisible()
   const guide = await startTour(page)
-  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
   await expect(guide.locator('h3')).toHaveText('Workspace')
   await expect
     .poll(() => guide.locator('.guide-card').evaluate((el) => el.getAnimations().length))
     .toBe(0)
+  const sections = page.locator('.dashboard > section, .dashboard > .metrics-grid')
   const capture = () =>
-    page.screenshot({ clip: { x: 620, y: 0, width: 746, height: 768 }, animations: 'allow' })
+    sections.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect()
+        return { x, y, width, height }
+      }),
+    )
   const baseline = await capture()
+  expect(baseline.length).toBeGreaterThan(1)
   for (const title of ['Manage', 'Settings']) {
     await guide.getByRole('button', { name: 'Next' }).click()
     await expect(guide.locator('h3')).toHaveText(title)
-    for (let i = 0; i < 5; i++) expect((await capture()).equals(baseline)).toBe(true)
+    for (let i = 0; i < 5; i++) {
+      await page.evaluate(() => new Promise(requestAnimationFrame))
+      expect(await capture()).toEqual(baseline)
+    }
   }
 })

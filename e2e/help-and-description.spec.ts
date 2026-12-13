@@ -9,7 +9,8 @@ test('description controls default to Generate and Normal and apply only to the 
     .fill('We reduced review time with a smaller pull request checklist.')
   await page.getByRole('checkbox', { name: 'LinkedIn' }).check()
   await page.getByLabel('Main post').fill('Original LinkedIn copy')
-  await page.getByRole('checkbox', { name: 'Blog' }).check()
+  const versions = page.getByRole('group', { name: 'Platform versions' })
+  await versions.getByRole('button', { name: 'Blog' }).click()
   await expect(page.getByRole('radio', { name: 'Generate', exact: true })).toBeChecked()
   await expect(page.getByRole('radio', { name: 'Normal', exact: true })).toBeChecked()
 
@@ -35,7 +36,6 @@ test('description controls default to Generate and Normal and apply only to the 
   await expect(page.getByLabel('Meta description')).toHaveValue(
     'We made pull request reviews quicker.',
   )
-  const versions = page.getByRole('group', { name: 'Platform versions' })
   await versions.getByRole('button', { name: 'LinkedIn' }).click()
   await expect(page.getByLabel('Main post')).toHaveValue('Original LinkedIn copy')
 })
@@ -44,7 +44,7 @@ test('mobile Help has its own viewport space and respects reduced motion', async
   await page.setViewportSize({ width: 390, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/create')
-  await expect(page.locator('.mascot-paw')).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.robot-wave-arm')).toHaveCSS('animation-name', 'none')
   await page.getByRole('button', { name: 'Open help' }).click()
   const panel = page.getByRole('dialog', { name: 'ContentStudio help' })
   await expect(panel).toBeInViewport()
