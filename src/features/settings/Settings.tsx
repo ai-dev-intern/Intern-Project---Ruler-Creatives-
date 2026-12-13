@@ -349,15 +349,15 @@ export default function Settings() {
             <p className="muted">Choose the starting point for generated and refined descriptions.</p>
             <div className="settings-style-grid">
               {([
-                ['normal', 'Clear & polished', 'A direct, natural description that keeps the meaning up front.'],
-                ['human', 'Warm & personal', 'A more relaxed, personable voice with a little extra warmth.'],
-              ] as const).map(([value, title, preview]) => (
+                ['normal', 'Clear & polished', 'A direct, natural description that keeps the meaning up front.', 'A practical lesson from this project: small improvements add up.'],
+                ['human', 'Warm & personal', 'A more relaxed, personable voice with a little extra warmth.', 'I learned a lot from this project, especially how small improvements add up.'],
+              ] as const).map(([value, title, preview, example]) => (
                 <label className="settings-style-card" key={value}>
                   <input type="radio" value={value} {...register('descriptionStyle')} />
                   <span className="settings-style-icon"><Sparkles size={17} /></span>
                   <strong>{title}</strong>
                   <small>{preview}</small>
-                  <em>"A little preview of your {value === 'normal' ? 'clear' : 'warm'} voice."</em>
+                  <em aria-label={`${title} example`}>{example}</em>
                 </label>
               ))}
             </div>

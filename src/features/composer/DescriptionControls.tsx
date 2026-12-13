@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { Field } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,9 @@ export function DescriptionControls({
   const [error, setError] = useState('')
   const refining = action === 'refine'
   const empty = !draft.versions[platform][descriptionField(platform)].trim()
+
+  // Keep the composer in sync if the saved preference changes while it is open.
+  useEffect(() => setStyle(descriptionStyle), [descriptionStyle])
 
   async function request(template: boolean) {
     setError('')
