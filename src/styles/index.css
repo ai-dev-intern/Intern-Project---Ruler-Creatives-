@@ -163,11 +163,56 @@
   bottom: 24px;
 }
 .help-widget .help-toggle {
-  width: 56px;
-  height: 56px;
-  padding: 0;
+  width: auto;
+  min-width: 56px;
+  height: 68px;
+  padding: 6px 11px 6px 7px;
+  gap: 9px;
+  border: 1px solid #d9d0ff;
+  border-radius: 999px;
+  background: #fff;
+  color: #34245f;
+  box-shadow: 0 8px 26px #25165126, 0 2px 6px #25165112;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.help-widget .help-toggle:hover {
+  transform: translateY(-2px);
+  background: #fff;
+  box-shadow: 0 11px 28px #25165130, 0 3px 8px #25165116;
+}
+.help-companion-face {
+  display: grid;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  overflow: visible;
+  border: 2px solid #c9baff;
   border-radius: 50%;
-  box-shadow: 0 8px 26px #0003;
+  background: radial-gradient(circle at 32% 24%, #fff 0 10%, #f2efff 45%, #ded5ff 100%);
+}
+.help-speech-bubble {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f3f0ff;
+  color: #34245f;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  box-shadow: inset 0 0 0 1px #e5defb;
+}
+.help-speech-bubble::before {
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  content: '';
+  transform: translateY(-50%) rotate(45deg);
+  border-radius: 2px 0 0 0;
+  background: #f3f0ff;
+  box-shadow: -1px 1px 0 #e5defb;
 }
 .help-toggle:focus-visible,
 .help-messages:focus-visible {
@@ -176,8 +221,8 @@
 }
 .help-mascot {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   overflow: visible;
 }
 .robot-shadow { fill: #25165135; }
@@ -188,6 +233,10 @@
 .robot-cap { fill: #a994ff; }
 .robot-visor { fill: #20204b; stroke: #251651; stroke-width: 1; }
 .robot-eye { fill: #69f4ed; filter: drop-shadow(0 0 1.5px #69f4ed); }
+.robot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .robot-eye-glint { fill: #fff; }
 .robot-smile { fill: none; stroke: #69f4ed; stroke-width: 1.3; stroke-linecap: round; }
 .robot-cheek { fill: #ff907d; }
@@ -206,8 +255,17 @@
   transform-box: fill-box;
   transform-origin: center;
 }
+[data-state='idle'] .robot-eye {
+  animation: mascot-blink 4.8s ease-in-out infinite;
+}
+[data-state='idle'] .robot-eye:nth-of-type(2) { animation-delay: 70ms; }
 [data-state='wave'] .robot-hand {
   animation: mascot-wave 1.2s ease-in-out;
+}
+[data-state='wave'] .robot-eye:first-child {
+  animation: mascot-wink 1.1s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 [data-state='thinking'] .robot-body {
   animation: mascot-think 1.5s ease-in-out infinite;
@@ -224,6 +282,13 @@
 }
 @keyframes mascot-twinkle {
   50% { opacity: .45; transform: scale(.78) rotate(18deg); }
+}
+@keyframes mascot-blink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(.12); }
+}
+@keyframes mascot-wink {
+  35%, 70% { transform: scaleY(.12); }
 }
 .help-panel {
   position: absolute;
@@ -295,6 +360,11 @@
 @media (prefers-reduced-motion: reduce) {
   .help-mascot, .robot-body, .robot-hand, .robot-spark, .help-typing-dots i {
     animation: none;
+  }
+  .help-widget .help-toggle,
+  .help-widget .help-toggle:hover {
+    transform: none;
+    transition: none;
   }
 }
 .description-controls, .description-suggestion {
@@ -3148,8 +3218,23 @@ select.compact-select {
     background: var(--surface);
   }
   .help-widget .help-toggle {
-    width: var(--bottom-control-size);
-    height: var(--bottom-control-size);
+    width: auto;
+    min-width: var(--bottom-control-size);
+    height: 58px;
+    padding: 4px 10px 4px 5px;
+  }
+  .help-companion-face {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+  .help-mascot {
+    width: 48px;
+    height: 48px;
+  }
+  .help-speech-bubble {
+    padding: 8px 10px;
+    font-size: 12px;
   }
   .help-panel {
     position: relative;

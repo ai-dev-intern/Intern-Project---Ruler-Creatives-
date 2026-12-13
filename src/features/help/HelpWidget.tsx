@@ -309,7 +309,12 @@ function HelpConversation({ historyKey }: { historyKey: string | null }) {
           else setOpen(true)
         }}
       >
-        <Mascot state={state} onWaveEnd={() => setWave(false)} />
+        <span className="help-companion-face" aria-hidden="true">
+          <Mascot state={state} onWaveEnd={() => setWave(false)} />
+        </span>
+        <span className="help-speech-bubble" aria-hidden="true">
+          Ask me anything!
+        </span>
       </Button>
     </div>
   )
