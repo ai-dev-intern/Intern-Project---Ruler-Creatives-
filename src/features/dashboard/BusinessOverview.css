@@ -1,5 +1,5 @@
 .app-shell[data-business-light],
-body:has([data-business-light] .idea-bank) .dialog-content:has(.idea-dialog-actions) {
+body:has(.app-shell[data-business-light]) .dialog-content {
   --bg: #f6eadc;
   --surface: #fff6ea;
   --surface-alt: #efe5d5;
@@ -14,6 +14,7 @@ body:has([data-business-light] .idea-bank) .dialog-content:has(.idea-dialog-acti
   --mint-ink: #30462b;
   --radius: 20px;
   --shadow: 0 5px 10px #55361612, 0 2px 3px #55361608;
+  color-scheme: light;
   background: var(--bg);
   color: var(--text);
 }

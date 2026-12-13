@@ -108,7 +108,7 @@ export default function AppLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { session } = useAuth()
-  const businessLight = session?.workspaceRole === 'business' && theme === 'light'
+  const businessLight = session?.workspaceRole === 'business'
   async function confirmSignOut() {
     if (signingOut) return
     setSigningOut(true)

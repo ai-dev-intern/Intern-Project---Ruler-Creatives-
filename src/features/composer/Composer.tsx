@@ -113,7 +113,8 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
   const [pending, setPending] = useState<'publish' | 'schedule' | null>(null)
   const [approved, setApproved] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [scheduled, setScheduled] = useState('')
+  const [schedulePlatform, setSchedulePlatform] = useState<Platform | null>(null)
+  const [scheduledByPlatform, setScheduledByPlatform] = useState<Partial<Record<Platform, string>>>({})
   const [readiness, setReadiness] = useState<Partial<Record<Platform, Readiness>>>({})
   const [previous, setPrevious] = useState<GenerationChange[]>([])
   const revision = useRef(0)
@@ -262,6 +263,17 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
   function openApproval(action: 'publish' | 'schedule') {
     setSubmitError('')
     setApproved(false)
+    if (action === 'schedule') {
+      const nextHour = new Date(Date.now() + 60 * 60 * 1000)
+      nextHour.setMinutes(0, 0, 0)
+      const localValue = new Date(nextHour.getTime() - nextHour.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16)
+      setScheduledByPlatform(
+        Object.fromEntries(draft.selected.map((platform) => [platform, localValue])),
+      )
+      setSchedulePlatform(draft.selected[0] ?? null)
+    }
     setPending(action)
   }
   function submit() {
@@ -289,13 +301,33 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
         draft: { ...draft, selected },
         approved,
         linkedinLimit,
-        scheduledFor: scheduled ? new Date(scheduled).toISOString() : undefined,
+      }
+      if (pending === 'schedule') {
+        const missingTime = selected.find(
+          (platform) => !scheduledByPlatform[platform] ||
+            Date.parse(scheduledByPlatform[platform] ?? '') <= Date.now(),
+        )
+        if (missingTime) throw new Error('Choose a future post time for every selected platform.')
       }
       await services.publishing.approve(input)
-      const { publications: results, savedAsDraft } =
-        pending === 'publish'
-          ? await services.publishing.publish(input)
-          : { publications: await services.scheduling.schedule(input), savedAsDraft: false }
+      let results
+      let savedAsDraft = false
+      if (pending === 'publish') {
+        const published = await services.publishing.publish(input)
+        results = published.publications
+        savedAsDraft = published.savedAsDraft
+      } else {
+        const scheduledPublications = []
+        for (const platform of selected) {
+          const publications = await services.scheduling.schedule({
+            ...input,
+            draft: { ...draft, selected: [platform] },
+            scheduledFor: new Date(scheduledByPlatform[platform]!).toISOString(),
+          })
+          scheduledPublications.push(...publications)
+        }
+        results = scheduledPublications
+      }
       if (savedAsDraft) {
         markSaved()
         if (!draftDestinations.length) notify(draftMessage)
@@ -339,6 +371,24 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       <div className="composer-grid">
         <Card className="composer-rail">
           <CardHead title="Platforms" description="Choose where this post will go." />
+          <div className="platform-selection-actions" aria-label="Platform selection actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={!!busy || draft.selected.length === platforms.length}
+              onClick={() => update({ selected: [...platforms] })}
+            >
+              Select all
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={!!busy || draft.selected.length === 0}
+              onClick={() => update({ selected: [] })}
+            >
+              Clear
+            </Button>
+          </div>
           <fieldset disabled={!!busy} className="platform-selects">
             {platforms.map((platform) => (
               <label
@@ -379,7 +429,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
         <Card className="composer-editor">
           <CardHead
             title="Content editor"
-            description="Add the facts and points you want to cover. Generate content arranges those notes into template drafts you can edit."
+            description="Create a version for each selected platform, then review and customize each one."
           >
             <span className="sync-state" role="status">
               {sync === 'Saved' ? <Check size={14} /> : <FileText size={14} />}
@@ -593,17 +643,50 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
             ))}
           </div>
           {pending === 'schedule' && (
-            <Field
-              label="Publish date and time"
-              hint="Time is interpreted in your device’s local timezone."
-            >
-              <input
-                type="datetime-local"
-                required
-                value={scheduled}
-                onChange={(event) => setScheduled(event.target.value)}
-              />
-            </Field>
+            <div className="schedule-slides">
+              <div className="schedule-platform-tabs" role="tablist" aria-label="Platform schedule">
+                {draft.selected.map((platform) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    key={platform}
+                    aria-selected={schedulePlatform === platform}
+                    aria-controls={'schedule-panel-' + platform}
+                    className={schedulePlatform === platform ? 'active' : ''}
+                    onClick={() => setSchedulePlatform(platform)}
+                  >
+                    <PlatformIcon platform={platform} small />
+                    {platformInfo[platform].label}
+                  </button>
+                ))}
+              </div>
+              {schedulePlatform && draft.selected.includes(schedulePlatform) && (
+                <div
+                  className="schedule-slide"
+                  role="tabpanel"
+                  id={'schedule-panel-' + schedulePlatform}
+                >
+                  <strong>{platformInfo[schedulePlatform].label} post</strong>
+                  <p>{exportText(schedulePlatform, draft.versions[schedulePlatform]) || 'Add post content before scheduling.'}</p>
+                  <Field
+                    label="Publish date and time"
+                    hint="Time is interpreted in your device’s local timezone."
+                  >
+                    <input
+                      type="datetime-local"
+                      required
+                      value={scheduledByPlatform[schedulePlatform] ?? ''}
+                      onChange={(event) =>
+                        setScheduledByPlatform((times) => ({
+                          ...times,
+                          [schedulePlatform]: event.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+                </div>
+              )}
+            </div>
           )}
           <label className="checkbox-label">
             <input

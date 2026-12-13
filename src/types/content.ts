@@ -30,7 +30,7 @@ export type Version = {
   mediaName: string
 }
 export type BusinessPlatform = 'facebook' | 'instagram' | 'youtube-shorts'
-export type BusinessPost = { title: string; body: string }
+export type BusinessPost = { title: string; body: string; scheduledFor?: string }
 export type BusinessDraft = {
   selected: BusinessPlatform[]
   posts: Partial<Record<BusinessPlatform, BusinessPost>>

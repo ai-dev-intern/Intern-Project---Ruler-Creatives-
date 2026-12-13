@@ -146,8 +146,33 @@ function BusinessEditor({
       <div className="composer-grid">
         <Card className="composer-rail">
           <CardHead title="Platforms" description="Choose where you plan to share the post." />
+          <div className="platform-selection-actions" aria-label="Platform selection actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy || selected.length === businessChannels.length}
+              onClick={() => {
+                const all = businessChannels.map(({ id }) => id)
+                setDraft({ ...draft, business: { ...draft.business, selected: all } })
+                setActive(all[0])
+              }}
+            >
+              Select all
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy || selected.length === 0}
+              onClick={() => {
+                setDraft({ ...draft, business: { ...draft.business, selected: [] } })
+                setActive(undefined)
+              }}
+            >
+              Clear
+            </Button>
+          </div>
           <fieldset disabled={busy} className="platform-selects">
-            {businessChannels.map(({ id, name, icon: Icon, tone }) => (
+            {businessChannels.map(({ id, name, description, icon: Icon, tone }) => (
               <label
                 key={id}
                 className={'platform-option' + (selected.includes(id) ? ' selected' : '')}
@@ -157,6 +182,7 @@ function BusinessEditor({
                 </span>
                 <span>
                   <strong>{name}</strong>
+                  <small>{description}</small>
                 </span>
                 <input
                   type="checkbox"
@@ -185,7 +211,11 @@ function BusinessEditor({
             />
           </Field>
           {selected.length > 0 && (
-            <div className="actions" role="group" aria-label="Platform versions">
+            <div
+              className="schedule-platform-tabs business-platform-tabs"
+              role="tablist"
+              aria-label="Business platform drafts"
+            >
               {businessChannels
                 .filter(({ id }) => selected.includes(id))
                 .map(({ id, name }) => (
@@ -193,7 +223,8 @@ function BusinessEditor({
                     key={id}
                     size="sm"
                     variant={active === id ? 'default' : 'outline'}
-                    aria-pressed={active === id}
+                    role="tab"
+                    aria-selected={active === id}
                     onClick={() => setActive(id)}
                   >
                     {name}
@@ -217,6 +248,16 @@ function BusinessEditor({
                   value={post.body}
                   rows={6}
                   onChange={(event) => updatePost(channel.id, { body: event.target.value })}
+                />
+              </Field>
+              <Field
+                label="Planned post time"
+                hint="Saved with this platform draft in your device’s local timezone."
+              >
+                <input
+                  type="datetime-local"
+                  value={post.scheduledFor ?? ''}
+                  onChange={(event) => updatePost(channel.id, { scheduledFor: event.target.value })}
                 />
               </Field>
             </fieldset>
