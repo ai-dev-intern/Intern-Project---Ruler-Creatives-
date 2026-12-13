@@ -44,18 +44,20 @@ for (const viewport of [
         )
         expect(signOutBox.width).toBeGreaterThanOrEqual(44)
         expect(signOutBox.height).toBeGreaterThanOrEqual(44)
-        expect(helpBox.x - (signOutBox.x + signOutBox.width)).toBeGreaterThanOrEqual(12)
+        expect(signOutBox.x - (helpBox.x + helpBox.width)).toBeGreaterThanOrEqual(12)
+        const rightGap = viewport.width - signOutBox.x - signOutBox.width
+        const bottomGap = viewport.height - signOutBox.y - signOutBox.height
+        expect(rightGap).toBeGreaterThanOrEqual(8)
+        expect(rightGap).toBeLessThanOrEqual(32)
+        expect(bottomGap).toBeGreaterThanOrEqual(8)
+        expect(bottomGap).toBeLessThanOrEqual(40)
         if (mobile) {
           expect(signOutBox.width).toBeGreaterThanOrEqual(48)
           expect(signOutBox.height).toBeGreaterThanOrEqual(48)
-          expect(signOutBox.y + signOutBox.height).toBeCloseTo(helpBox.y + helpBox.height, 0)
           await help.click()
           await expect(page.getByRole('dialog', { name: 'ContentStudio help' })).toBeVisible()
           await shortcut.click({ trial: true })
           await page.getByRole('button', { name: 'Close help' }).click()
-        } else {
-          expect(viewport.width - signOutBox.x - signOutBox.width).toBeCloseTo(92, 0)
-          expect(viewport.height - signOutBox.y - signOutBox.height).toBeCloseTo(30, 0)
         }
 
         const footerLinks = page.getByRole('contentinfo').getByRole('link')

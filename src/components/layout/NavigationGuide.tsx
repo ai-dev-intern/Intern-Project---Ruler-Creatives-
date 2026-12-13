@@ -14,7 +14,7 @@ const hints: Record<string, string> = {
   '/history': 'Check publishing results and spot failures.',
   '/integrations': 'Connect the accounts you want to publish to.',
   '/to-do': 'Browse saved ideas, organize them by category, and start a draft.',
-  '/analytics': 'Review engagement across published posts.',
+  '/analytics': 'Review publishing activity across platforms.',
   '/settings': 'Edit your profile and workspace preferences.',
   '/developer': 'Inspect and configure development features.',
   '/about-us': 'Learn about ContentStudio.',
@@ -30,11 +30,21 @@ const hints: Record<string, string> = {
 type Group = { name: string; items: { path: string; label: string; icon: LucideIcon }[] }
 
 export function NavigationGuide({ userId, menu }: { userId?: string; menu: Group[] }) {
-  const [open, setOpen] = useState(
-    () => !!userId && localStorage.getItem(guideKey(userId)) === 'pending',
-  )
+  const [open, setOpen] = useState(() => {
+    if (!userId) return false
+    try {
+      return localStorage.getItem(guideKey(userId)) === 'pending'
+    } catch {
+      return false
+    }
+  })
   useEffect(() => {
-    if (open && userId) localStorage.removeItem(guideKey(userId))
+    if (!open || !userId) return
+    try {
+      localStorage.removeItem(guideKey(userId))
+    } catch {
+      // The guide still works when storage is unavailable.
+    }
   }, [open, userId])
   const [autoplay, setAutoplay] = useState(open)
   return (
@@ -90,7 +100,7 @@ function getSteps(menu: Group[]) {
   add(
     '[data-guide="performance"]',
     'Performance & Goals',
-    'Check engagement and track progress toward your publishing goals.',
+    'Check publishing activity and track progress toward your goals.',
   )
   add(
     '.help-toggle',

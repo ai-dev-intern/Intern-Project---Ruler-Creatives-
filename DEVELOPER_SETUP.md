@@ -1,6 +1,6 @@
 # Developer setup
 
-Use Node.js 22.12+ with npm. Node 20.19+ also satisfies the Vite engine range. React 19, its matching DOM and React Is packages, Vite 7, the React plugin 5, and Vitest 3 are recorded in the npm lockfile. Use `npm ci` to install those exact versions.
+Use Node.js 22.12+ with npm. Node 20.19+ is also supported. Use `npm ci` to install the package versions recorded in `package-lock.json`.
 
 ## Environment
 
@@ -31,14 +31,14 @@ Copy `.env.example` to `.env.local` to override defaults. Vite exposes `VITE_` v
 | `npm run test:integration` | Integration-only tests                  |
 | `npm run test:e2e`         | Playwright Chromium tests               |
 
-Run `npx playwright install chromium` once before browser tests. To use an existing Chromium-family installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. Playwright starts its own Vite server on port 4175. Set `PLAYWRIGHT_PORT` if that port is occupied.
+Run `npx playwright install chromium` before browser tests and after Playwright upgrades. To use an existing Chromium-family installation, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its executable path. Playwright starts a demo server on port 4175 and a hosted-mode server with stubbed services on port 4176. Set `PLAYWRIGHT_PORT` to change the first port. The second port is always one higher.
 
 ## Hosting
 
 Deploy `dist/` to Cloudflare Pages. The `public/_redirects` file maps SPA routes to `index.html` so direct reloads work. Production builds omit the Developer Tools route. Hosted mode uses Supabase Auth and Edge Functions; configure GitHub OAuth callback/redirect allowlists and server-only Groq/WordPress/worker secrets as described in the README.
 
-The GitHub Actions workflow validates and deploys through Wrangler when `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` are configured.
+The GitHub Actions workflow validates pull requests and default-branch builds, including checks for the Supabase Edge Functions using Deno 2. Default-branch pushes and manual runs deploy through Wrangler when `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` are configured.
 
 ## Windows verification
 
-Vite 7 can fail to resolve source modules when a Windows parent directory contains `#`. A checkout or file copy into a path such as `D:\Projects\ContentStudio` works around this for development, builds, and tests. Keep `package-lock.json` with the source and install dependencies in the copy with `npm ci`. Use `npm run preview` from the original workspace to serve the included `dist/` build.
+Vite 7 can fail to resolve source modules when a Windows parent directory contains `#`. A checkout or file copy into a path such as `D:\Projects\ContentStudio` works around this for development, builds, and tests. Keep `package-lock.json` with the source and install dependencies in the copy with `npm ci`. After a successful build, run `npm run preview` in the copy to preview its `dist/` output.

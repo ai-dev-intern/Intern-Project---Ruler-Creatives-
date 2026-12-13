@@ -2,22 +2,24 @@ import { sampleData } from '@/mocks/seed'
 import type { SupportSubmission } from '@/services/api/contracts'
 import type { Account, Draft, PostTask, Publication } from '@/types/content'
 
-export type Database = {
+type Database = {
   accounts: Account[]
   drafts: Draft[]
   history: Publication[]
   postTasks: PostTask[]
   submissions: SupportSubmission[]
 }
-export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
+type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
 const key = 'contentstudio.database.v1'
 const sampleTaskIds = new Set(['idea-0', 'idea-1'])
 
-export function createRepository(storage: StoragePort) {
-  const signal = new EventTarget()
+export function emptyDatabase(): Database {
+  return { accounts: [], drafts: [], history: [], postTasks: [], submissions: [] }
+}
+
+export function createRepository(storage: StoragePort, initialData: () => Database = sampleData) {
   function save(data: Database) {
     storage.setItem(key, JSON.stringify(data))
-    signal.dispatchEvent(new Event('change'))
     return data
   }
   function read(): Database {
@@ -36,18 +38,9 @@ export function createRepository(storage: StoragePort) {
     } catch {
       /* Recover from an invalid stored snapshot. */
     }
-    const initial = sampleData()
-    storage.setItem(key, JSON.stringify(initial))
-    return initial
+    return save(initialData())
   }
-  return {
-    read,
-    save,
-    subscribe(listener: () => void) {
-      signal.addEventListener('change', listener)
-      return () => signal.removeEventListener('change', listener)
-    },
-  }
+  return { read, save }
 }
 export function memoryStorage(): StoragePort {
   const storage = new Map<string, string>()

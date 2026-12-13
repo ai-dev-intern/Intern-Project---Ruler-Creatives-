@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import '@/features/dashboard/BusinessOverview.css'
+import './workspace-theme.css'
 import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router'
 import {
   Activity,
@@ -14,7 +14,6 @@ import {
   Flag,
   History,
   Inbox,
-  Lightbulb,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -45,6 +44,17 @@ import { auth, workspaceDisplayName } from '@/services/auth'
 import { notifyError } from '@/stores/notifications'
 import { NavigationGuide } from './NavigationGuide'
 
+const informationLinks = [
+  { path: '/about-us', label: 'About Us', icon: Building2 },
+  { path: '/contact-us', label: 'Contact Us', icon: Mail },
+  { path: '/help', label: 'Help', icon: CircleHelp },
+  { path: '/terms-and-conditions', label: 'Terms and Conditions', icon: Scale },
+  { path: '/privacy-policy', label: 'Privacy Policy', icon: ShieldCheck },
+  { path: '/feedback', label: 'Feedback', icon: MessageSquare },
+  { path: '/complaint', label: 'Raise a Complaint', icon: Flag },
+  { path: '/feedback-inbox', label: 'Feedback Inbox', icon: Inbox },
+]
+
 const groups = [
   {
     name: 'Workspace',
@@ -61,7 +71,6 @@ const groups = [
     items: [
       { path: '/history', label: 'Publishing History', icon: History },
       { path: '/integrations', label: 'Connected Platforms', icon: Plug },
-      { path: '/to-do', label: 'Idea Bank', icon: Lightbulb },
       { path: '/analytics', label: 'Analytics', icon: Activity },
     ],
   },
@@ -74,28 +83,12 @@ const groups = [
   },
   {
     name: 'Information',
-    items: [
-      { path: '/about-us', label: 'About Us', icon: Building2 },
-      { path: '/contact-us', label: 'Contact Us', icon: Mail },
-      { path: '/help', label: 'Help', icon: CircleHelp },
-      { path: '/terms-and-conditions', label: 'Terms and Conditions', icon: Scale },
-      { path: '/privacy-policy', label: 'Privacy Policy', icon: ShieldCheck },
-      { path: '/feedback', label: 'Feedback', icon: MessageSquare },
-      { path: '/complaint', label: 'Raise a Complaint', icon: Flag },
-      { path: '/feedback-inbox', label: 'Feedback Inbox', icon: Inbox },
-    ],
+    items: informationLinks,
   },
 ]
 
-const footerLinks = [
-  { path: '/about-us', label: 'About Us' },
-  { path: '/contact-us', label: 'Contact Us' },
-  { path: '/help', label: 'Help' },
-  { path: '/terms-and-conditions', label: 'Terms and Conditions' },
-  { path: '/privacy-policy', label: 'Privacy Policy' },
-  { path: '/feedback', label: 'Feedback' },
-  { path: '/complaint', label: 'Raise a Complaint' },
-]
+const footerLinks = informationLinks.filter(({ path }) => path !== '/feedback-inbox')
+
 export default function AppLayout() {
   const { theme, name, collapsed, update } = useWorkspace()
   const scheduling = useDeveloper((state) => state.flags.scheduling)
@@ -108,7 +101,8 @@ export default function AppLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { session } = useAuth()
-  const businessLight = session?.workspaceRole === 'business'
+  const workspaceRole = session?.workspaceRole ?? (config.mock ? 'developer' : undefined)
+  const business = workspaceRole === 'business'
   async function confirmSignOut() {
     if (signingOut) return
     setSigningOut(true)
@@ -127,8 +121,8 @@ export default function AppLayout() {
       ({ path }) =>
         (path !== '/developer' || config.devtools) && (path !== '/calendar' || scheduling),
     ).map((item) => {
-      if (businessLight && item.path === '/') return { ...item, label: 'Overview' }
-      if (businessLight && item.path === '/integrations') return { ...item, label: 'Social accounts' }
+      if (business && item.path === '/') return { ...item, label: 'Overview' }
+      if (business && item.path === '/integrations') return { ...item, label: 'Social accounts' }
       return item
     }),
   }))
@@ -176,8 +170,7 @@ export default function AppLayout() {
   return (
     <div
       className={'app-shell' + (collapsed ? ' collapsed' : '')}
-      data-business-light={businessLight || undefined}
-      data-workspace-role={session?.workspaceRole}
+      data-workspace-role={workspaceRole}
     >
       <a href="#main-content" className="skip-link">
         Skip to content
@@ -300,12 +293,14 @@ export default function AppLayout() {
             >
               {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </Button>
-            <Button asChild className="top-create">
-              <Link to="/create" aria-label={businessLight ? 'Create post' : 'New post'}>
-                <Plus size={17} />
-                <span>{businessLight ? 'Create post' : 'New post'}</span>
-              </Link>
-            </Button>
+            {!(business && pathname === '/studio') && (
+              <Button asChild className="top-create">
+                <Link to="/create" aria-label={business ? 'Create post' : 'New post'}>
+                  <Plus size={17} />
+                  <span>{business ? 'Create post' : 'New post'}</span>
+                </Link>
+              </Button>
+            )}
           </div>
         </header>
         <main id="main-content" className="main-content">

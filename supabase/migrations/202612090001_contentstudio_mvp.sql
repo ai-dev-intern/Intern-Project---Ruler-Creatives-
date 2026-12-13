@@ -18,12 +18,13 @@ begin
   values (
     new.id,
     coalesce(
-  new.raw_user_meta_data ->> 'full_name',
-  new.raw_user_meta_data ->> 'name',
-  new.raw_user_meta_data ->> 'user_name',
-  new.raw_user_meta_data ->> 'preferred_username',
-  ''
-)
+      new.raw_user_meta_data ->> 'full_name',
+      new.raw_user_meta_data ->> 'name',
+      new.raw_user_meta_data ->> 'user_name',
+      new.raw_user_meta_data ->> 'preferred_username',
+      ''
+    )
+  )
   on conflict (id) do nothing;
   return new;
 end;

@@ -1,42 +1,56 @@
 import { admin } from './supabase.ts'
 import { publishWordPress } from './wordpress.ts'
 
-export async function processDueJobs(limit = 20) {
-  const { data: jobs, error } = await admin.rpc('claim_due_publication_jobs', { p_limit: limit })
-  if (error) throw new Error('Could not claim due publication jobs: ' + error.message)
-  for (const job of jobs ?? []) {
+type PublicationJob = {
+  job_id: string
+  history_id: string
+  user_id: string
+  idempotency_key: string
+}
+
+type PublicationResult = {
+  status: 'published' | 'failed' | 'uncertain'
+  error: string | null
+  postId?: string
+}
+
+async function prepareAndPublish(job: PublicationJob): Promise<PublicationResult> {
+  const { data: record, error } = await admin
+    .from('publishing_history')
+    .select('user_id,account_id,platform,content,simulated')
+    .eq('id', job.history_id)
+    .eq('user_id', job.user_id)
+    .single()
+  if (error || !record)
+    return { status: 'failed', error: 'Publication data could not be loaded.' }
+  if (record.simulated) return { status: 'published', error: null }
+  if (record.platform !== 'wordpress' || !record.account_id)
+    return { status: 'failed', error: 'No live publisher is configured for this destination.' }
+  return publishWordPress(record.account_id, record.user_id, record.content, job.idempotency_key)
+}
+
+export async function processDueJobs(startBudgetMs = 45_000) {
+  const deadline = performance.now() + startBudgetMs
+  let processed = 0
+  // Lease each job right before execution so an interrupted worker leaves later jobs queued.
+  while (processed < 20 && performance.now() < deadline) {
+    const { data: jobs, error } = await admin.rpc('claim_due_publication_jobs', { p_limit: 1 })
+    if (error) throw new Error('Could not claim a due publication job: ' + error.message)
+    const job: PublicationJob | undefined = jobs?.[0]
+    if (!job) break
+
+    let result: PublicationResult
     try {
-      const { data: record, error: loadError } = await admin
-        .from('publishing_history')
-        .select('id,user_id,account_id,platform,content,simulated')
-        .eq('id', job.history_id)
-        .eq('user_id', job.user_id)
-        .single()
-      if (loadError || !record) {
-        await finishJob(job.job_id, 'failed', 'Publication data could not be loaded.')
-        continue
-      }
-      if (record.simulated) {
-        await finishJob(job.job_id, 'published', null)
-        continue
-      }
-      if (record.platform !== 'wordpress' || !record.account_id) {
-        await finishJob(job.job_id, 'failed', 'No live publisher is configured for this destination.')
-        continue
-      }
-      const outcome = await publishWordPress(
-        record.account_id,
-        record.user_id,
-        record.content,
-        job.idempotency_key,
-      )
-      await finishJob(job.job_id, outcome.status, outcome.error ?? null, outcome.postId)
+      result = await prepareAndPublish(job)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unexpected publishing worker error.'
-      await finishJob(job.job_id, 'uncertain', message.slice(0, 500))
+      // The publisher returns uncertain outcomes itself once it has started an external request.
+      console.error('Could not prepare publication:', error)
+      result = { status: 'failed', error: 'Could not prepare the publication. Please try again.' }
     }
+    await finishJob(job.job_id, result.status, result.error, result.postId)
+    processed += 1
   }
-  return jobs?.length ?? 0
+  return processed
 }
 
 async function finishJob(

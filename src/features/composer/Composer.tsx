@@ -69,8 +69,7 @@ export default function Composer() {
     const targets = query.getAll('target')
     return (
       <BusinessComposer
-        key={draftId ?? JSON.stringify([taskId, targets])}
-        draftId={draftId}
+        key={JSON.stringify([taskId, targets])}
         taskId={taskId}
         targets={targets}
       />
@@ -95,8 +94,8 @@ function NewDraft({ taskId }: { taskId: string | null }) {
 function ExistingDraft({ id }: { id: string }) {
   const resource = useResource(services.drafts.list)
   const draft = resource.data?.find((item) => item.id === id)
-  if (draft?.business) return <BusinessComposer draftId={id} taskId={null} targets={[]} />
-  if (draft && !draft.business) return <Editor initial={draft} existing />
+  if (draft?.business) return <BusinessComposer initial={{ ...draft, business: draft.business }} />
+  if (draft) return <Editor initial={draft} existing />
   if (resource.loading || resource.error) return <ResourceStatus {...resource} />
   return (
     <Card>

@@ -8,7 +8,7 @@ Deno.serve(async (request) => {
   if (!secret || request.headers.get('x-worker-secret') !== secret)
     return jsonResponse({ error: 'Unauthorized worker request.' }, 401, origin)
   try {
-    const processed = await processDueJobs(20)
+    const processed = await processDueJobs()
     return jsonResponse({ processed }, 200, origin)
   } catch (error) {
     console.error('Publishing worker failed:', error)

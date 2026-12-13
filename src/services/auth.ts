@@ -129,8 +129,14 @@ function authUrl(path: string) {
   return config.supabaseUrl.replace(/\/$/, '') + '/auth/v1/' + path
 }
 
+class AuthResponseError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message)
+  }
+}
+
 async function decode(response: Response) {
-  const data = await response.json().catch(() => ({}))
+  const data = (await response.json().catch(() => null)) ?? {}
   if (!response.ok) {
     const code = data.error_code ?? data.code
     if (code === 'invalid_credentials' || data.msg === 'Invalid login credentials') {
@@ -142,7 +148,8 @@ async function decode(response: Response) {
     if (code === 'otp_expired') {
       throw new Error('That code is invalid or has expired. Check the code or request a new one.')
     }
-    throw new Error(
+    throw new AuthResponseError(
+      response.status,
       typeof data.msg === 'string'
         ? data.msg
         : typeof data.message === 'string'
@@ -232,29 +239,38 @@ async function restoreSession(): Promise<AuthSession | null> {
   if (typeof localStorage === 'undefined') return null
   const stored = localStorage.getItem(storageKey)
   if (!stored) return null
+  let session: AuthSession
   try {
     const cached = JSON.parse(stored) as AuthSession
     const workspaceRole = savedWorkspaceRole(cached.user)
     const previousRole = cached.workspaceRole ?? cached.workspaceRoleHint
-    const session = {
+    session = {
       ...cached,
       workspaceRole,
       workspaceRoleHint: !workspaceRole && isWorkspaceRole(previousRole) ? previousRole : undefined,
     }
-    if (session.expires_at > Math.floor(Date.now() / 1000) + 60) {
-      emit(session)
-      return session
-    }
-    if (!session.refresh_token) {
-      emit(null)
-      return null
-    }
+  } catch {
+    emit(null)
+    return null
+  }
+  if (session.expires_at > Math.floor(Date.now() / 1000) + 60) {
+    emit(session)
+    return session
+  }
+  if (!session.refresh_token) {
+    emit(null)
+    return null
+  }
+  try {
     const refreshed = await postAuth('token?grant_type=refresh_token', {
       refresh_token: session.refresh_token,
     })
     return saveSession(refreshed, session)
   } catch (error) {
-    emit(null)
+    if (error instanceof AuthResponseError && [400, 401, 403].includes(error.status)) {
+      if (localStorage.getItem(storageKey) === stored) emit(null)
+      return current
+    }
     throw error
   }
 }

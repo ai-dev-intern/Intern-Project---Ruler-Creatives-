@@ -8,6 +8,10 @@ import type { createRepository } from '@/services/mock/repository'
 import type { RequestLog, Scenario } from '@/stores/developer'
 import type { Draft, Publication } from '@/types/content'
 
+type MockServices = Services & {
+  scheduling: Services['scheduling'] & { processDue(): Promise<void> }
+}
+
 const errors: Partial<Record<Scenario, [number, string]>> = {
   'Invalid request': [400, 'Check the request and try again.'],
   Unauthorized: [401, 'This operation requires authorization.'],
@@ -38,7 +42,7 @@ export function createMockAdapter(
     scenario?: () => Scenario
     record?: (log: RequestLog) => void
   } = {},
-): Services {
+): MockServices {
   async function request<T>(
     method: string,
     endpoint: string,

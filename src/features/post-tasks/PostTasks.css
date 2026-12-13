@@ -10,7 +10,7 @@
   color: var(--board-ink);
   box-shadow: 0 18px 50px #20251e0c;
 }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-bank { --board-ink: #f3f0e9; --board-paper: #1d211f; --board-line: #393e3a; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-bank { --board-ink: #f3f0e9; --board-paper: #1d211f; --board-line: #393e3a; }
 .post-task-header {
   position: relative;
   display: flex;
@@ -36,7 +36,7 @@
 .post-task-filters button { min-height: 40px; padding: 5px 16px; border: 1px solid var(--board-line); border-radius: 999px; background: transparent; color: var(--board-ink); font: inherit; font-size: .8rem; font-weight: 750; cursor: pointer; transition: background 130ms ease, color 130ms ease, border-color 130ms ease; }
 .post-task-filters button:hover { border-color: var(--board-ink); }
 .post-task-filters button[aria-pressed='true'] { border-color: #17191d; background: #17191d; color: #fff; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .post-task-filters button[aria-pressed='true'] { border-color: #d5f06f; background: #d5f06f; color: #17191d; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .post-task-filters button[aria-pressed='true'] { border-color: #d5f06f; background: #d5f06f; color: #17191d; }
 .post-task-filters button:focus-visible, .idea-category-filter select:focus-visible, .idea-card input:focus-visible, .post-task-actions button:focus-visible, .post-task-actions a:focus-visible { outline: 3px solid #8aa927; outline-offset: 3px; }
 .idea-category-filter { display: inline-flex; align-items: center; gap: 9px; color: var(--board-ink); font-size: .75rem; font-weight: 800; }
 .idea-category-filter select { min-height: 40px; min-width: 180px; padding: 5px 30px 5px 12px; border: 1px solid var(--board-line); border-radius: 11px; background: var(--board-paper); color: var(--board-ink); font: inherit; font-weight: 650; }
@@ -49,12 +49,12 @@
 .idea-card-product { --idea-accent: #4857bd; --idea-tint: #e5e8ff; --idea-label-bg: #4857bd; --idea-action-bg: #4857bd; }
 .idea-card-community { --idea-accent: #a83265; --idea-tint: #f9e2ec; --idea-label-bg: #a83265; --idea-action-bg: #a83265; }
 .idea-card-other { --idea-accent: #7650a3; --idea-tint: #efe5fb; --idea-label-bg: #7650a3; --idea-action-bg: #7650a3; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-card { --idea-label-ink: #fff; --idea-action-ink: #fff; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-card-learning { --idea-accent: #71d0ac; --idea-tint: #203c31; --idea-label-bg: #246c52; --idea-action-bg: #246c52; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-card-behind { --idea-accent: #e4ad79; --idea-tint: #443323; --idea-label-bg: #8b4f20; --idea-action-bg: #8b4f20; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-card-product { --idea-accent: #aab8ff; --idea-tint: #2a3150; --idea-label-bg: #4857bd; --idea-action-bg: #4857bd; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-card-community { --idea-accent: #e59abc; --idea-tint: #432b38; --idea-label-bg: #a83265; --idea-action-bg: #a83265; }
-:root[data-theme='dark'] .app-shell:not([data-business-light]) .idea-card-other { --idea-accent: #cfadf1; --idea-tint: #392e47; --idea-label-bg: #7650a3; --idea-action-bg: #7650a3; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-card { --idea-label-ink: #fff; --idea-action-ink: #fff; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-card-learning { --idea-accent: #71d0ac; --idea-tint: #203c31; --idea-label-bg: #246c52; --idea-action-bg: #246c52; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-card-behind { --idea-accent: #e4ad79; --idea-tint: #443323; --idea-label-bg: #8b4f20; --idea-action-bg: #8b4f20; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-card-product { --idea-accent: #aab8ff; --idea-tint: #2a3150; --idea-label-bg: #4857bd; --idea-action-bg: #4857bd; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-card-community { --idea-accent: #e59abc; --idea-tint: #432b38; --idea-label-bg: #a83265; --idea-action-bg: #a83265; }
+:root[data-theme='dark'] .app-shell:not([data-workspace-role='business']) .idea-card-other { --idea-accent: #cfadf1; --idea-tint: #392e47; --idea-label-bg: #7650a3; --idea-action-bg: #7650a3; }
 
 :root[data-theme='dark'] [data-idea-workspace='developer'] .idea-bank {
   --board-ink: var(--text);
@@ -128,13 +128,13 @@
 @media (max-width: 380px) { .post-task-header { align-items: flex-start; } .idea-board-count { min-width: 40px; font-size: 1rem; } .post-task-header h2 { font-size: 1.22rem; } }
 @media (prefers-reduced-motion: reduce) { .idea-card, .post-task-filters button { transition: none; } .idea-card:hover { transform: none; } }
 
-body:has([data-business-light] .idea-bank) .dialog-content:has(.idea-dialog-actions) {
+body:has([data-workspace-role='business'] .idea-bank) .dialog-content:has(.idea-dialog-actions) {
   --danger: var(--accent-hover);
   --danger-soft: var(--surface-alt);
 }
 
 /* Keep every business idea category on the Overview palette. */
-[data-business-light] .idea-bank {
+[data-workspace-role='business'] .idea-bank {
   --board-ink: var(--text);
   --board-paper: var(--surface);
   --board-line: var(--border);

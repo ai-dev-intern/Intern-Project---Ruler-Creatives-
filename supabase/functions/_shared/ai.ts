@@ -28,20 +28,18 @@ export class AIError extends Error {
 
 const cooldownSeconds = 30
 const unavailable = 'AI is temporarily unavailable. Please try again shortly.'
-const outsideFaq = "I don't have an answer for that in the ContentStudio help guide."
 
 export function createAIService(
   store: AIStore,
   askProvider: ReturnType<typeof createProviderClient>,
   configured: Record<Provider, boolean>,
 ) {
-  async function generate(userId: string, kind: UsageKind, request?: AIRequest) {
-    const estimate = request
-      ? new TextEncoder().encode(request.system + request.prompt).length + request.maxOutput + 128
-      : 0
+  async function generate(userId: string, kind: UsageKind, request: AIRequest) {
+    const estimate =
+      new TextEncoder().encode(request.system + request.prompt).length + request.maxOutput + 128
     if (estimate > 8000)
       throw new AIError(413, 'Shorten the description or draft context and try again.')
-    const requestEstimate = Math.max(1, estimate * 2)
+    const requestEstimate = estimate * 2
     const day = await store.reserveRequest(userId, kind, requestEstimate)
     let total = 0
 
@@ -56,7 +54,6 @@ export function createAIService(
     }
 
     try {
-      if (!request) return outsideFaq
       const lease = configured.groq ? await store.acquireGroq() : null
       if (lease) {
         let outcome: 'retry' | 'success' | 'release' = 'release'
@@ -108,17 +105,23 @@ export function createAIService(
         maxOutput: Math.min(1800, 600 * targets.length),
       }
       const raw = await generate(userId, 'generation', request)
-      let parsed: Record<string, Record<string, unknown>>
+      let parsed: Record<string, unknown>
       try {
         const json = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
-        parsed = JSON.parse(json)
+        const value: unknown = JSON.parse(json)
+        if (!value || typeof value !== 'object' || Array.isArray(value))
+          throw new Error('Expected a JSON object.')
+        parsed = value as Record<string, unknown>
       } catch {
         throw new AIError(502, 'The AI returned an unreadable response. Please try generating again.')
       }
       return Object.fromEntries(targets.map((target) => {
         const prior = draftValue.versions?.[target] ?? {}
-        const generated = parsed[target]
-        if (!generated || typeof generated !== 'object' || !outputFields.some((field) =>
+        const value = parsed[target]
+        if (!value || typeof value !== 'object' || Array.isArray(value))
+          throw new AIError(502, 'The AI did not return content for every selected platform. Please try again.')
+        const generated = value as Record<string, unknown>
+        if (!outputFields.some((field) =>
           typeof generated[field] === 'string' && generated[field].trim(),
         ))
           throw new AIError(502, 'The AI did not return content for every selected platform. Please try again.')

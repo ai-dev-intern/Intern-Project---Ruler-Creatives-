@@ -20,7 +20,7 @@ test('saves LinkedIn and Blog as editable drafts when running locally', async ({
     localStorage.setItem(key, JSON.stringify(db))
   })
   await page.goto('/create')
-  await page.getByLabel('Your idea').fill('Draft fallback browser check')
+  await page.getByLabel('Paste your content or idea').fill('Draft fallback browser check')
   await page.getByRole('checkbox', { name: 'LinkedIn' }).check()
   await page.getByLabel('Opening hook').fill('LinkedIn draft browser check')
   await page.getByLabel('Main post').fill('This post should stay editable.')
@@ -91,7 +91,7 @@ test('dashboard to independent versions and an editable draft', async ({ page })
   await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Create Post', exact: true }).first().click()
   await page
-    .getByLabel('Your idea')
+    .getByLabel('Paste your content or idea')
     .fill(
       'I simplified code review by introducing a short checklist. Our next step is documenting trade-offs.',
     )
@@ -165,9 +165,12 @@ test('interview drafts can be edited, scheduled, and cancelled', async ({ page }
   scheduled.setHours(16, 0, 0, 0)
   const day = String(scheduled.getDate()).padStart(2, '0')
   const month = String(scheduled.getMonth() + 1).padStart(2, '0')
-  await page
-    .getByLabel('Publish date and time')
-    .fill(scheduled.getFullYear() + '-' + month + '-' + day + 'T16:00')
+  const dateTime = scheduled.getFullYear() + '-' + month + '-' + day + 'T16:00'
+  const platformTabs = page.getByRole('tablist', { name: 'Platform schedule' }).getByRole('tab')
+  for (const tab of await platformTabs.all()) {
+    await tab.click()
+    await page.getByLabel('Publish date and time').fill(dateTime)
+  }
   await page.getByRole('checkbox', { name: /I reviewed/ }).check()
   await page.getByRole('button', { name: 'Confirm schedule' }).click()
   await expect(page.getByText('Posts scheduled.', { exact: true })).toBeVisible()

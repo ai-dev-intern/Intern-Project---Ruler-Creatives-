@@ -90,7 +90,7 @@ async function stubGateway(page: Page) {
 }
 
 async function fillLinkedIn(page: Page) {
-  await page.getByLabel('Your idea').fill('Hosted draft fallback test')
+  await page.getByLabel('Paste your content or idea').fill('Hosted draft fallback test')
   await page.getByRole('checkbox', { name: 'LinkedIn' }).check()
   await page.getByRole('checkbox', { name: 'Reddit' }).uncheck()
   await page.getByRole('checkbox', { name: 'Blog' }).uncheck()

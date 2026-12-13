@@ -7,5 +7,6 @@ export default defineConfig(({ mode }) => ({
   base: mode === 'github-pages' ? './' : '/',
   plugins: [react(), tailwind()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  server: { watch: { ignored: ['**/test-results/**', '**/playwright-report/**'] } },
   test: { include: ['src/tests/**/*.test.ts'] },
 }))

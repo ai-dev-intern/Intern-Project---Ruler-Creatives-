@@ -29,7 +29,7 @@ Hosted mode does not silently fall back to mock persistence. If Supabase is unav
 - Create Post lets you generate or refine a selected platform's description in Normal or Human style. Edit the resulting suggestion and apply it when ready. The **Use template** action works without provider access.
 - The Help mascot shows a greeting to visitors. Hosted answers require sign-in and are grounded in the project FAQ. Up to 40 messages remain in browser storage for the signed-in account on that browser. Clear chat deletes that history. At most four prior messages are sent with a new question.
 - Feedback and complaints save to the current browser in demo mode. Hosted submissions are stored in `user_submissions`; the **Feedback Inbox** is available to trusted workspace reviewers listed in `WORDPRESS_APPROVAL_ADMIN_IDS`. Feedback appears in the dashboard carousel only when the user explicitly chooses to publish it; workspace reviewers can remove it. Complaints remain private and no sample reviews are seeded.
-- Every destination requires the existing explicit approval step. Publication limits are 3 destination posts per UTC day and 30 per UTC month; scheduled items count on their intended UTC date and retries reuse their original reservation.
+- Publishing requires explicit approval. Publication limits are 3 destination posts per UTC day and 30 per UTC month. Scheduled items count on their intended UTC date and retries reuse their original reservation. Simulated social posts do not use the live publishing quota.
 - WordPress is the only live publisher in this MVP. Connect only a site you are authorized to test, using a WordPress application password. LinkedIn and Reddit results are visibly marked as simulated until their live provider access is configured.
 - The default and CI publishing tests use the mock provider. Ambiguous WordPress outcomes are marked **Uncertain** and are not automatically retried; verify the test site before taking further action.
 
@@ -96,9 +96,9 @@ select cron.schedule(
 
 Deploy both functions before enabling the schedule. The worker secret is only in Edge Function secrets and Vault; never place it in a frontend variable or expose the worker URL from the UI.
 
-## Deploy the demo to GitHub Pages
+## Optional GitHub Pages demo
 
-The GitHub Pages workflow publishes the public demo on pushes to `main`. Set the repository's Pages source to **GitHub Actions**. The build uses relative assets, hash routes such as `/#/create`, and mock services for descriptions, the Help mascot, and publishing. It requires no live API credentials.
+The GitHub Pages workflow runs only when manually started from **Actions → Deploy ContentStudio demo to GitHub Pages** on the default branch. It requires the repository's Pages source to be set to **GitHub Actions**. The build uses relative assets, hash routes such as `/#/create`, and mock services. The hosted app is deployed through Cloudflare Pages.
 
 ## Configure hosted signup emails
 
@@ -108,7 +108,7 @@ Configure a production SMTP provider in Supabase Auth for delivery to public use
 
 ## Developer and Business owner workspaces
 
-Both workspaces use the same Supabase account and password. Users choose a workspace after signing in. Workspace usernames, drafts, browser preferences, to-do items, and Help history are kept separate. Existing browser-wide preferences and to-do items are not assigned automatically because they do not record an account owner.
+Both workspaces use the same Supabase account and password. Users choose a workspace after signing in. Hosted drafts are shared between the two workspace types for the same account. Workspace usernames are role specific. Browser storage for preferences, to-do items, and Help history is scoped to the account and workspace type. Legacy browser-wide preferences and to-do items are left unassigned because they do not record an account owner.
 
 ## Deploy to Cloudflare Pages
 
@@ -124,7 +124,7 @@ supabase functions deploy api
 supabase functions deploy publish-worker
 ```
 
-Cloudflare Pages serves `public/_redirects`, which rewrites direct route requests to the SPA entry point so workspace URLs can be reloaded. The included GitHub workflow builds and validates the app and deploys to Cloudflare Pages when `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_PAGES_PROJECT` are configured as repository secrets/variables. Configure the Vite public variables as GitHub Actions variables if using that workflow.
+Cloudflare Pages serves `public/_redirects`, which rewrites direct route requests to the SPA entry point so workspace URLs can be reloaded. The GitHub workflow validates pull requests and default-branch builds with lint, Vitest, Chromium, and a production build. To deploy from GitHub Actions, configure the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and the `CLOUDFLARE_PAGES_PROJECT`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` repository variables. Only default-branch pushes or manual runs can deploy.
 
 ## Verify
 

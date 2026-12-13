@@ -1,6 +1,7 @@
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts'
 import { requireUser, admin } from '../_shared/supabase.ts'
 import { ai } from '../_shared/ai-service.ts'
+import { duplicateDraft, listDrafts, removeDraft, saveDraft, updateDraft } from '../_shared/drafts.ts'
 import { connectWordPress } from '../_shared/wordpress.ts'
 import { isWorkspaceReviewer, listWordPressReviews, requestWordPressSite, reviewWordPressSite } from '../_shared/wordpress-approvals.ts'
 import { processDueJobs, toPublication } from '../_shared/publishing.ts'
@@ -8,6 +9,10 @@ import { hasLivePublisher } from '../_shared/live-publishers.ts'
 
 function assert(ok: unknown, message: string, status = 400): asserts ok {
   if (!ok) throw Object.assign(new Error(message), { status })
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function routeId(path: string, prefix: string, suffix = '') {
@@ -57,33 +62,10 @@ async function recordApproval(userId: string, body: Record<string, unknown>) {
   return { approved: true, expiresInSeconds: 600 }
 }
 
-async function ownedDraft(userId: string, id: string) {
-  const { data, error } = await admin.from('drafts').select('id,user_id,payload').eq('id', id).maybeSingle()
-  if (error) throw Object.assign(new Error('Could not load the draft.'), { status: 500 })
-  assert(data?.user_id === userId, 'Draft not found.', 404)
-  return data
-}
-
-async function saveDraft(userId: string, draft: Record<string, unknown>) {
-  assert(typeof draft.id === 'string' && draft.id.length < 80, 'Invalid draft ID.')
-  const { data: existing, error: lookupError } = await admin
-    .from('drafts').select('user_id').eq('id', draft.id).maybeSingle()
-  if (lookupError) throw Object.assign(new Error('Could not check the draft owner.'), { status: 503 })
-  assert(!existing || existing.user_id === userId, 'Draft not found.', 404)
-  const { data, error } = await admin.from('drafts').upsert({
-    id: draft.id,
-    user_id: userId,
-    payload: draft,
-    updated_at: typeof draft.updatedAt === 'string' ? draft.updatedAt : new Date().toISOString(),
-  }, { onConflict: 'id' }).select('payload').single()
-  if (error || !data) throw Object.assign(new Error('Could not save the draft.'), { status: 503 })
-  return data.payload
-}
-
 async function listAccounts(userId: string) {
   const { data, error } = await admin
     .from('connected_accounts')
-    .select('id,platform,name,detail,connected,site_url')
+    .select('id,platform,name,detail,connected')
     .eq('user_id', userId)
     .order('created_at')
   if (error) throw Object.assign(new Error('Could not load connected accounts.'), { status: 500 })
@@ -127,6 +109,15 @@ async function accountFor(userId: string, platform: string, requestedId: string)
   if (error) throw Object.assign(new Error('Could not verify the publishing account.'), { status: 500 })
   assert(data?.id, 'Connect an authorized WordPress test site before publishing.', 400)
   return data.id as string
+}
+
+async function processQueuedPublications() {
+  try {
+    await processDueJobs(20_000)
+  } catch (error) {
+    // The queued request still exists and the scheduled worker will process unclaimed jobs.
+    console.error('Immediate publication processing failed:', error)
+  }
 }
 
 async function createBatch(userId: string, body: Record<string, unknown>, scheduled: boolean) {
@@ -180,7 +171,7 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
     const isQuota = error.code === 'P0001'
     throw Object.assign(new Error(error.message), { status: isQuota ? 429 : 400 })
   }
-  if (!scheduled) await processDueJobs(20)
+  if (!scheduled) await processQueuedPublications()
   const ids = (data ?? []).map((item: { id: string }) => item.id)
   const { data: updated, error: readError } = await admin
     .from('publishing_history').select('*').eq('user_id', userId).in('id', ids)
@@ -279,30 +270,14 @@ async function listPublishedFeedback() {
 }
 
 async function handle(userId: string, method: string, path: string, body: Record<string, unknown> = {}) {
-  if (method === 'GET' && path === '/drafts') {
-    const { data, error } = await admin.from('drafts').select('payload').eq('user_id', userId).order('updated_at', { ascending: false })
-    if (error) throw Object.assign(new Error('Could not load drafts.'), { status: 500 })
-    return (data ?? []).map((item) => item.payload)
-  }
-  if (method === 'POST' && path === '/drafts') return saveDraft(userId, body as Record<string, unknown>)
+  if (method === 'GET' && path === '/drafts') return listDrafts(userId)
+  if (method === 'POST' && path === '/drafts') return saveDraft(userId, body)
   const contentId = routeId(path, '/content/')
-  if (method === 'PUT' && contentId) {
-    await ownedDraft(userId, contentId)
-    return saveDraft(userId, body as Record<string, unknown>)
-  }
+  if (method === 'PUT' && contentId) return updateDraft(userId, contentId, body)
   const draftId = routeId(path, '/drafts/')
-  if (method === 'DELETE' && draftId) {
-    await ownedDraft(userId, draftId)
-    const { error } = await admin.from('drafts').delete().eq('id', draftId).eq('user_id', userId)
-    if (error) throw Object.assign(new Error('Could not delete the draft.'), { status: 500 })
-    return null
-  }
-  if (method === 'POST' && draftId?.endsWith('/duplicate')) {
-    const id = decodeURIComponent(path.slice('/drafts/'.length, -'/duplicate'.length))
-    const { payload } = await ownedDraft(userId, id)
-    const duplicate = { ...payload, id: crypto.randomUUID(), updatedAt: new Date().toISOString() }
-    return saveDraft(userId, duplicate)
-  }
+  if (method === 'DELETE' && draftId) return removeDraft(userId, draftId)
+  const duplicateId = routeId(path, '/drafts/', '/duplicate')
+  if (method === 'POST' && duplicateId) return duplicateDraft(userId, duplicateId)
   if (method === 'GET' && path === '/platforms') return listAccounts(userId)
   if (method === 'POST' && path === '/platforms/wordpress/site-requests') {
     assert(typeof body.siteUrl === 'string', 'Enter a WordPress site URL.')
@@ -363,8 +338,11 @@ async function handle(userId: string, method: string, path: string, body: Record
   if (method === 'POST' && retryId) {
     const { error } = await admin.rpc('retry_publication_job', { p_user_id: userId, p_history_id: retryId })
     if (error) throw Object.assign(new Error(error.message), { status: error.code === 'P0001' ? 409 : 400 })
-    await processDueJobs(20)
-    const { data: updated } = await admin.from('publishing_history').select('*').eq('id', retryId).eq('user_id', userId).single()
+    await processQueuedPublications()
+    const { data: updated, error: readError } = await admin.from('publishing_history')
+      .select('*').eq('id', retryId).eq('user_id', userId).single()
+    if (readError || !updated)
+      throw Object.assign(new Error('Publication retry was queued but its status could not be loaded.'), { status: 503 })
     return toPublication(updated)
   }
   if (method === 'GET' && path === '/analytics') {
@@ -431,8 +409,10 @@ Deno.serve(async (request) => {
     assert(request.method === 'POST', 'Use POST for the Edge Function API.', 405)
     const user = await requireUser(request)
     const input = await readJsonBody(request)
-    assert(input && typeof input.method === 'string' && typeof input.path === 'string', 'Invalid API request.')
-    const result = await handle(user.id, input.method, input.path, input.body ?? {})
+    assert(isRecord(input) && typeof input.method === 'string' && typeof input.path === 'string', 'Invalid API request.')
+    const body = input.body ?? {}
+    assert(isRecord(body), 'The API request body must be a JSON object.')
+    const result = await handle(user.id, input.method, input.path, body)
     return jsonResponse(result, 200, origin)
   } catch (error) {
     const status = Number((error as { status?: number }).status) || 500

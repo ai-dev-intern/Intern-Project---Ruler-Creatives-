@@ -61,7 +61,8 @@ export async function publishWordPress(
     admin.from('connected_accounts').select('site_url').eq('id', accountId).eq('user_id', userId).eq('connected', true).single(),
     admin.from('provider_credentials').select('credentials').eq('account_id', accountId).eq('user_id', userId).single(),
   ])
-  if (!account?.site_url || !vault?.credentials) throw Object.assign(new Error('Reconnect the WordPress account.'), { status: 400 })
+  if (!account?.site_url || !vault?.credentials)
+    return { status: 'failed' as const, error: 'Reconnect the WordPress account.' }
   if (!await isApprovedWordPressHost(parseWordPressSite(account.site_url).hostname))
     return { status: 'failed' as const, error: 'WordPress site approval was removed.' }
   const credential = vault.credentials as { username?: string; application_password?: string }

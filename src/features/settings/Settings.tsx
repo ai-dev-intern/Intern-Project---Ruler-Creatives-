@@ -39,7 +39,6 @@ const schema = z.object({
   name: z.string().trim().min(2, 'Enter a display name.').max(50),
   goal: z.number().int().min(1, 'Set a goal of at least one post.').max(100),
   linkedinLimit: z.number().int().min(300, 'Use a limit between 300 and 3,000 characters.').max(3000),
-  reminder: z.string().trim().max(180),
   preferredPlatforms: z.array(z.string()).min(1, 'Choose at least one preferred platform.'),
   descriptionStyle: z.enum(['normal', 'human']),
   contentDefaults: contentDefaultsSchema,
@@ -71,7 +70,6 @@ export default function Settings() {
     errors.name?.message,
     errors.goal?.message,
     errors.linkedinLimit?.message,
-    errors.reminder?.message,
     errors.preferredPlatforms?.message,
     errors.contentDefaults?.tone?.message,
     errors.contentDefaults?.audience?.message,
@@ -427,12 +425,6 @@ export default function Settings() {
                     {...register('goal', { valueAsNumber: true })}
                     aria-invalid={!!errors.goal}
                   />
-                </Field>
-                <Field
-                  label="Content reminder"
-                  hint="Shown with your publishing goal on the dashboard."
-                >
-                  <input {...register('reminder')} placeholder="e.g. Revisit drafts every Friday" />
                 </Field>
               </>
             )}

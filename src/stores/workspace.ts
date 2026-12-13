@@ -22,7 +22,6 @@ type Workspace = {
   goal: number
   linkedinLimit: number
   collapsed: boolean
-  reminder: string
   preferredPlatforms: string[]
   descriptionStyle: 'normal' | 'human'
   contentDefaults: z.infer<typeof contentDefaultsSchema>
@@ -37,7 +36,6 @@ function createWorkspaceStore(name: string) {
         goal: 5,
         linkedinLimit: 3000,
         collapsed: false,
-        reminder: '',
         preferredPlatforms: ['linkedin', 'facebook'],
         descriptionStyle: 'normal',
         contentDefaults: contentDefaultsSchema.parse(defaultSettings),

@@ -4,7 +4,7 @@ import { AuthProvider } from './AuthContext'
 import AppLayout from '@/components/layout/AppLayout'
 import { Card, Empty, ResourceStatus } from '@/components/shared/ui'
 import { useDeveloper } from '@/stores/developer'
-import { services } from '@/services'
+import { mockServices } from '@/services'
 import { config } from './config'
 import ProtectedWorkspace from '@/features/auth/ProtectedWorkspace'
 import SignIn from '@/features/auth/SignIn'
@@ -48,10 +48,9 @@ function NotFound() {
 export default function AppRouter() {
   const scheduling = useDeveloper((state) => state.flags.scheduling)
   useEffect(() => {
-    if (!scheduling || !config.mock) return
-    const run = () => {
-      void services.scheduling.processDue().catch(() => undefined)
-    }
+    if (!scheduling || !mockServices) return
+    const { processDue } = mockServices.scheduling
+    const run = () => void processDue().catch(() => undefined)
     run()
     const timer = window.setInterval(run, 15000)
     window.addEventListener('focus', run)

@@ -26,13 +26,13 @@ import { useResource } from '@/hooks/useResource'
 import { useWorkspace } from '@/stores/workspace'
 import { useDeveloper } from '@/stores/developer'
 import { services } from '@/services'
-import { businessChannels, isBusinessPlatform } from '@/constants/businessChannels'
-import type { Publication } from '@/types/content'
+import { isBusinessPlatform } from '@/constants/businessChannels'
 import { dateLabel } from '@/utils/content'
 import { useAuth } from '@/app/AuthContext'
 import { workspaceDisplayName } from '@/services/auth'
 import PublishedFeedbackCarousel from '@/features/support/PublishedFeedbackCarousel'
 import BusinessOverview from './BusinessOverview'
+import GreetingVideo from './GreetingVideo'
 
 const quick = [
   {
@@ -64,18 +64,10 @@ const quick = [
     tint: 'blue',
   },
 ]
-function ScheduledIcon({ platform }: Pick<Publication, 'platform'>) {
-  const channel = businessChannels.find(({ id }) => id === String(platform))
-  if (!channel) return <PlatformIcon platform={platform} />
-  const Icon = channel.icon
-  return <Icon size={20} color={channel.color} aria-label={channel.name} />
-}
-
 export default function Dashboard() {
   const { name, theme } = useWorkspace()
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
-  const developerDark = theme === 'dark' && !business
   const greetingName =
     workspaceDisplayName(session?.user, session?.workspaceRole) ??
     (business ? 'there' : name.trim().split(/\s+/)[0])
@@ -131,7 +123,7 @@ export default function Dashboard() {
     },
   ]
   return (
-    <div className="dashboard flow" data-developer-dark={developerDark || undefined}>
+    <div className="dashboard flow" data-developer-dark={theme === 'dark' || undefined}>
       <PageHeader
         title="Home"
         description="A clear view of your content, schedule, and publishing activity."
@@ -142,42 +134,17 @@ export default function Dashboard() {
           </span>
         )}
       </PageHeader>
-      <section className="welcome" aria-labelledby="welcome-title">
-        {!business && (
-          <>
-            <video
-              className="welcome-background-video"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-hidden="true"
-              tabIndex={-1}
-            >
-              <source src={`${import.meta.env.BASE_URL}developer-binary-rain.mp4`} type="video/mp4" />
-            </video>
-            <span className="welcome-video-overlay" aria-hidden="true" />
-          </>
-        )}
-        {!business && (
-          <div className="code-rain" aria-hidden="true">
-            {Array.from({ length: 24 }, (_, i) => (
-              <span key={i} style={{ marginTop: -(i * 73 % 210) }}>
-                {(77319 * (i + 9)).toString(2)}
-              </span>
-            ))}
-          </div>
-        )}
+      <section className="welcome greeting-banner" aria-labelledby="welcome-title">
+        <GreetingVideo file="developer-binary-rain.mp4" />
         <div className="welcome-content">
           <p className="welcome-kicker"><Sparkles size={14} /> Your next good idea starts here</p>
-          <h2 id="welcome-title">Good to see you, {!business ? <><br /><span>{greetingName}</span></> : greetingName}.</h2>
+          <h2 id="welcome-title">Good to see you, <br /><span>{greetingName}</span>.</h2>
           <p>Shape one idea into content worth sharing.</p>
           <div className="actions">
             <Button className="welcome-create" asChild>
               <Link to="/create">
                 <Plus size={17} /> Create a post
-                {!business && <ArrowRight size={15} />}
+                <ArrowRight size={15} />
               </Link>
             </Button>
             <Button className="welcome-continue" variant="outline" asChild>
@@ -187,20 +154,6 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
-        {business && (
-          <div className="welcome-art" aria-hidden="true">
-            <div className="welcome-orbit" />
-            <div className="welcome-paper">
-              <span className="welcome-paper-label">FIELD NOTES&nbsp; / &nbsp;01</span>
-              <span className="welcome-paper-title">Ideas in<br />good company.</span>
-              <span className="welcome-paper-rule" />
-              <span className="welcome-paper-lines"><i /><i /><i /></span>
-              <span className="welcome-paper-stamp"><Sparkles size={19} /></span>
-            </div>
-            <span className="welcome-art-spark">✳</span>
-            <span className="welcome-art-dot" />
-          </div>
-        )}
       </section>
       <ResourceStatus {...analytics} />
       {data && (
@@ -216,42 +169,34 @@ export default function Dashboard() {
               <span className="metric-label">{label}</span>
               <strong>{value.toLocaleString()}</strong>
               <small>{note}</small>
-              {!business && (
-                <svg className={'metric-wave tint-' + tint} viewBox="0 0 200 90" aria-hidden="true">
-                  <defs>
-                    <linearGradient id={'wave-' + tint} x2="0" y2="1">
-                      <stop stopColor="currentColor" stopOpacity=".25" />
-                      <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path fill={'url(#wave-' + tint + ')'} stroke="currentColor" d="M0 85 Q25 85 46 65 C67 43 72 80 104 42 S141 61 165 28 Q180 9 202 8 V95 H0" />
-                </svg>
-              )}
+              <svg className={'metric-wave tint-' + tint} viewBox="0 0 200 90" aria-hidden="true">
+                <defs>
+                  <linearGradient id={'wave-' + tint} x2="0" y2="1">
+                    <stop stopColor="currentColor" stopOpacity=".25" />
+                    <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path fill={'url(#wave-' + tint + ')'} stroke="currentColor" d="M0 85 Q25 85 46 65 C67 43 72 80 104 42 S141 61 165 28 Q180 9 202 8 V95 H0" />
+              </svg>
             </Link>
           ))}
         </div>
       )}
       <section className="home-actions" aria-labelledby="home-actions-title">
         <div className="home-section-heading">
-          {!business && (
-            <>
-              <Zap size={32} fill="currentColor" aria-hidden="true" />
-              <svg className="action-waves" viewBox="0 0 600 100" aria-hidden="true">
-                {Array.from({ length: 22 }, (_, i) => (
-                  <path key={i} d={`M0 105 C180 ${115 - i * 3} ${290 + i * 8} ${-90 + i * 4} 600 110`} />
-                ))}
-              </svg>
-            </>
-          )}
+          <Zap size={32} fill="currentColor" aria-hidden="true" />
+          <svg className="action-waves" viewBox="0 0 600 100" aria-hidden="true">
+            {Array.from({ length: 22 }, (_, i) => (
+              <path key={i} d={`M0 105 C180 ${115 - i * 3} ${290 + i * 8} ${-90 + i * 4} 600 110`} />
+            ))}
+          </svg>
           <div>
             <h2 id="home-actions-title">Ready for what's next?</h2>
             <p>Jump into a task and keep your ideas moving.</p>
           </div>
-          {!business && (
-            <Button asChild>
-              <a href="#dashboard-actions">Explore Dashboard <ArrowRight size={16} /></a>
-            </Button>
-          )}
+          <Button asChild>
+            <a href="#dashboard-actions">Explore Dashboard <ArrowRight size={16} /></a>
+          </Button>
         </div>
         <div className="quick-grid" id="dashboard-actions">
           {quick.map(({ title, text, route, icon: Icon, tint }) => (
@@ -281,7 +226,7 @@ export default function Dashboard() {
             <div className="rows">
               {scheduled.slice(0, 3).map((post) => (
                 <div className="data-row" key={post.id}>
-                  <ScheduledIcon platform={post.platform} />
+                  <PlatformIcon platform={post.platform} />
                   <div className="row-main">
                     <strong>{post.title}</strong>
                     <small>{dateLabel(post.scheduledFor || post.date)}</small>

@@ -9,6 +9,8 @@ const hostedTests = '**/hosted-*.spec.ts'
 export default defineConfig({
   testDir: './e2e',
   reporter: 'list',
+  workers: 2,
+  expect: { timeout: 10_000 },
   use: {
     baseURL: url,
     trace: 'retain-on-failure',

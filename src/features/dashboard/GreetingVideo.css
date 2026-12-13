@@ -1,0 +1,18 @@
+.greeting-banner {
+  min-height: 50svh;
+}
+
+.greeting-video {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--greeting-video-position, center);
+  pointer-events: none;
+}
+
+.dashboard[data-developer-dark] .greeting-video {
+  filter: brightness(.7);
+}

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/ui'
 import { config } from '@/app/config'
+import './InfoPage.css'
 
 type InfoPageKey = 'about' | 'contact' | 'help' | 'terms' | 'privacy'
 type InfoCard = { title: string; text: string; icon: LucideIcon; href?: string; action?: string }
@@ -49,10 +50,6 @@ const pages: Record<string, InfoPageData> = {
       { title: 'Create', text: 'Shape your idea in the editor.', icon: PenLine },
       { title: 'Adapt', text: 'Prepare a version for each platform.', icon: Sparkles },
       { title: 'Publish', text: 'Approve, schedule, and track activity.', icon: CheckCircle2 },
-    ],
-    sections: [
-      { title: 'Write with context', text: 'Create Post gives you a focused space for your idea and a separate version for each selected destination. Add the details that matter, preview the result, and review it before you approve a post.', icon: FileText },
-      { title: 'Keep the whole process in view', text: 'The To-do List keeps future topics close. Drafts holds work in progress, Connected Platforms helps manage destinations, and Publishing History shows activity by platform.', icon: ClipboardList },
     ],
     callout: { title: 'Your voice stays yours', text: 'Edit every version, review the destination and timing, and approve the content before it is published or scheduled.', icon: CheckCircle2 },
   },
@@ -118,12 +115,12 @@ const pages: Record<string, InfoPageData> = {
 
 export default function InfoPage() {
   const { pathname } = useLocation()
-  const page = pages[pathname]
+  const page = pages[pathname.replace(/\/+$/, '').toLowerCase()]
   if (!page) return null
   const CalloutIcon = page.callout?.icon
 
   return (
-    <div className={`info-page info-page-${page.kind}`}>
+    <div className="info-page">
       <div className="info-hero">
         <span className="info-eyebrow">{page.eyebrow}</span>
         <PageHeader title={page.title} description={page.description} />
@@ -205,7 +202,7 @@ export default function InfoPage() {
       )}
 
       {page.callout && (
-        <aside className={`info-callout info-callout-${page.kind}`}>
+        <aside className="info-callout">
           <span className="info-callout-icon" aria-hidden="true">{CalloutIcon && <CalloutIcon size={20} />}</span>
           <div><h2>{page.callout.title}</h2><p>{page.callout.text}</p></div>
         </aside>

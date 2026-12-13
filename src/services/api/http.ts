@@ -45,10 +45,13 @@ function normalizePublishResult(value: unknown): PublishResult {
 
 /** Supabase Edge Function gateway; the browser sends only its public anon key and user JWT. */
 export function createGatewayAdapter(base: string, anonKey: string): Services {
+  const url = base.replace(/\/$/, '')
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    if (!url || !anonKey)
+      throw new ServiceError(503, 'The ContentStudio gateway is not configured.')
     const session = await auth.restore().catch(() => null)
     if (!session) throw new ServiceError(401, 'Sign in again to continue.', 'UNAUTHORIZED')
-    const response = await fetch(base.replace(/\/$/, ''), {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -59,16 +62,20 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
     }).catch(() => {
       throw new ServiceError(503, 'Could not reach the configured ContentStudio gateway.')
     })
-    const result = await response.json().catch(() => ({}))
     if (response.status === 401)
       throw new ServiceError(401, 'Your session has expired. Sign in again to continue.', 'UNAUTHORIZED')
-    if (!response.ok)
+    if (!response.ok) {
+      const result = await response.json().catch(() => null)
       throw new ServiceError(
         response.status,
-        typeof result.error === 'string' ? result.error : 'The configured gateway could not complete the request.',
-        typeof result.code === 'string' ? result.code : 'REQUEST_FAILED',
+        typeof result?.error === 'string' ? result.error : 'The configured gateway could not complete the request.',
+        typeof result?.code === 'string' ? result.code : 'REQUEST_FAILED',
       )
-    return result as T
+    }
+    if (response.status === 204) return undefined as T
+    return response.json().catch(() => {
+      throw new ServiceError(502, 'The ContentStudio gateway returned an unreadable response.')
+    }) as Promise<T>
   }
   const byId = (base: string, id: string) => base + '/' + encodeURIComponent(id)
   return {
@@ -111,7 +118,6 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
     scheduling: {
       schedule: (input) => request('POST', '/scheduling', input),
       cancel: (id) => request('DELETE', byId('/scheduling', id)),
-      async processDue() {},
     },
     analytics: { overview: () => request('GET', '/analytics') },
     readiness: {

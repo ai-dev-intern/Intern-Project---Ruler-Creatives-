@@ -1,12 +1,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-export const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-export const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
-export const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
+const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 export const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 })
-export const publicClient = createClient(supabaseUrl, anonKey, {
+const publicClient = createClient(supabaseUrl, anonKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 })
 

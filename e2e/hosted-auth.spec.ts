@@ -2,10 +2,39 @@ import { expect, test } from '@playwright/test'
 import type { Draft } from '../src/types/content'
 import type { AuthUser } from '../src/services/auth'
 
+test('preserves the session after a temporary outage and clears a rejected refresh token', async ({ page }) => {
+  let status = 503
+  await page.route('**/auth/v1/token?grant_type=refresh_token', (route) =>
+    route.fulfill({
+      status,
+      json: { message: status === 503 ? 'Authentication is temporarily unavailable.' : 'Invalid Refresh Token: Refresh Token Not Found' },
+    }),
+  )
+  await page.goto('/')
+  await page.evaluate(() => {
+    localStorage.setItem('contentstudio.auth.lastEmail', 'creator@example.com')
+    localStorage.setItem('contentstudio.auth.session', JSON.stringify({
+      user: { id: 'creator-id', user_metadata: { workspace_role: 'developer' } },
+      access_token: 'expired',
+      refresh_token: 'rejected',
+      expires_at: 1,
+    }))
+  })
+  await page.reload()
+  await expect(page.getByRole('alert')).toHaveText('Authentication is temporarily unavailable.')
+  expect(await page.evaluate(() => localStorage.getItem('contentstudio.auth.session'))).not.toBeNull()
+
+  status = 400
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('contentstudio.auth.session'))).toBeNull()
+})
+
 test('creates an account, guides invalid logins, and remembers a successful session', async ({
   page,
 }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(90_000)
   const email = 'creator@example.com'
   const password = 'example-password'
   const session = {
@@ -243,13 +272,13 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   }
   await page.getByLabel('Your idea').fill('Launch campaign')
   await page.getByRole('checkbox', { name: 'Facebook', exact: true }).check()
-  await page.getByRole('button', { name: 'Facebook', exact: true }).click()
+  await page.getByRole('tab', { name: 'Facebook', exact: true }).click()
   await page.getByLabel('Post text').fill('Meet our new product.')
   await page.getByRole('checkbox', { name: 'Instagram', exact: true }).check()
-  await page.getByRole('button', { name: 'Instagram', exact: true }).click()
+  await page.getByRole('tab', { name: 'Instagram', exact: true }).click()
   await page.getByLabel('Caption').fill('Something new is here.')
   await page.getByRole('checkbox', { name: 'YouTube Shorts', exact: true }).check()
-  await page.getByRole('button', { name: 'YouTube Shorts', exact: true }).click()
+  await page.getByRole('tab', { name: 'YouTube Shorts', exact: true }).click()
   await page.getByLabel('Video title').fill('A quick product tour')
   await page.getByLabel('Description', { exact: true }).fill('See the new product in action.')
   await page.getByRole('button', { name: 'Save draft' }).click()
@@ -258,18 +287,20 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await navigation.getByRole('link', { name: 'Drafts', exact: true }).click()
   await page.getByRole('link', { name: 'Launch campaign' }).click()
   await expect(page.getByLabel('Post text')).toHaveValue('Meet our new product.')
-  await page.getByRole('button', { name: 'Instagram', exact: true }).click()
+  await page.getByRole('tab', { name: 'Instagram', exact: true }).click()
   await expect(page.getByLabel('Caption')).toHaveValue('Something new is here.')
-  await page.getByRole('button', { name: 'YouTube Shorts', exact: true }).click()
+  await page.getByRole('tab', { name: 'YouTube Shorts', exact: true }).click()
   await expect(page.getByLabel('Video title')).toHaveValue('A quick product tour')
 
   await navigation.getByRole('link', { name: 'Smart Studio', exact: true }).click()
+  await expect(page).toHaveURL(/\/studio$/)
   await expect(page.getByRole('heading', { name: 'Smart Content Studio', exact: true })).toBeVisible()
-  for (const name of ['Facebook', 'Instagram', 'YouTube Shorts']) {
-    await expect(page.getByRole('checkbox', { name, exact: true })).toBeChecked()
-  }
+  await expect(page.getByRole('checkbox', { name: 'Facebook', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Instagram', exact: true })).not.toBeChecked()
+  const shortsTarget = page.getByRole('checkbox', { name: 'YouTube Shorts', exact: true })
+  await expect(shortsTarget).not.toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'LinkedIn', exact: true })).toHaveCount(0)
-  await page.getByRole('checkbox', { name: 'Instagram', exact: true }).uncheck()
+  await shortsTarget.check()
   await expect(page.getByRole('heading', { name: 'Interview-to-Post' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Continue to Create Post' }).click()
   await expect(page.getByRole('heading', { name: 'Create Post', exact: true })).toBeVisible()

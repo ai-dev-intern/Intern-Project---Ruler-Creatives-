@@ -25,7 +25,7 @@ export type PublishResult = {
   publications: Publication[]
   savedAsDraft: boolean
 }
-export interface ContentService {
+interface ContentService {
   update(draft: Draft): Promise<Draft>
 }
 export type DescriptionAction = 'generate' | 'refine'
@@ -101,7 +101,6 @@ export interface PublishingService {
 export interface SchedulingService {
   schedule(input: PublishRequest): Promise<Publication[]>
   cancel(id: string): Promise<Publication>
-  processDue(): Promise<void>
 }
 export interface DraftService {
   list(): Promise<Draft[]>

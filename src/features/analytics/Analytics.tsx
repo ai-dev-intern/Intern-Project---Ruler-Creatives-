@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Activity, Layers3, Target } from 'lucide-react'
+import { config } from '@/app/config'
 import { Card, CardHead, PageHeader, ResourceStatus } from '@/components/shared/ui'
 import { useAuth } from '@/app/AuthContext'
 import { isBusinessPlatform } from '@/constants/businessChannels'
@@ -23,12 +24,14 @@ export default function Analytics() {
   const published = history.filter((item) => item.status === 'Published')
   const stats = [
     { label: 'Published posts', value: published.length, icon: Layers3, tint: 'mint' },
-    {
-      label: 'Total engagements',
-      value: published.reduce((sum, item) => sum + item.engagement, 0).toLocaleString(),
-      icon: Activity,
-      tint: 'purple',
-    },
+    ...(config.mock
+      ? [{
+          label: 'Demo engagements',
+          value: published.reduce((sum, item) => sum + item.engagement, 0).toLocaleString(),
+          icon: Activity,
+          tint: 'purple',
+        }]
+      : []),
     ...(consistency
       ? [
           {
@@ -44,7 +47,7 @@ export default function Analytics() {
     <div className="flow">
       <PageHeader
         title="Content Analytics"
-        description="Explore publication activity and engagement across platforms."
+        description="Explore publishing activity across platforms."
       />
       <ResourceStatus {...resource} />
       {resource.data && (

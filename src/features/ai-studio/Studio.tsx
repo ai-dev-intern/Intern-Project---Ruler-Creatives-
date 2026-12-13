@@ -12,6 +12,7 @@ import { notify, notifyError } from '@/stores/notifications'
 import { services } from '@/services'
 import { createDraft, platforms } from '@/types/content'
 import BusinessStudio from './BusinessStudio'
+import PostTasks from '@/features/post-tasks/PostTasks'
 
 const questions = [
   [
@@ -220,6 +221,17 @@ function DeveloperStudio() {
           </Card>
         </div>
       )}
+      <section aria-label="Idea Bank" className="studio-idea-bank">
+        <PageHeader
+          title="Idea Bank"
+          description="Keep promising topics close, then work through your next post ideas."
+        >
+          <Button variant="outline" onClick={() => void navigate('/to-do?new=1')}>
+            Save an idea <ArrowRight size={16} />
+          </Button>
+        </PageHeader>
+        <PostTasks embedded />
+      </section>
     </div>
   )
 }

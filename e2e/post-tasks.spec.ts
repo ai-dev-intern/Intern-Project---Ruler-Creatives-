@@ -38,7 +38,7 @@ test('starts empty and turns a user-created post task into a draft', async ({ pa
   const updated = page.getByRole('listitem').filter({ hasText: 'Publish a launch recap' })
   await expect(updated.locator('time')).toHaveAttribute('datetime', '2026-12-20')
   await updated.getByRole('link', { name: 'Start a draft' }).click()
-  await expect(page.getByLabel('Your idea')).toHaveValue(
+  await expect(page.getByLabel('Paste your content or idea')).toHaveValue(
     'Publish a launch recap\n\nInclude the rollout timeline.',
   )
 })

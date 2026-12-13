@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ChevronLeft, Plug, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardHead, Field, PageHeader, ResourceStatus } from '@/components/shared/ui'
+import { Card, CardHead, Field, PageHeader } from '@/components/shared/ui'
 import { businessChannels } from '@/constants/businessChannels'
-import { useResource } from '@/hooks/useResource'
 import { repository, services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import { createDraft, type BusinessPlatform, type BusinessPost, type Draft } from '@/types/content'
@@ -32,40 +31,9 @@ function createBusinessDraft(
   }
 }
 
-export default function BusinessComposer({
-  draftId,
-  taskId,
-  targets,
-}: {
-  draftId: string | null
-  taskId: string | null
-  targets: string[]
-}) {
-  if (draftId) return <SavedBusinessDraft id={draftId} />
-  return <BusinessEditor targets={targets} taskId={taskId} />
-}
-
-function SavedBusinessDraft({ id }: { id: string }) {
-  const resource = useResource(services.drafts.list)
-  if (resource.loading || resource.error) return <ResourceStatus {...resource} />
-  const draft = resource.data?.find((item) => item.id === id)
-  if (draft?.business) return <BusinessEditor initial={{ ...draft, business: draft.business }} />
-  return (
-    <Card>
-      <CardHead
-        title="Business draft not found"
-        description="Choose a business draft from the Drafts page."
-      />
-      <Button variant="outline" asChild>
-        <Link to="/drafts">Back to drafts</Link>
-      </Button>
-    </Card>
-  )
-}
-
 const emptyPost: BusinessPost = { title: '', body: '' }
 
-function BusinessEditor({
+export default function BusinessComposer({
   initial,
   taskId,
   targets = [],

@@ -23,7 +23,7 @@ function todayDate() {
   return `${now.getFullYear()}-${month}-${day}`
 }
 
-export default function PostTasks() {
+export default function PostTasks({ embedded = false }: { embedded?: boolean }) {
   const { session } = useAuth()
   const [query, setQuery] = useSearchParams()
   const [tasks, setTasks] = useState(() => repository.read().postTasks)
@@ -96,14 +96,16 @@ export default function PostTasks() {
 
   return (
     <div className="flow" data-idea-workspace={session?.workspaceRole ?? 'developer'}>
-      <PageHeader
-        title="Idea Bank"
-        description="Keep promising topics close, then turn one into a post when you are ready."
-      >
-        <Button onClick={() => setQuery({ new: '1' })}>
-          <Plus size={17} /> Save an idea
-        </Button>
-      </PageHeader>
+      {!embedded && (
+        <PageHeader
+          title="Idea Bank"
+          description="Keep promising topics close, then turn one into a post when you are ready."
+        >
+          <Button onClick={() => setQuery({ new: '1' })}>
+            <Plus size={17} /> Save an idea
+          </Button>
+        </PageHeader>
+      )}
 
       <section className="idea-bank" aria-labelledby="post-task-heading">
         <div className="post-task-header">
@@ -112,7 +114,7 @@ export default function PostTasks() {
           </span>
           <div className="post-task-progress">
             <span className="idea-bank-kicker">THE IDEA BOARD</span>
-            <h2 id="post-task-heading">A little spark goes a long way</h2>
+            <h2 id="post-task-heading">To do</h2>
             <p aria-live="polite">
               {tasks.length - completed} ideas to explore <span aria-hidden="true">·</span> {completed} completed
             </p>
