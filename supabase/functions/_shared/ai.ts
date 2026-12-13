@@ -1,4 +1,4 @@
-import { helpSystemPrompt, isFaqQuestion } from './faq.ts'
+import { helpSystemPrompt } from './faq.ts'
 import type { AIRequest, Provider, createProviderClient } from './ai-providers.ts'
 
 type UsageKind = 'generation' | 'help'
@@ -91,6 +91,47 @@ export function createAIService(
   }
 
   return {
+    async generateContent(userId: string, body: Record<string, unknown>) {
+      const { idea, targets, draft, revision, interview } = body
+      if (typeof idea !== 'string' || !idea.trim() || idea.length > 4000)
+        throw new AIError(400, 'Add an idea of 1 to 4000 characters before generating content.')
+      if (!Array.isArray(targets) || targets.length < 1 || targets.length > 3 ||
+          !targets.every((target) => target === 'linkedin' || target === 'reddit' || target === 'blog'))
+        throw new AIError(400, 'Select one or more supported platforms.')
+      if (!draft || typeof draft !== 'object' || Array.isArray(draft))
+        throw new AIError(400, 'Draft settings are required.')
+      const draftValue = draft as { settings?: Record<string, Record<string, unknown>>; versions?: Record<string, Record<string, unknown>> }
+      const outputFields = ['title', 'body', 'hook', 'tags', 'cta', 'slug', 'intro', 'headings', 'seoTitle', 'description']
+      const request: AIRequest = {
+        system: 'You write useful, original social and blog content. Use only facts supplied by the user; do not invent statistics, results, quotes, or claims. Follow each platform settings and language. Make every output specific to the idea, with fresh phrasing rather than generic boilerplate. Return valid JSON only, as an object keyed by platform, with each value containing only string fields title, body, hook, tags, cta, slug, intro, headings, seoTitle, description. Keep absent fields as empty strings.',
+        prompt: JSON.stringify({ idea: idea.trim(), targets, revision, interview, settings: draftValue.settings, existing: draftValue.versions }),
+        maxOutput: Math.min(1800, 600 * targets.length),
+      }
+      const raw = await generate(userId, 'generation', request)
+      let parsed: Record<string, Record<string, unknown>>
+      try {
+        const json = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+        parsed = JSON.parse(json)
+      } catch {
+        throw new AIError(502, 'The AI returned an unreadable response. Please try generating again.')
+      }
+      return Object.fromEntries(targets.map((target) => {
+        const prior = draftValue.versions?.[target] ?? {}
+        const generated = parsed[target]
+        if (!generated || typeof generated !== 'object' || !outputFields.some((field) =>
+          typeof generated[field] === 'string' && generated[field].trim(),
+        ))
+          throw new AIError(502, 'The AI did not return content for every selected platform. Please try again.')
+        return [target, {
+          ...prior,
+          ...Object.fromEntries(outputFields.map((field) => [
+            field,
+            typeof generated[field] === 'string' ? generated[field] : (typeof prior[field] === 'string' ? prior[field] : ''),
+          ])),
+        }]
+      }))
+    },
+
     async generateDescription(userId: string, body: Record<string, unknown>) {
       const { platform, draft, action = 'generate', style = 'normal' } = body
       if (platform !== 'linkedin' && platform !== 'reddit' && platform !== 'blog')
@@ -158,19 +199,13 @@ export function createAIService(
           throw new AIError(400, 'Invalid help conversation context.')
         return { role: turn.role, text: turn.text }
       })
-      const context = [
-        question,
-        ...recent.filter((turn) => turn.role === 'user').map((turn) => turn.text),
-      ]
-      const request = context.some(isFaqQuestion)
-        ? {
-            system:
-              helpSystemPrompt +
-              ' Answer the current question. Use the recent conversation only to resolve follow-up references. Keep the answer under 500 characters.',
-            prompt: JSON.stringify({ recent, question }),
-            maxOutput: 384,
-          }
-        : undefined
+      const request: AIRequest = {
+        system:
+          helpSystemPrompt +
+          ' Answer the current question. Use the recent conversation only to resolve follow-up references. Keep the answer under 500 characters.',
+        prompt: JSON.stringify({ recent, question }),
+        maxOutput: 384,
+      }
       return (await generate(userId, 'help', request)).slice(0, 500).trimEnd()
     },
   }

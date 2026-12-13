@@ -1,5 +1,4 @@
 import { auth } from '@/services/auth'
-import { generateVersions } from '@/services/ai/generate'
 import { platforms, type Publication } from '@/types/content'
 import {
   ServiceError,
@@ -74,7 +73,7 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
   const byId = (base: string, id: string) => base + '/' + encodeURIComponent(id)
   return {
     ai: {
-      generate: async (input) => generateVersions(input),
+      generate: (input) => request('POST', '/ai/generate', input),
       generateDescription: (input) => request('POST', '/ai/description', input),
     },
     help: { ask: (message, history) => request('POST', '/help', { message, history }) },

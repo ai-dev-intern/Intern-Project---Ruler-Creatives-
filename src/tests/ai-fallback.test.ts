@@ -241,8 +241,26 @@ it('grounds follow-up answers in the FAQ and validates the context limit before 
   const request = JSON.parse(String(send.mock.calls[0][1]?.body))
   expect(request.messages[0].content).toContain('ONLY using this FAQ')
   expect(JSON.parse(request.messages[1].content)).toEqual({ recent: context, question: 'Where?' })
-  await expect(service.answerHelp(user, 'What is the weather?')).resolves.toContain(
-    "I don't have an answer",
+  send.mockResolvedValueOnce(groq('Please check your account settings.'))
+  await expect(service.answerHelp(user, 'Where is the account settings page?')).resolves.toBe(
+    'Please check your account settings.',
   )
+  expect(send).toHaveBeenCalledTimes(2)
+})
+
+it('uses the configured LLM to create platform content and preserves existing version fields', async () => {
+  const { send, makeService } = fixture()
+  send.mockResolvedValueOnce(groq(JSON.stringify({ linkedin: { title: 'A clearer title', body: 'A specific post.' } })))
+  const service = makeService()
+  const result = await service.generateContent(user, {
+    idea: 'We simplified weekly planning.',
+    targets: ['linkedin'],
+    revision: 0,
+    draft: {
+      settings: { linkedin: { language: 'English', tone: 'Professional' } },
+      versions: { linkedin: { title: '', body: '', accountId: 'account-1' } },
+    },
+  })
+  expect(result).toMatchObject({ linkedin: { title: 'A clearer title', body: 'A specific post.', accountId: 'account-1' } })
   expect(send).toHaveBeenCalledTimes(1)
 })

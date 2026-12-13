@@ -330,6 +330,9 @@ async function handle(userId: string, method: string, path: string, body: Record
   if (method === 'POST' && path === '/ai/description') {
     return { description: await ai.generateDescription(userId, body) }
   }
+  if (method === 'POST' && path === '/ai/generate') {
+    return await ai.generateContent(userId, body)
+  }
   if (method === 'POST' && path === '/help') {
     assert(typeof body.message === 'string', 'Enter a question.')
     return { answer: await ai.answerHelp(userId, body.message, body.history) }
