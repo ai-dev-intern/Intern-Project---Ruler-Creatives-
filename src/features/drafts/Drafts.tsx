@@ -11,7 +11,6 @@ import {
   PlatformIcon,
   ResourceStatus,
 } from '@/components/shared/ui'
-import { useAuth } from '@/app/AuthContext'
 import { businessChannels } from '@/constants/businessChannels'
 import { useResource } from '@/hooks/useResource'
 import { services } from '@/services'
@@ -20,10 +19,8 @@ import type { Draft } from '@/types/content'
 import { dateLabel } from '@/utils/content'
 
 export default function Drafts() {
-  const { session } = useAuth()
   const resource = useResource(services.drafts.list)
-  const business = session?.workspaceRole === 'business'
-  const drafts = resource.data?.filter((draft) => Boolean(draft.business) === business)
+  const drafts = resource.data
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<Draft>()
   const [busy, setBusy] = useState(false)
@@ -81,7 +78,9 @@ export default function Drafts() {
               <Link className="row-link" to={'/create?draft=' + draft.id}>
                 {draft.idea.slice(0, 100) || 'Untitled draft'}
               </Link>
-              <small>Edited {dateLabel(draft.updatedAt)}</small>
+              <small>
+                {draft.business ? 'Business draft' : 'Developer draft'} · Edited {dateLabel(draft.updatedAt)}
+              </small>
             </div>
             <div className="row-platforms">
               {draft.business &&

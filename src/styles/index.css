@@ -3710,3 +3710,8 @@ select.compact-select {
   stroke: color-mix(in srgb, var(--accent) 20%, transparent);
   stroke-width: .6;
 }
+
+/* The page heading carries the title; avoid repeating it in the application bar. */
+.app-shell:has(.page-heading) .top-crumb > strong {
+  display: none;
+}

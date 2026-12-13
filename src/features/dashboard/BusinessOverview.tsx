@@ -103,6 +103,7 @@ export default function BusinessOverview({
           {drafts?.slice(0, 3).map((draft) => (
             <article key={draft.id} className="owner-draft">
               <h3>{draft.idea || 'Untitled draft'}</h3>
+              <small>{draft.business ? 'Business platforms' : 'Developer platforms'}</small>
               <Link to={'/create?draft=' + encodeURIComponent(draft.id)}>
                 Resume <ArrowRight size={17} />
               </Link>

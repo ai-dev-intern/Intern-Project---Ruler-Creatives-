@@ -64,6 +64,7 @@ export default function Composer() {
   const [query] = useSearchParams()
   const draftId = query.get('draft')
   const taskId = query.get('task') ?? query.get('idea')
+  if (draftId) return <ExistingDraft key={draftId} id={draftId} />
   if (session?.workspaceRole === 'business') {
     const targets = query.getAll('target')
     return (
@@ -75,7 +76,6 @@ export default function Composer() {
       />
     )
   }
-  if (draftId) return <ExistingDraft key={draftId} id={draftId} />
   return <NewDraft key={taskId ?? 'new'} taskId={taskId} />
 }
 function NewDraft({ taskId }: { taskId: string | null }) {
@@ -95,6 +95,7 @@ function NewDraft({ taskId }: { taskId: string | null }) {
 function ExistingDraft({ id }: { id: string }) {
   const resource = useResource(services.drafts.list)
   const draft = resource.data?.find((item) => item.id === id)
+  if (draft?.business) return <BusinessComposer draftId={id} taskId={null} targets={[]} />
   if (draft && !draft.business) return <Editor initial={draft} existing />
   if (resource.loading || resource.error) return <ResourceStatus {...resource} />
   return (

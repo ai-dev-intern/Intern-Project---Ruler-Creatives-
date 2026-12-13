@@ -82,9 +82,7 @@ export default function Dashboard() {
   const flags = useDeveloper((state) => state.flags)
   const analytics = useResource(services.analytics.overview)
   const drafts = useResource(services.drafts.list)
-  const workspaceDrafts = drafts.data
-    ?.filter((draft) => Boolean(draft.business) === business)
-    .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
+  const workspaceDrafts = drafts.data?.slice().sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
   const recentDraft = workspaceDrafts?.[0]
   const data = analytics.data
   const history = (data?.history ?? []).filter(
@@ -110,7 +108,7 @@ export default function Dashboard() {
     {
       label: 'Total Posts',
       value: published.length,
-      note: 'Simulated publications',
+      note: config.mock ? 'Simulated publications' : 'From your publishing history',
       icon: Layers3,
       tint: 'mint',
       route: '/history',
@@ -125,7 +123,7 @@ export default function Dashboard() {
     },
     {
       label: 'Drafts',
-      value: drafts.data?.filter((draft) => Boolean(draft.business) === business).length ?? 0,
+      value: drafts.data?.length ?? 0,
       note: 'Ready to pick up',
       icon: FileText,
       tint: 'purple',
