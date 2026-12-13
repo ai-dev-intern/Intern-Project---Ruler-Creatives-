@@ -236,63 +236,59 @@
   height: 48px;
   overflow: visible;
 }
-.spark-body {
-  fill: #a9f3d1;
-  stroke: #184638;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
+.mascot-head {
   transform-box: fill-box;
   transform-origin: center;
 }
-.spark-shadow { fill: #06372530; }
-.spark-trail {
-  stroke: #e6ffb7;
-  stroke-width: 2;
+.mascot-head-shadow { fill: #0d1014; }
+.mascot-head-shell {
+  fill: url(#mascot-shell-gradient);
+  stroke: #777d83;
+  stroke-width: 1.15;
 }
-.spark-glint,
-.spark-twinkle { fill: #fff5b8; }
-.spark-glint { opacity: .85; }
-.spark-eye { fill: #163d32; }
-.spark-cheek { fill: #ef8e93; opacity: .72; }
-.spark-smile,
-.spark-hand {
+.mascot-shell-glint {
   fill: none;
-  stroke: #184638;
-  stroke-width: 1.6;
+  stroke: #c4c8cc;
   stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: .8;
+  opacity: .68;
 }
-.spark-hand {
-  fill: #ddffeb;
-  transform-box: fill-box;
-  transform-origin: 10% 90%;
+.mascot-visor {
+  fill: #101317;
+  stroke: #3a3f45;
+  stroke-width: .8;
+}
+.mascot-visor-glint {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: .35;
+  opacity: .08;
+}
+.mascot-expression {
+  fill: none;
+  stroke: #e1e4e7;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 1.9;
 }
 [data-state='idle'] {
   animation: mascot-bob 3.2s ease-in-out infinite;
 }
-[data-state='idle'] .spark-twinkle {
-  animation: mascot-twinkle 2.6s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-[data-state='wave'] .spark-hand {
+[data-state='wave'] .mascot-head {
   animation: mascot-wave 1.2s ease-in-out;
 }
-[data-state='thinking'] .spark-body {
+[data-state='thinking'] .mascot-head {
   animation: mascot-think 1.5s ease-in-out infinite;
 }
 @keyframes mascot-bob {
   50% { transform: translateY(-2px); }
 }
 @keyframes mascot-wave {
-  20%, 55% { transform: rotate(-24deg) translateY(-1px); }
-  38%, 74% { transform: rotate(18deg) translateY(-1px); }
+  20%, 55% { transform: rotate(-5deg) translateY(-1px); }
+  38%, 74% { transform: rotate(5deg) translateY(-1px); }
 }
 @keyframes mascot-think {
   50% { transform: rotate(-10deg) translateY(-2px); }
-}
-@keyframes mascot-twinkle {
-  50% { opacity: .45; transform: scale(.78) rotate(18deg); }
 }
 .help-panel {
   position: absolute;
@@ -362,7 +358,7 @@
 .help-typing-dots i:nth-child(2) { animation-delay: 120ms; }
 .help-typing-dots i:nth-child(3) { animation-delay: 240ms; }
 @media (prefers-reduced-motion: reduce) {
-  .help-mascot, .spark-body, .spark-hand, .spark-twinkle, .help-typing-dots i {
+  .help-mascot, .mascot-head, .help-typing-dots i {
     animation: none;
   }
   .help-widget .help-toggle,
