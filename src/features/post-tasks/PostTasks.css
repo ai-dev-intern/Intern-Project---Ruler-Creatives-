@@ -127,3 +127,53 @@
 }
 @media (max-width: 380px) { .post-task-header { align-items: flex-start; } .idea-board-count { min-width: 40px; font-size: 1rem; } .post-task-header h2 { font-size: 1.22rem; } }
 @media (prefers-reduced-motion: reduce) { .idea-card, .post-task-filters button { transition: none; } .idea-card:hover { transform: none; } }
+
+body:has([data-business-light] .idea-bank) .dialog-content:has(.idea-dialog-actions) {
+  --danger: var(--accent-hover);
+  --danger-soft: var(--surface-alt);
+}
+
+/* Keep every business idea category on the Overview palette. */
+[data-business-light] .idea-bank {
+  --board-ink: var(--text);
+  --board-paper: var(--surface);
+  --board-line: var(--border);
+  box-shadow: var(--shadow);
+
+  .post-task-header {
+    background: var(--mint);
+    color: var(--mint-ink);
+  }
+  .post-task-header::before { background: var(--mint-ink); opacity: .08; }
+  .post-task-header::after {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 26px var(--accent), 0 0 0 54px var(--accent-hover);
+    opacity: .08;
+  }
+  .post-task-header h2, .post-task-header p, .idea-bank-kicker,
+  .idea-board-count, .idea-board-count span { color: inherit; }
+
+  .idea-bank-mark, .post-task-filters button[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  :focus-visible { outline-color: var(--accent); }
+  .idea-card-grid { background: var(--bg); }
+  .idea-card {
+    --idea-accent: var(--mint-ink);
+    --idea-tint: var(--mint);
+    --idea-label-bg: var(--mint);
+    --idea-label-ink: var(--mint-ink);
+    --idea-action-bg: var(--accent);
+    --idea-action-ink: var(--on-accent);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+  .idea-card:hover { border-color: var(--accent); }
+  .idea-card::before { background: var(--accent); }
+  .post-task-actions .button-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    filter: none;
+  }
+}

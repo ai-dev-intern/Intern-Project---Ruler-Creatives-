@@ -279,7 +279,7 @@ export default function PostTasks() {
                 {error.message}
               </small>
             )}
-            <div className="dialog-actions">
+            <div className="dialog-actions idea-dialog-actions">
               <Button type="button" variant="outline" onClick={closeForm}>
                 Cancel
               </Button>
@@ -296,7 +296,7 @@ export default function PostTasks() {
         title="Delete this idea?"
         description={removing?.text ?? ''}
       >
-        <div className="dialog-actions">
+        <div className="dialog-actions idea-dialog-actions">
           <Button variant="outline" onClick={() => setRemoving(undefined)}>
             Cancel
           </Button>

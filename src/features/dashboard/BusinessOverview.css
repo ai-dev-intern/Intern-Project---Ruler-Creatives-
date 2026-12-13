@@ -1,4 +1,5 @@
-.app-shell[data-business-light] {
+.app-shell[data-business-light],
+body:has([data-business-light] .idea-bank) .dialog-content:has(.idea-dialog-actions) {
   --bg: #f6eadc;
   --surface: #fff6ea;
   --surface-alt: #efe5d5;
@@ -15,7 +16,9 @@
   --shadow: 0 5px 10px #55361612, 0 2px 3px #55361608;
   background: var(--bg);
   color: var(--text);
+}
 
+.app-shell[data-business-light] {
   .sidebar {
     background: #a1af96;
     border: 0;
