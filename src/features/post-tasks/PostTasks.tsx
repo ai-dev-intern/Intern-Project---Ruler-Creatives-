@@ -96,16 +96,14 @@ export default function PostTasks({ embedded = false }: { embedded?: boolean }) 
 
   return (
     <div className="flow" data-idea-workspace={session?.workspaceRole ?? 'developer'}>
-      {!embedded && (
-        <PageHeader
-          title="Idea Bank"
-          description="Keep promising topics close, then turn one into a post when you are ready."
+      <PageHeader
+          title={embedded ? 'To do' : 'Idea Bank'}
+          description={embedded ? 'Track the ideas you want to turn into posts.' : 'Keep promising topics close, then turn one into a post when you are ready.'}
         >
           <Button onClick={() => setQuery({ new: '1' })}>
-            <Plus size={17} /> Save an idea
+            <Plus size={17} /> {embedded ? 'Add a task' : 'Save an idea'}
           </Button>
         </PageHeader>
-      )}
 
       <section className="idea-bank" aria-labelledby="post-task-heading">
         <div className="post-task-header">

@@ -198,8 +198,9 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await page.getByLabel('Username').fill('Dev creator')
   await page.getByRole('button', { name: 'Save username' }).click()
   await expect(page.getByText('Username updated.')).toBeVisible()
-  await navigation.getByRole('link', { name: 'Idea Bank', exact: true }).click()
-  await page.getByRole('button', { name: 'Save an idea' }).click()
+  await navigation.getByRole('link', { name: 'Smart Studio', exact: true }).click()
+  await page.getByRole('button', { name: 'To do', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a task', exact: true }).click()
   const taskForm = page.getByRole('dialog', { name: 'Save an idea' })
   await taskForm.getByLabel('Post topic').fill('Developer-only task')
   await taskForm.getByRole('button', { name: 'Save idea' }).click()
@@ -249,7 +250,8 @@ test('creates an account, guides invalid logins, and remembers a successful sess
     developer_username: 'Dev creator',
     business_username: 'Business creator',
   })
-  await navigation.getByRole('link', { name: 'Idea Bank', exact: true }).click()
+  await navigation.getByRole('link', { name: 'Smart Studio', exact: true }).click()
+  await page.getByRole('button', { name: 'To do', exact: true }).click()
   await expect(page.getByText('No ideas here yet')).toBeVisible()
   await expect(page.getByText('Developer-only task', { exact: true })).toHaveCount(0)
   await navigation.getByRole('link', { name: 'Overview', exact: true }).click()
@@ -323,7 +325,8 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await page.locator('label').filter({ has: developerMode }).click()
   await saveWorkspace.click()
   await expect(page.getByRole('heading', { name: 'Good to see you, Dev creator.' })).toBeVisible()
-  await navigation.getByRole('link', { name: 'Idea Bank', exact: true }).click()
+  await navigation.getByRole('link', { name: 'Smart Studio', exact: true }).click()
+  await page.getByRole('button', { name: 'To do', exact: true }).click()
   await expect(page.getByText('Developer-only task', { exact: true })).toBeVisible()
 })
 

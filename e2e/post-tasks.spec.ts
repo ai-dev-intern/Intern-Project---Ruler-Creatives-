@@ -65,7 +65,7 @@ for (const { label, ...snapshot } of olderSnapshots) {
     await page.goto('/ideas')
     await expect(page).toHaveURL(/\/to-do$/)
     await page.getByRole('button', { name: 'All', exact: true }).click()
-    const board = page.getByRole('region', { name: 'A little spark goes a long way' })
+    const board = page.getByRole('region', { name: 'To do' })
     await expect(board).toBeVisible()
     await expect(board.getByRole('listitem')).toHaveCount(0)
   })

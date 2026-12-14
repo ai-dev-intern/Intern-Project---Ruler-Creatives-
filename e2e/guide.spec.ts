@@ -58,7 +58,7 @@ for (const width of [390, 1280]) {
         expect(ring!.y).toBeCloseTo(target!.y - 4, 0)
       }
       if (title === 'Manage') {
-        await expect(guide.locator('li')).toHaveCount(4)
+        await expect(guide.locator('li')).toHaveCount(3)
         const current = await positions()
         expect(current.dashboard).toBe(workspacePosition.dashboard)
         expect(current.sidebar).toBe(workspacePosition.sidebar)
