@@ -296,19 +296,33 @@ test('creates an account, guides invalid logins, and remembers a successful sess
 
   await navigation.getByRole('link', { name: 'Smart Studio', exact: true }).click()
   await expect(page).toHaveURL(/\/studio$/)
-  await expect(page.getByRole('heading', { name: 'Smart Content Studio', exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Smart Content Studio', exact: true }),
+  ).toBeVisible()
+  const studioSections = page.getByRole('group', { name: 'Smart Studio sections' })
+  await expect(
+    studioSections.getByRole('button', { name: 'Idea Bank', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('region', { name: 'Idea Bank', exact: true })).toBeVisible()
+  await studioSections.getByRole('button', { name: 'To do', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'To do', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Interview-to-Post' })).toHaveCount(0)
+
+  await navigation.getByRole('link', { name: 'Create Post', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Create Post', exact: true })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Facebook', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Instagram', exact: true })).not.toBeChecked()
   const shortsTarget = page.getByRole('checkbox', { name: 'YouTube Shorts', exact: true })
   await expect(shortsTarget).not.toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'LinkedIn', exact: true })).toHaveCount(0)
   await shortsTarget.check()
-  await expect(page.getByRole('heading', { name: 'Interview-to-Post' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Continue to Create Post' }).click()
-  await expect(page.getByRole('heading', { name: 'Create Post', exact: true })).toBeVisible()
   await expect(page.getByRole('checkbox', { name: 'Facebook', exact: true })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'Instagram', exact: true })).not.toBeChecked()
-  await expect(page.getByRole('checkbox', { name: 'YouTube Shorts', exact: true })).toBeChecked()
+  await expect(shortsTarget).toBeChecked()
+  await expect(page.getByRole('tab', { name: 'YouTube Shorts', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
 
   await navigation.getByRole('link', { name: 'Analytics', exact: true }).click()
   const distribution = page
