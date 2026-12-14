@@ -14,5 +14,5 @@
 }
 
 .dashboard[data-developer-dark] .greeting-video {
-  filter: brightness(.7);
+  filter: brightness(.7) saturate(.65);
 }

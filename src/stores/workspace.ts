@@ -27,11 +27,11 @@ type Workspace = {
   contentDefaults: z.infer<typeof contentDefaultsSchema>
 }
 type State = Workspace & { update: (values: Partial<Workspace>) => void }
-function createWorkspaceStore(name: string) {
+function createWorkspaceStore(name: string, defaultTheme: Workspace['theme']) {
   return createStore<State>()(
     persist(
       (set) => ({
-        theme: 'light',
+        theme: defaultTheme,
         name: 'Alex Morgan',
         goal: 5,
         linkedinLimit: 3000,
@@ -54,10 +54,11 @@ export function useWorkspace<T = State>(selector?: (state: State) => T): T {
   const { session } = useAuth()
   const storageKey = config.mock
     ? key
-    : key + '.' + (session ? accountStorageScope(session) : 'signed-out')
+    : key + '.' + (session?.workspaceRole ? accountStorageScope(session) : 'signed-out')
   let store = stores.get(storageKey)
   if (!store) {
-    store = createWorkspaceStore(storageKey)
+    const defaultTheme = !config.mock && session?.workspaceRole === 'developer' ? 'dark' : 'light'
+    store = createWorkspaceStore(storageKey, defaultTheme)
     stores.set(storageKey, store)
   }
   return useStore(store, selector ?? (selectWorkspace as (state: State) => T))

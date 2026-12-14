@@ -143,9 +143,6 @@ export default function AppLayout() {
     setSearch('')
   }
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
-  useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (document.querySelector('[role="dialog"]')) return
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {

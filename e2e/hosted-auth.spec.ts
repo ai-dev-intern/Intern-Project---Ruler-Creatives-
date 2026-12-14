@@ -168,6 +168,7 @@ test('creates an account, guides invalid logins, and remembers a successful sess
   await expect(developer).toBeChecked()
   await continueSetup.click()
   const dashboard = page.getByRole('heading', { name: 'Home', exact: true })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   const navigation = page.getByRole('navigation', { name: 'Main navigation' })
   const guide = page.getByRole('dialog', { name: 'Navigation guide' })
   await expect(guide).toBeVisible()
@@ -557,6 +558,7 @@ test('an existing account completes mobile setup once and opens its saved worksp
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await continueSetup.click()
   await expect(page.getByRole('heading', { name: 'Good to see you, Existing Owner.' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
   const secondBrowser = await browser.newContext({ baseURL })
   try {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowUpRight, Plug, Unplug } from 'lucide-react'
+import { Link } from 'react-router'
+import { ArrowUpRight, Check, Plug, Unplug } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Card, CardHead, PageHeader, PlatformIcon, ResourceStatus } from '@/components/shared/ui'
@@ -11,11 +12,15 @@ import { services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import type { Account } from '@/types/content'
 import { businessChannels } from '@/constants/businessChannels'
-import type { BusinessPlatform, Platform } from '@/types/content'
+import { platforms, type BusinessPlatform, type Platform } from '@/types/content'
 import WordPressConnection from './WordPressConnection'
 import { useWorkspace } from '@/stores/workspace'
 
-const developerChannels = [{ id: 'linkedin' }, { id: 'reddit' }, { id: 'blog' }] as const
+const developerChannels = platforms.map((id) => ({ id }))
+const channelNames = new Map<string, string>([
+  ...platforms.map((id): [string, string] => [id, platformInfo[id].label]),
+  ...businessChannels.map(({ id, name }): [string, string] => [id, name]),
+])
 
 type ListedAccount = Omit<Account, 'platform'> & { platform: Platform | BusinessPlatform }
 
@@ -24,6 +29,10 @@ export default function Integrations() {
   const business = session?.workspaceRole === 'business'
   const channels = business ? businessChannels : developerChannels
   const preferredPlatforms = useWorkspace((state) => state.preferredPlatforms)
+  const preferred = [...channelNames].filter(([id]) => preferredPlatforms.includes(id))
+  const sortedChannels = [...channels].sort(
+    (left, right) => Number(preferredPlatforms.includes(right.id)) - Number(preferredPlatforms.includes(left.id)),
+  )
   const resource = useResource<ListedAccount[]>(services.platforms.list)
   const accounts = resource.data?.filter((account) => !account.id.startsWith('preview-'))
   const [confirm, setConfirm] = useState<ListedAccount>()
@@ -55,10 +64,36 @@ export default function Integrations() {
               : 'Manage publishing accounts for LinkedIn, Reddit, and blogs.'
         }
       />
+      <Card className="integration-preferences" aria-labelledby="integration-preferences-title">
+        <div className="integration-preferences-heading">
+          <div>
+            <h2 id="integration-preferences-title">Preferred platforms</h2>
+            <p className="muted">Your saved choices in Settings. Account connections are shown below.</p>
+          </div>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/settings">Edit preferences</Link>
+          </Button>
+        </div>
+        {preferred.length ? (
+          <ul className="integration-preference-list">
+            {preferred.map(([id, name]) => (
+              <li key={id}>
+                <Check size={15} aria-hidden="true" />
+                <span>{name}</span>
+                {!channels.some((channel) => channel.id === id) && (
+                  <small>{business ? 'Developer workspace' : 'Business workspace'}</small>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">Choose your preferred platforms in Settings.</p>
+        )}
+      </Card>
       <ResourceStatus {...resource} />
       <section className="flow" aria-label={business ? 'Social channels' : 'Publishing channels'}>
         <div className="feature-grid">
-          {channels.map((channel) => {
+          {sortedChannels.map((channel) => {
             const rows = accounts?.filter((account) => account.platform === channel.id)
             const { label, description } =
               'name' in channel
@@ -79,7 +114,9 @@ export default function Integrations() {
                   )}
                 </div>
                 <CardHead title={label} description={description} />
-                <p className="integration-preference">{preferredPlatforms.includes(channel.id) ? 'Selected in Settings · Preferred for new posts' : 'Optional · Not selected in Settings'}</p>
+                {preferredPlatforms.includes(channel.id) && (
+                  <p className="integration-preference"><Check size={14} aria-hidden="true" /> Preferred for new posts</p>
+                )}
                 <div className="integration-accounts">
                   <h3>Accounts</h3>
                   {rows?.length === 0 && <p>No accounts added yet</p>}

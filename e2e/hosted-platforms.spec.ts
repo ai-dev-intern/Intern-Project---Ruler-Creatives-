@@ -85,6 +85,31 @@ for (const role of ['business', 'developer']) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       )
+      if (width === 390) {
+        const preferred = page.getByRole('region', { name: 'Preferred platforms' })
+        await expect(preferred.getByText(business ? 'Facebook' : 'LinkedIn', { exact: true })).toBeVisible()
+        await expect(preferred.getByText(label, { exact: true })).toHaveCount(0)
+        await preferred.getByRole('link', { name: 'Edit preferences' }).click()
+        const platforms = page.getByRole('group', { name: 'Preferred platforms' })
+        await platforms.getByText(label, { exact: true }).click()
+        const otherPlatform = business ? 'Reddit' : 'YouTube Shorts'
+        await platforms.getByText(otherPlatform, { exact: true }).click()
+
+        const appearance = page.getByRole('group', { name: 'Workspace appearance' })
+        const defaultTheme = business ? 'light' : 'dark'
+        const chosenTheme = business ? 'dark' : 'light'
+        await expect(page.locator('html')).toHaveAttribute('data-theme', defaultTheme)
+        await appearance.getByText(business ? 'Evening' : 'Daylight', { exact: true }).click()
+        await page.getByRole('button', { name: 'Save preferences' }).click()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', chosenTheme)
+
+        await page.goto('/integrations')
+        await expect(page.locator('html')).toHaveAttribute('data-theme', chosenTheme)
+        await expect(preferred.getByText(label, { exact: true })).toBeVisible()
+        await expect(preferred.getByText(otherPlatform, { exact: true })).toBeVisible()
+        await expect(populated.getByText('Preferred for new posts')).toBeVisible()
+        await expect(cards.getByRole('heading', { name: otherPlatform, exact: true })).toHaveCount(0)
+      }
     })
   }
 }

@@ -25,6 +25,8 @@ Hosted mode does not silently fall back to mock persistence. If Supabase is unav
 
 ## Features and limits
 
+- Connected Platforms shows your saved platform preferences separately from account connections. Choose preferences and appearance in Settings. Developer accounts start in Evening mode and Business Owner accounts start in Daylight mode. Saved themes are remembered per workspace in the current browser.
+
 - Drafts, connected account records, jobs, publication history, and usage records are scoped to the authenticated user with Postgres RLS. Server routes also scope and verify every user-owned record.
 - Create Post lets you generate or refine a selected platform's description in Normal or Human style. Edit the resulting suggestion and apply it when ready. The **Use template** action works without provider access.
 - The Help mascot shows a greeting to visitors. Hosted answers require sign-in and are grounded in the project FAQ. Up to 40 messages remain in browser storage for the signed-in account on that browser. Clear chat deletes that history. At most four prior messages are sent with a new question.
