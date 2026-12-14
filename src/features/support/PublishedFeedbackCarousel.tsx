@@ -1,15 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import { useResource } from '@/hooks/useResource'
 import { services } from '@/services'
 
 export default function PublishedFeedbackCarousel() {
   const resource = useResource(services.submissions.published)
-  const slides = useMemo(
-    () => [...(resource.data ?? [])].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
-    [resource.data],
-  )
+  const slides = useMemo(() => [...(resource.data ?? [])], [resource.data])
   const [active, setActive] = useState(0)
+  useEffect(() => {
+    if (slides.length < 2) return
+    const timer = window.setInterval(() => {
+      slides.sort(() => Math.random() - 0.5)
+      setActive(0)
+    }, 7000)
+    return () => window.clearInterval(timer)
+  }, [slides])
   if (!slides.length) return null
   const index = active % slides.length
   const slide = slides[index]

@@ -1126,6 +1126,10 @@ kbd {
   border-radius: 18px;
   background: linear-gradient(125deg, color-mix(in srgb, #8a6ce2 7%, var(--surface)), var(--surface) 64%);
 }
+.dashboard-feedback { min-height: 210px; padding: clamp(22px, 3vw, 34px); }
+.dashboard-feedback-quote { min-height: 90px; max-width: 900px; }
+.studio-slide-controls { display: flex; flex-wrap: wrap; gap: 9px; }
+.integration-preference { margin: -8px 0 12px; color: var(--muted); font-size: 12px; }
 .dashboard-feedback-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
 .dashboard-feedback-eyebrow { color: #7558c9; font-size: 10px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
 .dashboard-feedback-head h2 { margin-top: 4px; font-size: 19px; letter-spacing: -.3px; }

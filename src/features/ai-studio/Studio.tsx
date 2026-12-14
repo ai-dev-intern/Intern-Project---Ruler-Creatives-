@@ -50,6 +50,7 @@ export default function Studio() {
 }
 
 function DeveloperStudio() {
+  const [studioSection, setStudioSection] = useState<'interview' | 'ideas' | 'todo'>('interview')
   const workspace = useWorkspace()
   const interviewEnabled = useDeveloper((state) => state.flags.interview)
   const [step, setStep] = useState(0)
@@ -131,7 +132,12 @@ function DeveloperStudio() {
             : 'Turn your experience into platform-specific drafts.'
         }
       />
-      {!interviewEnabled ? (
+      <div className="studio-slide-controls" role="group" aria-label="Smart Studio sections">
+        {([['interview', 'Interview-to-Post'], ['ideas', 'Idea Bank'], ['todo', 'To do']] as const).map(([id, label]) => (
+          <Button key={id} variant={studioSection === id ? 'default' : 'outline'} aria-pressed={studioSection === id} onClick={() => setStudioSection(id)}>{label}</Button>
+        ))}
+      </div>
+      {studioSection === 'interview' && (!interviewEnabled ? (
         <Card>
           <Empty
             title="Interview-to-Post is disabled"
@@ -220,8 +226,8 @@ function DeveloperStudio() {
             </p>
           </Card>
         </div>
-      )}
-      <section aria-label="Idea Bank" className="studio-idea-bank">
+      ))}
+      {studioSection === 'ideas' && <section aria-label="Idea Bank" className="studio-idea-bank">
         <PageHeader
           title="Idea Bank"
           description="Keep promising topics close, then work through your next post ideas."
@@ -230,8 +236,9 @@ function DeveloperStudio() {
             Save an idea <ArrowRight size={16} />
           </Button>
         </PageHeader>
-        <PostTasks embedded />
-      </section>
+        <Button variant="outline" onClick={() => void navigate('/to-do?new=1')}>Save an idea <ArrowRight size={16} /></Button>
+      </section>}
+      {studioSection === 'todo' && <PostTasks embedded />}
     </div>
   )
 }

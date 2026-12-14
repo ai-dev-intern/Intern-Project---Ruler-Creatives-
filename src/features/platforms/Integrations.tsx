@@ -13,6 +13,7 @@ import type { Account } from '@/types/content'
 import { businessChannels } from '@/constants/businessChannels'
 import type { BusinessPlatform, Platform } from '@/types/content'
 import WordPressConnection from './WordPressConnection'
+import { useWorkspace } from '@/stores/workspace'
 
 const developerChannels = [{ id: 'linkedin' }, { id: 'reddit' }, { id: 'blog' }] as const
 
@@ -22,6 +23,7 @@ export default function Integrations() {
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
   const channels = business ? businessChannels : developerChannels
+  const preferredPlatforms = useWorkspace((state) => state.preferredPlatforms)
   const resource = useResource<ListedAccount[]>(services.platforms.list)
   const accounts = resource.data?.filter((account) => !account.id.startsWith('preview-'))
   const [confirm, setConfirm] = useState<ListedAccount>()
@@ -77,6 +79,7 @@ export default function Integrations() {
                   )}
                 </div>
                 <CardHead title={label} description={description} />
+                <p className="integration-preference">{preferredPlatforms.includes(channel.id) ? 'Selected in Settings · Preferred for new posts' : 'Optional · Not selected in Settings'}</p>
                 <div className="integration-accounts">
                   <h3>Accounts</h3>
                   {rows?.length === 0 && <p>No accounts added yet</p>}
