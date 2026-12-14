@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   Badge,
@@ -13,32 +13,57 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { useAuth } from '@/app/AuthContext'
 import { isBusinessPlatform } from '@/constants/businessChannels'
+import { platformInfo } from '@/constants/platforms'
 import { useResource } from '@/hooks/useResource'
 import { services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import type { Publication } from '@/types/content'
-import { dateLabel, dayKey } from '@/utils/content'
+import { dateLabel, dayKey, exportText } from '@/utils/content'
 
 export default function Calendar() {
   const { session } = useAuth()
   const business = session?.workspaceRole === 'business'
   const resource = useResource(services.publishing.history)
+  const { refresh } = resource
+  useEffect(() => {
+    function refreshVisibleCalendar() {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    const timer = window.setInterval(refreshVisibleCalendar, 30_000)
+    document.addEventListener('visibilitychange', refreshVisibleCalendar)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshVisibleCalendar)
+    }
+  }, [refresh])
   const [month, setMonth] = useState(() => new Date())
   const [selected, setSelected] = useState(() => dayKey(new Date()))
-  const [cancel, setCancel] = useState<Publication>()
+  const [cancelId, setCancel] = useState<string>()
   const [busy, setBusy] = useState(false)
   const first = new Date(month.getFullYear(), month.getMonth(), 1)
   const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const offset = (first.getDay() + 6) % 7
-  const scheduled = (resource.data ?? []).filter(
-    (post) =>
-      isBusinessPlatform(post.platform) === business &&
-      post.status === 'Scheduled' &&
-      post.scheduledFor,
+  const postsByDay = new Map<string, { item: Publication; time: string }[]>()
+  for (const post of resource.data ?? []) {
+    if (isBusinessPlatform(post.platform) !== business || post.simulated) continue
+    const time =
+      post.status === 'Published'
+        ? post.date
+        : post.status === 'Scheduled'
+          ? post.scheduledFor
+          : undefined
+    if (!time) continue
+    const date = new Date(time)
+    if (!Number.isFinite(date.getTime())) continue
+    const key = dayKey(date)
+    const posts = postsByDay.get(key) ?? []
+    posts.push({ item: post, time })
+    postsByDay.set(key, posts)
+  }
+  const rows = (postsByDay.get(selected) ?? []).sort(
+    (a, b) => Date.parse(a.time) - Date.parse(b.time),
   )
-  const dayPosts = (day: string) =>
-    scheduled.filter((post) => dayKey(new Date(post.scheduledFor!)) === day)
-  const rows = dayPosts(selected).sort((a, b) => a.scheduledFor!.localeCompare(b.scheduledFor!))
+  const cancel = rows.find(({ item }) => item.id === cancelId && item.status === 'Scheduled')?.item
   const monthLabel = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
   function move(step: number) {
     const value = new Date(month.getFullYear(), month.getMonth() + step, 1)
@@ -49,12 +74,12 @@ export default function Calendar() {
     <div className="flow">
       <PageHeader
         title="Content Calendar"
-        description="Review upcoming posts in your local timezone."
+        description="Review past and upcoming posts in your local timezone."
       />
       <ResourceStatus {...resource} />
       <div className="dashboard-charts calendar-grid">
         <Card>
-          <CardHead title={monthLabel} description="Scheduled publications">
+          <CardHead title={monthLabel} description="Publications by date">
             <div className="actions">
               <Button
                 variant="ghost"
@@ -81,13 +106,15 @@ export default function Calendar() {
             {Array.from({ length: count }, (_, index) => {
               const date = new Date(month.getFullYear(), month.getMonth(), index + 1)
               const key = dayKey(date)
-              const total = dayPosts(key).length
+              const total = postsByDay.get(key)?.length ?? 0
               return (
                 <button
                   className={'day-cell ' + (selected === key ? 'selected' : '')}
                   key={key}
                   aria-pressed={selected === key}
-                  aria-label={date.toLocaleDateString() + ', ' + total + ' scheduled'}
+                  aria-label={
+                    date.toLocaleDateString() + ', ' + total + (total === 1 ? ' post' : ' posts')
+                  }
                   onClick={() => setSelected(key)}
                 >
                   {index + 1}
@@ -108,26 +135,40 @@ export default function Calendar() {
               month: 'long',
               day: 'numeric',
             })}
-            description="Publishing queue"
+            description="Posts for this day"
           />
-          {rows.map((item) => (
+          {rows.map(({ item, time }) => (
             <div key={item.id} className="calendar-entry">
               <div className="data-row">
                 <PlatformIcon platform={item.platform} />
                 <div className="row-main">
                   <strong>{item.title}</strong>
-                  <small>{dateLabel(item.scheduledFor!)}</small>
+                  <small>
+                    {platformInfo[item.platform].label} · {dateLabel(time)}
+                  </small>
                 </div>
-                <Badge status={item.status} simulated={item.simulated} />
+                <Badge status={item.status} />
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setCancel(item)}>
-                Cancel scheduled post
-              </Button>
+              <details>
+                <summary>View post details</summary>
+                <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                  {(item.version && exportText(item.platform, item.version).trim()) ||
+                    'No saved post text.'}
+                </p>
+                {item.version?.mediaName && (
+                  <p style={{ overflowWrap: 'anywhere' }}>Attachment: {item.version.mediaName}</p>
+                )}
+              </details>
+              {item.status === 'Scheduled' && (
+                <Button variant="ghost" size="sm" onClick={() => setCancel(item.id)}>
+                  Cancel scheduled post
+                </Button>
+              )}
             </div>
           ))}
           {!rows.length && (
             <Empty
-              title="Nothing scheduled"
+              title="No posts for this day"
               description="Choose another day or schedule a new post."
             />
           )}
