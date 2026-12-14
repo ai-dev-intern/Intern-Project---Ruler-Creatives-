@@ -201,6 +201,7 @@ async function createUserSubmission(userId: string, kind: 'feedback' | 'complain
     row.rating = body.rating
     row.description = body.suggestion.trim()
     row.dashboard_consent = body.dashboardConsent
+    row.published_display_name_consent = body.dashboardConsent
     row.published_at = body.dashboardConsent ? new Date().toISOString() : null
     row.published_by = body.dashboardConsent ? userId : null
   } else {
@@ -267,17 +268,34 @@ async function publishUserFeedback(userId: string, id: string, published: unknow
 
 async function listPublishedFeedback() {
   const { data, error } = await admin.from('user_submissions')
-    .select('id,rating,description,published_at')
+    .select('id,user_id,rating,description,published_at,published_display_name_consent')
     .eq('kind', 'feedback')
     .eq('dashboard_consent', true)
     .not('published_at', 'is', null)
     .order('published_at', { ascending: false })
     .limit(30)
   if (error) throw Object.assign(new Error('Could not load published feedback.'), { status: 503 })
+  const displayNameConsentIds = [...new Set((data ?? [])
+    .filter((item) => item.published_display_name_consent)
+    .map((item) => item.user_id))]
+  const usernames = new Map<string, string>()
+  if (displayNameConsentIds.length) {
+    const { data: profiles, error: profileError } = await admin
+      .from('profiles')
+      .select('id,display_name')
+      .in('id', displayNameConsentIds)
+    if (!profileError) {
+      for (const profile of profiles ?? []) {
+        if (typeof profile.display_name === 'string' && profile.display_name.trim())
+          usernames.set(profile.id, profile.display_name.trim())
+      }
+    }
+  }
   return (data ?? []).map((item) => ({
     id: item.id,
     rating: item.rating,
     description: item.description,
+    username: item.published_display_name_consent ? usernames.get(item.user_id) ?? 'Community member' : 'Community member',
     publishedAt: item.published_at,
   }))
 }

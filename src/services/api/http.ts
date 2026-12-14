@@ -85,7 +85,11 @@ export function createGatewayAdapter(base: string, anonKey: string): Services {
     },
     help: { ask: (message, history) => request('POST', '/help', { message, history }) },
     submissions: {
-      feedback: (input) => request('POST', '/feedback', input),
+      feedback: (input) => request('POST', '/feedback', {
+        rating: input.rating,
+        suggestion: input.suggestion,
+        dashboardConsent: input.dashboardConsent,
+      }),
       complaint: (input) => request('POST', '/complaints', input),
       inbox: () => request<{ canReview: boolean; submissions: SupportSubmission[] }>('GET', '/support/submissions'),
       publishFeedback: (id) => request<void>('POST', '/support/submissions/' + encodeURIComponent(id) + '/publish', { published: true }),

@@ -37,7 +37,7 @@ export type DescriptionRequest = {
   style?: WritingStyle
 }
 export type HelpMessage = { role: 'user' | 'assistant'; text: string }
-export type FeedbackSubmission = { rating: number; suggestion: string; dashboardConsent: boolean }
+export type FeedbackSubmission = { rating: number; suggestion: string; dashboardConsent: boolean; username?: string }
 export type ComplaintIssue = 'Publishing' | 'Account access' | 'Content' | 'Other'
 export type ComplaintSubmission = {
   issue: ComplaintIssue
@@ -51,13 +51,14 @@ export type SupportSubmission = {
   rating?: number
   issue?: ComplaintIssue
   description: string
+  username?: string
   contactName?: string
   contactEmail?: string
   dashboardConsent?: boolean
   publishedAt?: string
   createdAt: string
 }
-export type PublishedFeedback = { id: string; rating: number; description: string; publishedAt: string }
+export type PublishedFeedback = { id: string; rating: number; description: string; username: string; publishedAt: string }
 
 export interface AIService {
   generate(input: GenerateRequest): Promise<Partial<Record<Platform, Version>>>

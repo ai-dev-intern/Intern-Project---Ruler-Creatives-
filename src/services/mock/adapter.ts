@@ -182,7 +182,7 @@ export function createMockAdapter(
       published: () => request('GET', '/support/published-feedback', null, () =>
         repo.read().submissions
           .filter((item) => item.kind === 'feedback' && item.dashboardConsent && item.publishedAt && item.rating)
-          .map((item) => ({ id: item.id, rating: item.rating!, description: item.description, publishedAt: item.publishedAt! })),
+          .map((item) => ({ id: item.id, rating: item.rating!, description: item.description, username: item.username || 'Community member', publishedAt: item.publishedAt! })),
       ),
       feedback: (input) =>
         request('POST', '/feedback', input, () => {
@@ -195,7 +195,7 @@ export function createMockAdapter(
           repo.save({
             ...db,
             submissions: [
-              { id, kind: 'feedback', rating: input.rating, description: input.suggestion.trim(), dashboardConsent: input.dashboardConsent, publishedAt: input.dashboardConsent ? new Date().toISOString() : undefined, createdAt: new Date().toISOString() },
+              { id, kind: 'feedback', rating: input.rating, description: input.suggestion.trim(), username: input.dashboardConsent ? input.username || 'Community member' : undefined, dashboardConsent: input.dashboardConsent, publishedAt: input.dashboardConsent ? new Date().toISOString() : undefined, createdAt: new Date().toISOString() },
               ...db.submissions,
             ],
           })

@@ -5,6 +5,9 @@ import { PageHeader } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
 import { config } from '@/app/config'
 import { services } from '@/services'
+import { useAuth } from '@/app/AuthContext'
+import { githubProfileName, profileDisplayName } from '@/services/auth'
+import { useWorkspace } from '@/stores/workspace'
 
 const ratings = [
   { value: 1, label: 'Not great', detail: 'We’d love to understand what felt off.' },
@@ -15,6 +18,8 @@ const ratings = [
 ]
 
 export default function Feedback() {
+  const { session } = useAuth()
+  const workspaceName = useWorkspace((state) => state.name)
   const [rating, setRating] = useState(0)
   const [suggestion, setSuggestion] = useState('')
   const [sharePublicly, setSharePublicly] = useState(false)
@@ -22,6 +27,9 @@ export default function Feedback() {
   const [error, setError] = useState('')
   const [savedId, setSavedId] = useState('')
   const selected = ratings.find((item) => item.value === rating)
+  const username = session
+    ? githubProfileName(session.user, profileDisplayName(session.user)) || profileDisplayName(session.user)
+    : workspaceName
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -32,7 +40,7 @@ export default function Feedback() {
     setBusy(true)
     setError('')
     try {
-      const result = await services.submissions.feedback({ rating, suggestion: suggestion.trim(), dashboardConsent: sharePublicly })
+      const result = await services.submissions.feedback({ rating, suggestion: suggestion.trim(), dashboardConsent: sharePublicly, username })
       setSavedId(result.id)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'We could not save your feedback. Please try again.')
@@ -113,7 +121,7 @@ export default function Feedback() {
           />
           <span>
             <strong>Publish my words on the dashboard</strong>
-            <small>If selected, submitting this form publishes your exact suggestion and star rating for workspace members. Your name and contact details are never shown. Please leave out details you do not want displayed.</small>
+            <small>If selected, your exact suggestion, star rating, profile name, and posting date will appear on the Home page for workspace members. Leave out details you do not want displayed.</small>
           </span>
         </label>
 
