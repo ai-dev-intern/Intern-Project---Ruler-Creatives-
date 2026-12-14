@@ -6,6 +6,7 @@ import { connectWordPress } from '../_shared/wordpress.ts'
 import { isWorkspaceReviewer, listWordPressReviews, requestWordPressSite, reviewWordPressSite } from '../_shared/wordpress-approvals.ts'
 import { processDueJobs, toPublication } from '../_shared/publishing.ts'
 import { hasLivePublisher } from '../_shared/live-publishers.ts'
+import { posterPngKey } from '../_shared/poster-format.ts'
 
 function assert(ok: unknown, message: string, status = 400): asserts ok {
   if (!ok) throw Object.assign(new Error(message), { status })
@@ -39,6 +40,14 @@ async function contentHash(value: unknown) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
+function validatePublicationPoster(platform: string, version: Record<string, unknown>) {
+  if (version.posterAsset === undefined) return
+  assert(typeof version.posterAsset === 'string' && posterPngKey.test(version.posterAsset),
+    'The poster attachment is invalid. Reopen the Poster Designer and save again.')
+  assert(platform === 'linkedin' || (platform === 'blog' && version.destination === 'WordPress'),
+    'This destination saves and exports posters from the draft.')
+}
+
 async function recordApproval(userId: string, body: Record<string, unknown>) {
   const draft = body.draft as Record<string, unknown> | undefined
   assert(body.approved === true && draft && typeof draft.id === 'string', 'Explicit approval is required.')
@@ -47,10 +56,12 @@ async function recordApproval(userId: string, body: Record<string, unknown>) {
   const entries = []
   for (const platform of draft.selected as string[]) {
     assert(['linkedin', 'reddit', 'blog'].includes(platform), 'Unsupported publishing destination.')
-    assert(versions?.[platform] && typeof versions[platform] === 'object', 'Platform version is missing.')
+    const version = versions?.[platform]
+    assert(isRecord(version), 'Platform version is missing.')
+    validatePublicationPoster(platform, version)
     entries.push({
       platform: platform === 'blog' ? 'wordpress' : platform,
-      content_hash: await contentHash(versions[platform]),
+      content_hash: await contentHash(version),
     })
   }
   const { error } = await admin.rpc('record_publication_approval', {
@@ -132,12 +143,14 @@ async function createBatch(userId: string, body: Record<string, unknown>, schedu
   const draftDestinations = []
   for (const platform of draft.selected as string[]) {
     assert(['linkedin', 'reddit', 'blog'].includes(platform), 'Unsupported publishing destination.')
-    if (!scheduled && !hasLivePublisher(platform)) {
+    const version = versions?.[platform]
+    const posterDraftOnly = platform === 'blog' && version?.posterAsset && version.destination !== 'WordPress'
+    if (!scheduled && (!hasLivePublisher(platform) || posterDraftOnly)) {
       draftDestinations.push(platform)
       continue
     }
-    const version = versions?.[platform]
     assert(version && Object.values(version).some((value) => typeof value === 'string' && value.trim()), 'Add content before publishing.')
+    validatePublicationPoster(platform, version)
     const accountId = await accountFor(
       userId,
       platform,

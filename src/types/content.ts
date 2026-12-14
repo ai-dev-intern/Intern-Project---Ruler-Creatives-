@@ -1,3 +1,5 @@
+import type { SavedPoster } from './poster'
+
 export const platforms = ['linkedin', 'reddit', 'blog'] as const
 export type Platform = (typeof platforms)[number]
 export type Settings = {
@@ -28,14 +30,16 @@ export type Version = {
   category: string
   media: string
   mediaName: string
+  posterAsset?: string
 }
 export type BusinessPlatform = 'facebook' | 'instagram' | 'youtube-shorts'
-export type BusinessPost = { title: string; body: string; scheduledFor?: string }
+export type BusinessPost = { title: string; body: string; scheduledFor?: string; posterAsset?: string }
 export type BusinessDraft = {
   selected: BusinessPlatform[]
   posts: Partial<Record<BusinessPlatform, BusinessPost>>
 }
 export type Draft = {
+  poster?: SavedPoster
   business?: BusinessDraft
   id: string
   idea: string

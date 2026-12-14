@@ -4,10 +4,13 @@ import { ChevronLeft, Plug, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardHead, Field, PageHeader } from '@/components/shared/ui'
 import { businessChannels } from '@/constants/businessChannels'
+import { PosterEntry } from '@/features/poster/PosterEntry'
+import { posterCapability } from '@/features/poster/capabilities'
 import { repository, services } from '@/services'
 import { notify, notifyError } from '@/stores/notifications'
 import { createDraft, type BusinessPlatform, type BusinessPost, type Draft } from '@/types/content'
 import type { Settings } from '@/types/content'
+import type { SavedPoster } from '@/types/poster'
 import { useWorkspace } from '@/stores/workspace'
 
 type BusinessPostDraft = Draft & { business: NonNullable<Draft['business']> }
@@ -54,8 +57,10 @@ export default function BusinessComposer({
   const { selected, posts } = draft.business
   const channel = businessChannels.find(({ id }) => id === active)
   const post = active ? (posts[active] ?? emptyPost) : emptyPost
+  const capability = active ? posterCapability(active) : undefined
   const hasContent = Boolean(
     draft.idea.trim() ||
+    draft.poster ||
     Object.values(posts).some(({ title, body }) => title.trim() || body.trim()),
   )
 
@@ -92,6 +97,26 @@ export default function BusinessComposer({
     } finally {
       setBusy(false)
     }
+  }
+
+  async function savePoster(poster: SavedPoster, attach: boolean) {
+    const nextPosts = { ...posts }
+    for (const { id } of businessChannels) {
+      const current = posts[id]
+      if (id === active && (attach || current?.posterAsset))
+        nextPosts[id] = { ...(current ?? emptyPost), posterAsset: attach ? poster.asset : undefined }
+      else if (current?.posterAsset)
+        nextPosts[id] = { ...current, posterAsset: poster.asset }
+    }
+    const next = {
+      ...draft,
+      business: { ...draft.business, posts: nextPosts },
+      poster,
+      updatedAt: new Date(Math.max(Date.now(), Date.parse(draft.updatedAt) + 1)).toISOString(),
+    }
+    await services.drafts.save(next)
+    setDraft(next)
+    notify(attach ? 'Poster attached and draft saved.' : 'Poster saved with the draft.')
   }
 
   return (
@@ -228,6 +253,9 @@ export default function BusinessComposer({
               </Field>
             </fieldset>
           )}
+          <PosterEntry key={active ?? 'no-platform'} poster={draft.poster}
+            attached={Boolean(post.posterAsset)} disabled={busy}
+            canAttach={capability?.attach} message={capability?.message} onSave={savePoster} />
         </Card>
       </div>
     </div>

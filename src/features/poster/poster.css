@@ -1,0 +1,103 @@
+.dialog-content.poster-dialog {
+  width: min(980px, calc(100vw - 26px));
+}
+
+.poster-designer {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.poster-canvas {
+  margin: 0;
+  position: sticky;
+  top: 0;
+}
+
+.poster-canvas canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.poster-canvas figcaption {
+  padding-top: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.poster-controls {
+  min-width: 0;
+}
+
+.poster-colors,
+.poster-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.poster-colors input[type='color'] {
+  padding: 0.15rem;
+  width: 100%;
+  min-height: 2.25rem;
+}
+
+.poster-photo-list {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.poster-photo {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.poster-photo summary {
+  cursor: pointer;
+}
+
+.poster-photo .actions {
+  margin-block: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.poster-footer {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.poster-entry {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+}
+
+.poster-entry .actions {
+  flex-wrap: wrap;
+}
+
+.poster-thumbnail {
+  display: block;
+  max-width: min(100%, 260px);
+  height: auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 660px) {
+  .poster-designer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .poster-canvas {
+    position: static;
+    max-width: 240px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}

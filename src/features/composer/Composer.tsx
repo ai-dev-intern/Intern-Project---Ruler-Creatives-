@@ -35,6 +35,9 @@ import {
   VersionEditor,
 } from '@/features/platforms/PlatformEditor'
 import { ReadinessPanel } from '@/features/readiness/ReadinessPanel'
+import { PosterEntry } from '@/features/poster/PosterEntry'
+import { PosterImage } from '@/features/poster/PosterImage'
+import { posterCapability, posterDraftOnly } from '@/features/poster/capabilities'
 import { useResource } from '@/hooks/useResource'
 import { repository, services } from '@/services'
 import { descriptionField } from '@/services/ai/description'
@@ -50,6 +53,7 @@ import {
   type Version,
 } from '@/types/content'
 import { exportText } from '@/utils/content'
+import type { SavedPoster } from '@/types/poster'
 import { GenerationSettings } from './GenerationSettings'
 import { DescriptionControls } from './DescriptionControls'
 import BusinessComposer from './BusinessComposer'
@@ -108,7 +112,7 @@ function ExistingDraft({ id }: { id: string }) {
 }
 function Editor({ initial, existing = false }: { initial: Draft; existing?: boolean }) {
   const [draft, setDraft] = useState(initial)
-  const [active, setActive] = useState<Platform>(initial.selected[0] ?? 'linkedin')
+  const [activeChoice, setActive] = useState<Platform>(initial.selected[0] ?? 'linkedin')
   const [previewIndex, setPreviewIndex] = useState(0)
   const [sync, setSync] = useState(existing ? 'Saved' : 'New draft')
   const [busy, setBusy] = useState('')
@@ -126,7 +130,10 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
   const { name, linkedinLimit, descriptionStyle } = useWorkspace()
   const flags = useDeveloper((state) => state.flags)
   const navigate = useNavigate()
+  const active = draft.selected.includes(activeChoice) ? activeChoice : draft.selected[0] ?? 'linkedin'
   const version = draft.versions[active]
+  const capability = draft.selected.length ? posterCapability(active, version.destination) : undefined
+  const scheduleTargets = draft.selected.filter((platform) => !posterDraftOnly(platform, draft.versions[platform]))
   const previewPlatform = draft.selected[previewIndex] ?? draft.selected[0] ?? active
   const submitting = busy === 'submit'
   const update = (patch: Partial<Draft>) =>
@@ -160,6 +167,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
     if (draft === initial || draft.updatedAt === saved.current) return
     if (
       !draft.idea.trim() &&
+      !draft.poster &&
       !platforms.some((platform) => exportText(platform, draft.versions[platform]).trim()) &&
       !saved.current
     )
@@ -170,9 +178,9 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       setSync('Saving…')
       const service = saved.current ? services.content.update : services.drafts.save
       autosave.inFlight = Promise.resolve(autosave.inFlight)
-        .then(() => (current ? service(draft) : undefined))
+        .then(() => (current && autosave.pending === draft ? service(draft) : undefined))
         .then(() => {
-          if (current) {
+          if (current && autosave.pending === draft) {
             saved.current = draft.updatedAt
             autosave.pending = undefined
             setSync('Saved')
@@ -277,6 +285,41 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       notify('Draft saved.')
     })
   }
+  async function savePoster(poster: SavedPoster, attach: boolean) {
+    const pending = autosave.pending
+    autosave.pending = undefined
+    try {
+      await autosave.inFlight
+      const versions = { ...draft.versions }
+      for (const platform of platforms) {
+        const post = versions[platform]
+        if (draft.selected.length && platform === active) {
+          versions[platform] = {
+            ...post,
+            posterAsset: attach ? poster.asset : undefined,
+            ...(attach ? { media: '', mediaName: '' } : {}),
+          }
+        } else if (post.posterAsset) {
+          versions[platform] = { ...post, posterAsset: poster.asset }
+        }
+      }
+      const next = {
+        ...draft,
+        versions,
+        poster,
+        updatedAt: new Date(Math.max(Date.now(), Date.parse(draft.updatedAt) + 1)).toISOString(),
+      }
+      await services.drafts.save(next)
+      saved.current = next.updatedAt
+      setSync('Saved')
+      setDraft(next)
+      setReadiness({})
+      notify(attach ? 'Poster attached and draft saved.' : 'Poster saved with the draft.')
+    } catch (error) {
+      autosave.pending = pending
+      throw error
+    }
+  }
   function openApproval(action: 'publish' | 'schedule') {
     setSubmitError('')
     setApproved(false)
@@ -287,9 +330,9 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
         .toISOString()
         .slice(0, 16)
       setScheduledByPlatform(
-        Object.fromEntries(draft.selected.map((platform) => [platform, localValue])),
+        Object.fromEntries(scheduleTargets.map((platform) => [platform, localValue])),
       )
-      setSchedulePlatform(draft.selected[0] ?? null)
+      setSchedulePlatform(scheduleTargets[0] ?? null)
     }
     setPending(action)
   }
@@ -300,14 +343,15 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       await autosave.inFlight
       const draftDestinations =
         pending === 'publish'
-          ? draft.selected.filter((platform) => config.mock || !hasLivePublisher(platform))
-          : []
+          ? draft.selected.filter((platform) =>
+              config.mock || !hasLivePublisher(platform) || posterDraftOnly(platform, draft.versions[platform]))
+          : draft.selected.filter((platform) => !scheduleTargets.includes(platform))
       const selected = draft.selected.filter((platform) => !draftDestinations.includes(platform))
       const draftMessage =
         'Saved as draft. Connect an account with publishing permission to publish this post.'
       if (draftDestinations.length) {
-        await persistDraft(draftDestinations)
-        notify(draftMessage)
+        await persistDraft(draft.poster ? draft.selected : draftDestinations)
+        notify(draft.poster ? 'Saved the draft and its poster.' : draftMessage)
         if (!selected.length) {
           setPending(null)
           void navigate('/drafts')
@@ -369,7 +413,14 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
   }
   const hasContent =
     !!draft.idea.trim() ||
+    !!draft.poster ||
     platforms.some((platform) => exportText(platform, draft.versions[platform]).trim())
+  const posterEntry = (
+    <PosterEntry key={'poster-' + (draft.selected.length ? active : 'no-platform')} poster={draft.poster}
+      attached={Boolean(draft.selected.length && version.posterAsset)} disabled={Boolean(busy)}
+      canAttach={capability?.attach} hasImage={Boolean(draft.selected.length && version.media)}
+      message={capability?.message} onSave={savePoster} />
+  )
   return (
     <div className="flow composer">
       <PageHeader
@@ -500,10 +551,13 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
             )}
           </fieldset>
           {!draft.selected.length ? (
-            <div className="editor-empty">
-              <PenLine size={19} />
-              <span>Select a platform to open its editor.</span>
-            </div>
+            <>
+              <div className="editor-empty">
+                <PenLine size={19} />
+                <span>Select a platform to open its editor.</span>
+              </div>
+              {posterEntry}
+            </>
           ) : (
             <>
               <div className="tabs" role="group" aria-label="Platform versions">
@@ -538,6 +592,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
                     )
                   }
                 />
+                {posterEntry}
                 <div className="actions editor-actions">
                   {flags.intelligence && (
                     <Button
@@ -634,7 +689,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
             {flags.scheduling && (
               <Button
                 variant="outline"
-                disabled={!!busy || !draft.selected.length}
+                disabled={!!busy || !scheduleTargets.length}
                 onClick={() => openApproval('schedule')}
               >
                 <CalendarClock size={16} /> Schedule post
@@ -667,13 +722,23 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
               <div key={platform}>
                 <PlatformIcon platform={platform} small />
                 {platformInfo[platform].label}
+                {posterDraftOnly(platform, draft.versions[platform]) && ' · Draft only'}
               </div>
             ))}
           </div>
+          {draft.selected.map((platform) => {
+            const { posterAsset } = draft.versions[platform]
+            return posterAsset && (
+              <div className="poster-entry" key={platform}>
+                <strong>{platformInfo[platform].label} poster</strong>
+                <PosterImage asset={posterAsset} />
+              </div>
+            )
+          })}
           {pending === 'schedule' && (
             <div className="schedule-slides">
               <div className="schedule-platform-tabs" role="tablist" aria-label="Platform schedule">
-                {draft.selected.map((platform) => (
+                {scheduleTargets.map((platform) => (
                   <button
                     type="button"
                     role="tab"
@@ -688,7 +753,7 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
                   </button>
                 ))}
               </div>
-              {schedulePlatform && draft.selected.includes(schedulePlatform) && (
+              {schedulePlatform && scheduleTargets.includes(schedulePlatform) && (
                 <div
                   className="schedule-slide"
                   role="tabpanel"

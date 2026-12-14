@@ -27,6 +27,7 @@ export default function Drafts() {
   const rows = drafts?.filter(
     (item) =>
       item.idea.toLowerCase().includes(search.toLowerCase().trim()) ||
+      item.poster?.design.headline.toLowerCase().includes(search.toLowerCase().trim()) ||
       Object.values(item.business?.posts ?? {}).some((post) =>
         post.title.toLowerCase().includes(search.toLowerCase().trim()),
       ) ||
@@ -76,7 +77,7 @@ export default function Drafts() {
           <div className="data-row" key={draft.id}>
             <div className="row-main">
               <Link className="row-link" to={'/create?draft=' + draft.id}>
-                {draft.idea.slice(0, 100) || 'Untitled draft'}
+                {(draft.idea || draft.poster?.design.headline || '').slice(0, 100) || 'Untitled draft'}
               </Link>
               <small>
                 {draft.business ? 'Business draft' : 'Developer draft'} · Edited {dateLabel(draft.updatedAt)}

@@ -33,6 +33,23 @@ Hosted mode does not silently fall back to mock persistence. If Supabase is unav
 - WordPress is the only live publisher in this MVP. Connect only a site you are authorized to test, using a WordPress application password. LinkedIn and Reddit results are visibly marked as simulated until their live provider access is configured.
 - The default and CI publishing tests use the mock provider. Ambiguous WordPress outcomes are marked **Uncertain** and are not automatically retried; verify the test site before taking further action.
 
+## Poster Designer
+
+From **Create Post** or an existing draft, select a platform and choose **Create poster**. Pick a layout, edit the headline, supporting text, and colors, and add up to four photos. Expand a photo to select the hero, change the order, or adjust its crop. **Download PNG** exports the 1080 × 1350 preview. **Save and attach** saves the design, attaches the PNG to the current post, and saves the draft. With the attachment checkbox cleared, the design is still saved with the draft.
+
+Use **Edit poster** to reopen the design. Each draft holds one shared design. Open it from another eligible platform tab and select **Attach poster to this post** to reuse it there. Saving design changes updates the attached versions in that draft. On a draft without a design, choose **Use a saved poster** in the designer to copy a design from another draft. Caption and article fields are edited separately.
+
+| Post type or destination | Poster attachment | Publishing |
+| --- | --- | --- |
+| WordPress article | Featured image | Hosted publish and schedule with an approved WordPress connection that can upload media. Demo scheduling is simulated. |
+| LinkedIn post | Image in the saved version and preview | Save/export. Scheduling is simulated. |
+| Dev.to or Hashnode article | Image in the saved version and preview | Save/export. Versions with a poster stay in drafts. |
+| Facebook or Instagram post | Image on the Business draft | Save/export. Planned post times are for reference. |
+| Reddit text or link post | Design saved with the draft | Export the PNG separately. |
+| YouTube Shorts | Design saved with the draft | Export the PNG separately. Shorts uses video. |
+
+JPEG, PNG, and WebP inputs are limited to 12 MB and 32 megapixels each. Processing and export run in the browser. Sources are resized to at most 1,800 pixels on the long edge before saving. The demo stores image blobs in IndexedDB for the current browser origin. Hosted mode requires the `202612140001_poster_assets.sql` migration and the updated API and worker. Authenticated uploads go to a private bucket, up to 8 MiB per object. The bucket keeps old assets so duplicated drafts, reused designs, retries, and already scheduled publications can still reference them. Automatic cleanup is outside this version.
+
 ## Secrets and services
 
 Set hosted Edge Function secrets with `supabase secrets set` (never use a `VITE_` name). For PowerShell, provide each `NAME=value` as a separate argument:

@@ -39,3 +39,11 @@ Draft content, selection, per-platform settings, generation undo and in-flight r
 The mock generator uses supplied text and configurable templates. Language selects localized template text while preserving the supplied facts in their original language. Validation uses deterministic rules, and the assessment section provides separately labelled mock suggestions. Weekly progress counts simulated publications from the start of the local calendar week.
 
 The demo snapshot belongs to a browser origin. Draft timestamps protect against stale updates within the mock repository. In hosted mode, drafts belong to the authenticated account and can be opened from either workspace type. Postgres policies and server routes enforce account ownership. The API and worker use the publication queue for approvals, quota checks, and due-job claims. Postiz is a product reference and is not part of the deployed stack.
+
+## Poster design and media
+
+`src/features/poster` contains the composer entry point, designer, layout geometry, crop and text fitting, and Canvas 2D renderer. Preview and export draw the same design through that renderer. Each draft's optional `poster` stores the design and rendered PNG key. Individual post versions store their optional `posterAsset` key, so a design can be saved without attaching it and caption/body changes stay independent.
+
+Demo drafts keep metadata in the existing LocalStorage repository and binaries in IndexedDB. Hosted drafts keep metadata in the existing Postgres JSONB payload. The browser uses the current user access token and public anon key for private `poster-assets` Storage requests. Storage RLS limits authenticated reads and inserts to the user's prefix. Asset names use SHA-256 digests, and objects are immutable through the client policies. The approval hash and publication job snapshot include the attached PNG key. Editing a draft after scheduling keeps the queued image unchanged.
+
+The WordPress worker reads the approved PNG by account owner, verifies its dimensions and digest, uploads it to the approved site's Media Library, and uses the returned ID as `featured_media`. A rejected post triggers an attempt to remove its uploaded media. An ambiguous upload or publish response is marked **Uncertain**. Check the Media Library and posts on the WordPress site before retrying.

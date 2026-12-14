@@ -2,6 +2,7 @@ import { ImagePlus, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Field, PlatformIcon, ReadableText } from '@/components/shared/ui'
 import { Button } from '@/components/ui/button'
+import { PosterImage } from '@/features/poster/PosterImage'
 import { blogDestinations, communities, flairs, platformInfo } from '@/constants/platforms'
 import { notify } from '@/stores/notifications'
 import type { Account, Platform, Version } from '@/types/content'
@@ -20,7 +21,7 @@ export function VersionEditor({
   limit: number
   descriptionControls?: ReactNode
 }) {
-  const line = (key: keyof Version, label: string, placeholder?: string) => (
+  const line = (key: Exclude<keyof Version, 'posterAsset'>, label: string, placeholder?: string) => (
     <Field label={label}>
       <input
         value={version[key]}
@@ -129,7 +130,7 @@ export function VersionEditor({
                 }
                 const reader = new FileReader()
                 reader.onload = () =>
-                  onChange({ media: String(reader.result), mediaName: file.name })
+                  onChange({ media: String(reader.result), mediaName: file.name, posterAsset: undefined })
                 reader.onerror = () => notify('Could not read the attachment.', 'error')
                 reader.readAsDataURL(file)
               }}
@@ -255,6 +256,7 @@ export function PlatformPreview({
         </div>
       </div>
       {!content && <p className="muted">Your content will appear here as you write.</p>}
+      {platform === 'blog' && version.posterAsset && <PosterImage asset={version.posterAsset} />}
       {platform === 'blog' && version.media && (
         <img src={version.media} alt={version.mediaName || 'Featured image'} />
       )}
@@ -273,6 +275,7 @@ export function PlatformPreview({
           {version.cta && <p>{version.cta}</p>}
           {version.tags && <p className="preview-link">{version.tags}</p>}
           {version.media && <img src={version.media} alt={version.mediaName || 'Attached image'} />}
+          {version.posterAsset && <PosterImage asset={version.posterAsset} />}
         </>
       )}
     </div>
