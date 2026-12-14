@@ -3081,14 +3081,14 @@ select.compact-select {
 /* Shared dark shell for developer Home and Idea Bank. */
 .app-shell:has(.dashboard[data-developer-dark]),
 :root[data-theme='dark'] .app-shell:has([data-idea-workspace='developer']) {
-  --bg: #001410;
-  --surface: #041e19;
-  --surface-alt: #082e26;
-  --border: #145044;
-  --border-strong: #347464;
-  --accent: #38f4be;
-  --accent-hover: #85ffda;
-  --mint: #033c30;
+  --bg: #071712;
+  --surface: #0b2119;
+  --surface-alt: #112b21;
+  --border: #27483a;
+  --border-strong: #3b6652;
+  --accent: #31bd8b;
+  --accent-hover: #48c99b;
+  --mint: #17372a;
   --mint-ink: var(--accent);
   --muted: #bdd3cc;
   --text: #f5fffc;
@@ -3097,7 +3097,7 @@ select.compact-select {
   background: var(--bg);
 
   .sidebar {
-    background: radial-gradient(ellipse at bottom right, #00433388, transparent 55%), #00110e;
+    background: radial-gradient(ellipse at bottom right, #174a3888, transparent 55%), #091610;
     border-color: var(--border);
     box-shadow: 3px 0 20px #00ffa115;
   }
@@ -3111,7 +3111,7 @@ select.compact-select {
     background: var(--accent);
     color: #00291f;
     border-color: transparent;
-    box-shadow: 0 0 23px #00ffa256;
+    box-shadow: 0 0 16px #31bd8b38;
     border-radius: 14px;
   }
   .button-primary:hover:not(:disabled) { background: var(--accent-hover); }
@@ -3205,22 +3205,22 @@ select.compact-select {
 
 /* Keep role colors consistent on every authenticated page, including Information pages. */
 .app-shell[data-workspace-role='developer'] {
-  --accent: #087a53;
-  --accent-hover: #055b3e;
-  --mint: #d8f1e6;
-  --mint-ink: #075c40;
+  --accent: #07945c;
+  --accent-hover: #08764d;
+  --mint: #d9f8e8;
+  --mint-ink: #08633f;
 }
 .app-shell[data-workspace-role='developer'] .theme-preview-light { background: #f1fbf6; }
 .app-shell[data-workspace-role='developer'] .theme-preview-dark { background: #001410; }
 :root[data-theme='dark'] .app-shell[data-workspace-role='developer'] {
-  --bg: #001410;
-  --surface: #041e19;
-  --surface-alt: #082e26;
-  --border: #145044;
-  --border-strong: #347464;
-  --accent: #38f4be;
-  --accent-hover: #85ffda;
-  --mint: #033c30;
+  --bg: #071712;
+  --surface: #0b2119;
+  --surface-alt: #112b21;
+  --border: #27483a;
+  --border-strong: #3b6652;
+  --accent: #31bd8b;
+  --accent-hover: #48c99b;
+  --mint: #17372a;
   --mint-ink: var(--accent);
   --muted: #bdd3cc;
   --text: #f5fffc;
