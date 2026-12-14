@@ -69,15 +69,12 @@ for (const role of ['business', 'developer']) {
         })
         await expect(button).toBeVisible()
         await expect(button).toBeDisabled()
-        await button.click({ force: true })
         const guide = card.getByRole('link', { name: /setup guide/ })
         if (!business) {
           await expect(card.getByRole('link')).toHaveCount(0)
           continue
         }
-        const popup = page.waitForEvent('popup')
-        await guide.click()
-        const tab = await popup
+        const [tab] = await Promise.all([context.waitForEvent('page'), guide.click()])
         await expect(tab).toHaveURL((await guide.getAttribute('href'))!)
         await tab.close()
       }
