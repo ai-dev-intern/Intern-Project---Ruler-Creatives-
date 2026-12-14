@@ -35,7 +35,9 @@ Hosted mode does not silently fall back to mock persistence. If Supabase is unav
 
 ## Poster Designer
 
-From **Create Post** or an existing draft, select a platform and choose **Create poster**. Pick a layout, edit the headline, supporting text, and colors, and add up to four photos. Expand a photo to select the hero, change the order, or adjust its crop. **Download PNG** exports the 1080 × 1350 preview. **Save and attach** saves the design, attaches the PNG to the current post, and saves the draft. With the attachment checkbox cleared, the design is still saved with the draft.
+From **Create Post** or an existing draft, select a platform and choose **Create poster**. Upload up to four of your own photos and preview them in five styles. Editorial starts with the headline, Gallery starts with the hero photo, Split places text beside the hero, Framed adds a border and centered text, and Mosaic groups supporting photos beside the hero. Switch styles to compare layouts with the same photos, text, and colors. Expand a photo to select the hero, change the order, or adjust its crop.
+
+**Download PNG** exports the 1080 × 1350 preview. **Save and attach** saves the design, attaches the PNG to the current post, and saves the draft. With the attachment checkbox cleared, the design is still saved with the draft.
 
 Use **Edit poster** to reopen the design. Each draft holds one shared design. Open it from another eligible platform tab and select **Attach poster to this post** to reuse it there. Saving design changes updates the attached versions in that draft. On a draft without a design, choose **Use a saved poster** in the designer to copy a design from another draft. Caption and article fields are edited separately.
 

@@ -5,9 +5,10 @@ import { Field } from '@/components/shared/ui'
 import { services } from '@/services'
 import { loadPosterAsset, posterAssetKey, storePosterAsset } from '@/services/media/posterAssets'
 import type { Draft } from '@/types/content'
-import { emptyPoster, posterTemplates, type PosterPhoto, type SavedPoster } from '@/types/poster'
+import { emptyPoster, type PosterPhoto, type SavedPoster } from '@/types/poster'
 import { decodePhoto, preparePhoto } from './images'
 import { MAX_PHOTOS, templateLabels } from './layout'
+import { PosterStylePicker } from './PosterStylePicker'
 import { exportPoster, renderPoster } from './render'
 import './poster.css'
 
@@ -185,13 +186,15 @@ export default function PosterDesigner({
         if (!open) requestClose()
       }}
       title={poster ? 'Edit poster' : 'Create poster'}
-      description="Design a 1080 × 1350 image for your draft. Poster text is edited here."
+      description="Add your own photos and try different styles for your 1080 × 1350 poster."
       className="poster-dialog"
     >
       <div className="poster-designer">
         <figure className="poster-canvas">
           <canvas ref={canvas} role="img" aria-label={design.headline.trim() || 'Poster preview'} />
-          <figcaption className="muted">Preview · 1080 × 1350 PNG</figcaption>
+          <figcaption className="muted">
+            {templateLabels[design.template]} preview · 1080 × 1350 PNG
+          </figcaption>
         </figure>
         <fieldset className="form-stack poster-controls" disabled={disabled || discard}>
           {!source &&
@@ -233,21 +236,27 @@ export default function PosterDesigner({
                 Use a saved poster
               </Button>
             ))}
-          <Field label="Template">
-            <select
-              value={design.template}
+          <Field
+            label="Add photos"
+            hint="JPEG, PNG, or WebP. Up to four photos and 12 MB per file."
+          >
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              disabled={design.photos.length >= MAX_PHOTOS}
               onChange={(event) => {
-                const template = posterTemplates.find((id) => id === event.target.value)
-                if (template) setDesign({ ...design, template })
+                const files = Array.from(event.target.files ?? [])
+                event.target.value = ''
+                if (files.length) addPhotos(files)
               }}
-            >
-              {posterTemplates.map((id) => (
-                <option key={id} value={id}>
-                  {templateLabels[id]}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
+          <PosterStylePicker
+            design={design}
+            images={images}
+            onChange={(template) => setDesign({ ...design, template })}
+          />
           <Field label="Headline">
             <textarea
               rows={2}
@@ -281,22 +290,6 @@ export default function PosterDesigner({
               </Field>
             ))}
           </div>
-          <Field
-            label="Add photos"
-            hint="JPEG, PNG, or WebP. Up to four photos and 12 MB per file."
-          >
-            <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-              disabled={design.photos.length >= MAX_PHOTOS}
-              onChange={(event) => {
-                const files = Array.from(event.target.files ?? [])
-                event.target.value = ''
-                if (files.length) addPhotos(files)
-              }}
-            />
-          </Field>
           {!!design.photos.length && (
             <fieldset className="poster-photo-list">
               <legend>Photos</legend>

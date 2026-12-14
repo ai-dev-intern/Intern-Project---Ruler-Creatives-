@@ -18,7 +18,7 @@ function overlaps(a: Box, b: Box) {
 describe('poster layouts', () => {
   it.each(posterTemplates)('%s keeps every supported arrangement in bounds', (template) => {
     for (let count = 0; count <= MAX_PHOTOS; count++) {
-      const { marker, headline, supporting, photos } = posterLayout(template, count)
+      const { marker, headline, supporting, photos, frame } = posterLayout(template, count)
       expect(photos).toHaveLength(count)
       const boxes = [marker, headline, supporting, ...photos]
       boxes.forEach((box, index) => {
@@ -30,6 +30,16 @@ describe('poster layouts', () => {
         expect(box.y + box.height).toBeLessThanOrEqual(POSTER_HEIGHT)
         expect(boxes.slice(index + 1).some((other) => overlaps(box, other))).toBe(false)
       })
+      if (frame) {
+        const [hero, ...supportingPhotos] = photos
+        expect(frame.x).toBeLessThan(hero.x)
+        expect(frame.y).toBeLessThan(hero.y)
+        expect(frame.x + frame.width).toBeGreaterThan(hero.x + hero.width)
+        expect(frame.y + frame.height).toBeGreaterThan(hero.y + hero.height)
+        expect(
+          [marker, headline, supporting, ...supportingPhotos].some((box) => overlaps(frame, box)),
+        ).toBe(false)
+      }
     }
   })
 })

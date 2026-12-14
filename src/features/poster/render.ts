@@ -53,27 +53,44 @@ export function renderPoster(
   canvas: HTMLCanvasElement,
   design: PosterDesign,
   images: ReadonlyMap<string, HTMLImageElement>,
+  { width = POSTER_WIDTH, showPhotoSlots = false } = {},
 ) {
-  canvas.width = POSTER_WIDTH
-  canvas.height = POSTER_HEIGHT
+  const scale = width / POSTER_WIDTH
+  canvas.width = width
+  canvas.height = Math.round(POSTER_HEIGHT * scale)
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Canvas drawing is unavailable in this browser.')
+  context.scale(scale, scale)
 
   const photos = [...design.photos]
   const hero = photos.findIndex(({ asset }) => asset === design.hero)
   if (hero > 0) photos.unshift(...photos.splice(hero, 1))
-  const layout = posterLayout(design.template, photos.length)
+  const layout = posterLayout(design.template, photos.length || (showPhotoSlots ? 3 : 0))
   const fill = (box: Box, color: string) => {
     context.fillStyle = color
     context.fillRect(box.x, box.y, box.width, box.height)
   }
-  fill({ x: 0, y: 0, width: canvas.width, height: canvas.height }, design.background)
+  fill({ x: 0, y: 0, width: POSTER_WIDTH, height: POSTER_HEIGHT }, design.background)
   fill(layout.marker, design.accent)
+  if (layout.frame) {
+    const { x, y, width, height } = layout.frame
+    context.strokeStyle = design.accent
+    context.lineWidth = 4
+    context.strokeRect(x, y, width, height)
+  }
   context.imageSmoothingQuality = 'high'
   layout.photos.forEach((box, index) => {
     const photo = photos[index]
-    const image = images.get(photo.asset)
-    if (!image) return
+    const image = photo && images.get(photo.asset)
+    if (!image) {
+      if (showPhotoSlots) {
+        context.save()
+        context.globalAlpha = index === 0 ? 0.36 : 0.22
+        fill(box, design.accent)
+        context.restore()
+      }
+      return
+    }
     const crop = coverCrop(
       image.naturalWidth,
       image.naturalHeight,
@@ -108,8 +125,10 @@ export function renderPoster(
     context.beginPath()
     context.rect(box.x, box.y, box.width, box.height)
     context.clip()
+    const x = layout.alignment === 'center' ? box.x + box.width / 2 : box.x
+    if (layout.alignment) context.textAlign = layout.alignment
     fitted.lines.forEach((line, index) =>
-      context.fillText(line, box.x, box.y + index * fitted.lineHeight),
+      context.fillText(line, x, box.y + index * fitted.lineHeight),
     )
     context.restore()
   }

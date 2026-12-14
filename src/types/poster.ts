@@ -1,4 +1,4 @@
-export const posterTemplates = ['editorial', 'gallery'] as const
+export const posterTemplates = ['editorial', 'gallery', 'split', 'framed', 'mosaic'] as const
 export type PosterTemplate = (typeof posterTemplates)[number]
 
 export type PosterPhoto = {
