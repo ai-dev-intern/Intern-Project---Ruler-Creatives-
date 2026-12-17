@@ -22,7 +22,11 @@ export function PosterEntry({
   hasImage?: boolean
   message?: string
   disabled?: boolean
-  onSave: (poster: SavedPoster, attach: boolean) => Promise<void>
+  onSave: (
+    poster: SavedPoster,
+    attach: boolean,
+    attachment?: { media: string; mediaName: string },
+  ) => Promise<void>
 }) {
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -55,8 +59,8 @@ export function PosterEntry({
             hasImage={hasImage}
             message={message}
             onClose={close}
-            onSave={async (next, attach) => {
-              await onSave(next, attach)
+            onSave={async (next, attach, attachment) => {
+              await onSave(next, attach, attachment)
               close()
             }}
           />

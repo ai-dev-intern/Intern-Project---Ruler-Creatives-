@@ -285,7 +285,11 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
       notify('Draft saved.')
     })
   }
-  async function savePoster(poster: SavedPoster, attach: boolean) {
+  async function savePoster(
+    poster: SavedPoster,
+    attach: boolean,
+    attachment?: { media: string; mediaName: string },
+  ) {
     const pending = autosave.pending
     autosave.pending = undefined
     try {
@@ -297,7 +301,11 @@ function Editor({ initial, existing = false }: { initial: Draft; existing?: bool
           versions[platform] = {
             ...post,
             posterAsset: attach ? poster.asset : undefined,
-            ...(attach ? { media: '', mediaName: '' } : {}),
+            ...(attach && attachment
+              ? attachment
+              : post.posterAsset
+                ? { media: '', mediaName: '' }
+                : {}),
           }
         } else if (post.posterAsset) {
           versions[platform] = { ...post, posterAsset: poster.asset }

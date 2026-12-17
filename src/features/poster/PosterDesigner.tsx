@@ -26,13 +26,17 @@ export default function PosterDesigner({
   canAttach: boolean
   hasImage?: boolean
   message: string
-  onSave: (poster: SavedPoster, attach: boolean) => Promise<void>
+  onSave: (
+    poster: SavedPoster,
+    attach: boolean,
+    attachment?: { media: string; mediaName: string },
+  ) => Promise<void>
   onClose: () => void
 }) {
   const [design, setDesign] = useState(() => poster?.design ?? emptyPoster)
   const [source, setSource] = useState(poster)
   const [savedDrafts, setSavedDrafts] = useState<Draft[]>()
-  const [attach, setAttach] = useState(canAttach && (attached || !poster) && !hasImage)
+  const [attach, setAttach] = useState(canAttach && (attached || (!poster && !hasImage)))
   const [images, setImages] = useState(new Map<string, HTMLImageElement>())
   const [loading, setLoading] = useState(Boolean(poster?.design.photos.length))
   const [retry, setRetry] = useState(0)
@@ -158,24 +162,89 @@ export default function PosterDesigner({
 
   function requestClose() {
     if (busy) return
-    if (dirty) setDiscard(true)
+    if (dirty && !discard) setDiscard(true)
     else onClose()
   }
 
-  async function save() {
-    if (source && design === source.design) {
-      await onSave(source, attach)
-      return
-    }
-    const png = await exportPoster(design, images)
-    for (const { asset } of design.photos) {
-      const blob = localPhotos.current.get(asset)
-      if (blob) {
-        await storePosterAsset(blob, asset)
-        localPhotos.current.delete(asset)
+  async function postAttachment(blob: Blob) {
+    let image = blob
+    let extension = 'png'
+    if (image.size > 400_000) {
+      const bitmap = await createImageBitmap(blob)
+      try {
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Could not prepare the poster for this post.')
+        for (const scale of [1, 0.8]) {
+          canvas.width = Math.round(bitmap.width * scale)
+          canvas.height = Math.round(bitmap.height * scale)
+          context.fillStyle = '#fff'
+          context.fillRect(0, 0, canvas.width, canvas.height)
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+          for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+            const compressed = await new Promise<Blob>((resolve, reject) =>
+              canvas.toBlob(
+                (result) =>
+                  result
+                    ? resolve(result)
+                    : reject(new Error('Could not prepare the poster for this post.')),
+                'image/jpeg',
+                quality,
+              ),
+            )
+            if (compressed.size <= 400_000) {
+              image = compressed
+              extension = 'jpg'
+              break
+            }
+          }
+          if (image !== blob) break
+        }
+      } finally {
+        bitmap.close()
       }
     }
-    await onSave({ design, asset: await storePosterAsset(png) }, attach)
+    if (image.size > 400_000)
+      throw new Error(
+        'The poster is too large to attach. Download the PNG and add an image under 400 KB instead.',
+      )
+    const media = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => reject(new Error('Could not prepare the poster attachment.'))
+      reader.readAsDataURL(image)
+    })
+    return { media, mediaName: `contentstudio-poster.${extension}` }
+  }
+
+  async function save() {
+    try {
+      if (source && design === source.design) {
+        const attachment = attach
+          ? await postAttachment(await loadPosterAsset(source.asset))
+          : undefined
+        await onSave(source, attach, attachment)
+        return
+      }
+      const png = await exportPoster(design, images)
+      for (const { asset } of design.photos) {
+        const blob = localPhotos.current.get(asset)
+        if (blob) {
+          await storePosterAsset(blob, asset)
+          localPhotos.current.delete(asset)
+        }
+      }
+      const savedPoster = { design, asset: await storePosterAsset(png) }
+      const attachment = attach ? await postAttachment(png) : undefined
+      await onSave(savedPoster, attach, attachment)
+    } catch (error) {
+      if (attach) {
+        const detail =
+          error instanceof Error ? error.message : 'Please check your connection and retry.'
+        throw new Error('Could not attach the poster to this post. ' + detail)
+      }
+      throw error
+    }
   }
 
   const disabled = Boolean(busy) || loading

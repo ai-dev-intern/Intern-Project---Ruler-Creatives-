@@ -9,6 +9,7 @@ async function hostPosterDrafts(page: Page, role: 'developer' | 'business') {
   const drafts = new Map<string, Draft>()
   const history: Publication[] = []
   const approvals: Draft[] = []
+  let failNextDraftSave = false
   await page.addInitScript(
     ({ role, userId }) => {
       localStorage.setItem(
@@ -56,6 +57,10 @@ async function hostPosterDrafts(page: Page, role: 'developer' | 'business') {
     }
     if (path === '/drafts' && method === 'GET') return route.fulfill({ json: [...drafts.values()] })
     if (path === '/drafts' || path.startsWith('/content/')) {
+      if (path === '/drafts' && failNextDraftSave) {
+        failNextDraftSave = false
+        return route.fulfill({ status: 503, json: { error: 'Could not save the draft.' } })
+      }
       drafts.set(body.id, body)
       return route.fulfill({ json: body })
     }
@@ -84,8 +89,30 @@ async function hostPosterDrafts(page: Page, role: 'developer' | 'business') {
     if (path === '/publishing/history') return route.fulfill({ json: history })
     return route.fulfill({ json: [] })
   })
-  return { blobs, drafts }
+  return {
+    blobs,
+    drafts,
+    failNextDraftSave: () => {
+      failNextDraftSave = true
+    },
+  }
 }
+
+test('shows a clear error when an attached poster cannot be saved to the post', async ({
+  page,
+}) => {
+  const { failNextDraftSave } = await hostPosterDrafts(page, 'developer')
+  await page.goto('/create')
+  await page.getByRole('checkbox', { name: 'LinkedIn' }).check()
+  await page.getByRole('button', { name: 'Create poster' }).click()
+  await page.getByLabel('Headline').fill('Attachment error test')
+  failNextDraftSave()
+  await page.getByRole('button', { name: 'Save and attach' }).click()
+  await expect(page.getByRole('alert')).toContainText(
+    'Could not attach the poster to this post. Could not save the draft.',
+  )
+  await expect(page.getByRole('dialog', { name: 'Create poster' })).toBeVisible()
+})
 
 test('uses private hosted storage and sends the approved WordPress poster reference', async ({
   page,
@@ -101,6 +128,7 @@ test('uses private hosted storage and sends the approved WordPress poster refere
   await page.getByLabel('Headline').fill('A featured image')
   await page.getByRole('button', { name: 'Save and attach' }).click()
   await expect(page.getByRole('img', { name: 'Attached poster' }).first()).toBeVisible()
+  await expect(page.getByRole('img', { name: /contentstudio-poster\.(png|jpg)/ })).toBeVisible()
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await page.getByRole('checkbox', { name: /I reviewed/ }).check()
   await page.getByRole('button', { name: 'Confirm publish' }).click()
@@ -138,6 +166,9 @@ test('Business drafts attach posters to Facebook and Instagram and save separate
   const draft = [...drafts.values()][0]
   expect(draft.business?.posts.facebook?.body).toBe('Facebook caption')
   expect(draft.business?.posts.facebook?.posterAsset).toBe(draft.poster?.asset)
+  expect(draft.business?.posts.facebook?.media).toMatch(/^data:image\/(png|jpeg);base64,/)
+  expect(draft.business?.posts.facebook?.mediaName).toMatch(/^contentstudio-poster\.(png|jpg)$/)
   expect(draft.business?.posts.instagram?.posterAsset).toBe(draft.poster?.asset)
+  expect(draft.business?.posts.instagram?.media).toMatch(/^data:image\/(png|jpeg);base64,/)
   expect(draft.business?.posts['youtube-shorts']?.posterAsset).toBeUndefined()
 })

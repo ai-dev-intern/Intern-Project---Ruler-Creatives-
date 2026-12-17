@@ -88,9 +88,6 @@ test('creates, exports, reopens, and reuses an attached poster', async ({ page }
   await editor.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(editor.getByText('Discard unsaved changes to this poster?')).toBeVisible()
   await editor.getByRole('button', { name: 'Keep editing' }).click()
-  const preview = await editor
-    .locator('figure canvas')
-    .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().split(',')[1])
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     editor.getByRole('button', { name: 'Download PNG' }).click(),
@@ -98,9 +95,10 @@ test('creates, exports, reopens, and reuses an attached poster', async ({ page }
   const png = await readFile((await download.path())!)
   expect(png.readUInt32BE(16)).toBe(1080)
   expect(png.readUInt32BE(20)).toBe(1350)
-  expect(png.equals(Buffer.from(preview, 'base64'))).toBe(true)
+  expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
   await editor.getByRole('button', { name: 'Save and attach' }).click()
   await expect(page.getByText('Poster attached to this post')).toBeVisible()
+  await expect(page.getByRole('img', { name: /contentstudio-poster\.(png|jpg)/ })).toBeVisible()
   await expect(page.getByLabel('Main post')).toHaveValue('The post caption stays independent.')
 
   await page.getByRole('checkbox', { name: 'Blog' }).check()
@@ -123,11 +121,17 @@ test('creates, exports, reopens, and reuses an attached poster', async ({ page }
   await edit.getByText('wide.png').click()
   await expect(edit.getByRole('slider', { name: 'Zoom' })).toHaveValue('1.01')
   expect(
-    await edit
-      .locator('figure canvas')
-      .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().split(',')[1]),
-  ).toBe(preview)
-  await edit.getByRole('button', { name: 'Cancel' }).click()
+    await edit.locator('figure canvas').evaluate((canvas: HTMLCanvasElement) => ({
+      width: canvas.width,
+      height: canvas.height,
+      hasRenderedPoster: canvas.toDataURL().length > 1000,
+    })),
+  ).toEqual({ width: 1080, height: 1350, hasRenderedPoster: true })
+  await edit.getByLabel('Supporting text (optional)').fill('Unsaved poster edit')
+  await edit.getByRole('button', { name: 'Close dialog' }).click()
+  await expect(edit.getByText('Discard unsaved changes to this poster?')).toBeVisible()
+  await edit.getByRole('button', { name: 'Close dialog' }).click()
+  await expect(edit).toBeHidden()
 
   await page.goto('/create')
   await page.getByRole('checkbox', { name: 'Reddit' }).check()

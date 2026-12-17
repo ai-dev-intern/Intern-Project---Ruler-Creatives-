@@ -99,12 +99,24 @@ export default function BusinessComposer({
     }
   }
 
-  async function savePoster(poster: SavedPoster, attach: boolean) {
+  async function savePoster(
+    poster: SavedPoster,
+    attach: boolean,
+    attachment?: { media: string; mediaName: string },
+  ) {
     const nextPosts = { ...posts }
     for (const { id } of businessChannels) {
       const current = posts[id]
       if (id === active && (attach || current?.posterAsset))
-        nextPosts[id] = { ...(current ?? emptyPost), posterAsset: attach ? poster.asset : undefined }
+        nextPosts[id] = {
+          ...(current ?? emptyPost),
+          posterAsset: attach ? poster.asset : undefined,
+          ...(attach && attachment
+            ? attachment
+            : current?.posterAsset
+              ? { media: '', mediaName: '' }
+              : {}),
+        }
       else if (current?.posterAsset)
         nextPosts[id] = { ...current, posterAsset: poster.asset }
     }
@@ -256,6 +268,9 @@ export default function BusinessComposer({
           <PosterEntry key={active ?? 'no-platform'} poster={draft.poster}
             attached={Boolean(post.posterAsset)} disabled={busy}
             canAttach={capability?.attach} message={capability?.message} onSave={savePoster} />
+          {post.media && (
+            <img className="poster-thumbnail" src={post.media} alt={post.mediaName || 'Post attachment'} />
+          )}
         </Card>
       </div>
     </div>

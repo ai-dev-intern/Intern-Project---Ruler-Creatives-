@@ -30,7 +30,7 @@ export function Dialog({
             {description}
           </Primitive.Description>
           <Primitive.Close asChild>
-            <Button className="dialog-close" size="icon" variant="ghost" aria-label="Close dialog">
+            <Button type="button" className="dialog-close" size="icon" variant="ghost" aria-label="Close dialog">
               <X size={18} />
             </Button>
           </Primitive.Close>

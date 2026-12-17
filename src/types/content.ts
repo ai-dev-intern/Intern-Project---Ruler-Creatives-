@@ -33,7 +33,14 @@ export type Version = {
   posterAsset?: string
 }
 export type BusinessPlatform = 'facebook' | 'instagram' | 'youtube-shorts'
-export type BusinessPost = { title: string; body: string; scheduledFor?: string; posterAsset?: string }
+export type BusinessPost = {
+  title: string
+  body: string
+  scheduledFor?: string
+  posterAsset?: string
+  media?: string
+  mediaName?: string
+}
 export type BusinessDraft = {
   selected: BusinessPlatform[]
   posts: Partial<Record<BusinessPlatform, BusinessPost>>
@@ -78,7 +85,8 @@ export type PostTask = {
   category?: IdeaCategory
   completed: boolean
 }
-export type IdeaCategory = 'Tips & learning' | 'Behind the scenes' | 'Product updates' | 'Community' | 'Other'
+export type IdeaCategory =
+  'Tips & learning' | 'Behind the scenes' | 'Product updates' | 'Community' | 'Other'
 export type Readiness = {
   score: number
   checks: { label: string; detail: string; ok: boolean; blocking?: boolean }[]
