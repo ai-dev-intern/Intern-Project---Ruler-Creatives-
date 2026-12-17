@@ -1,0 +1,52 @@
+@property --glass-x {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+@property --glass-y {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  @layer glass {
+    :where(button, .button) {
+      position: relative;
+    }
+  }
+
+  :where(button, .button)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(
+        ellipse 60px 40px at var(--glass-x) var(--glass-y),
+        #ffffff52,
+        #ffffff18 46%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 96px 62px at var(--glass-x) var(--glass-y),
+        transparent 32%,
+        #62dacc26 60%,
+        transparent 100%
+      ),
+      linear-gradient(165deg, #ffffff1c, transparent 55%);
+    box-shadow:
+      inset 0 1px 1px #ffffff80,
+      inset 0 -1px 2px #144e4929;
+    transition:
+      opacity 220ms ease,
+      --glass-x 130ms ease-out,
+      --glass-y 130ms ease-out;
+  }
+
+  :where(button, .button):hover:not(:disabled, [aria-disabled='true'])::before {
+    opacity: 1;
+  }
+}
