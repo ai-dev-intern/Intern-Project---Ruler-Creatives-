@@ -455,8 +455,8 @@ export default function Settings() {
       </Card>
       <Card className="settings-card">
         <CardHead
-          title="Sign out"
-          description={session ? undefined : 'This workspace has no signed-in account.'}
+          title="Account"
+          description={session ? 'Manage your signed-in session.' : 'This workspace has no signed-in account.'}
         />
         <Button type="button" variant="outline" disabled={!session} onClick={openSignOut}>
           <LogOut size={16} /> Sign out

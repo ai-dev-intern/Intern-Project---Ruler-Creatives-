@@ -120,7 +120,6 @@ function getSteps(menu: Group[]) {
       )
     } else add(selector, name, undefined, items)
   }
-  add('.sign-out-button', 'Sign out', 'End your session here when you finish.')
   return steps
 }
 

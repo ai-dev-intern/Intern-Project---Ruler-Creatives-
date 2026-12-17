@@ -400,11 +400,10 @@ test('shows the GitHub login in the dashboard, sidebar, and settings', async ({ 
   const signOutSection = main.locator('section').last()
   const settingsSignOut = signOutSection.getByRole('button', { name: 'Sign out', exact: true })
   const confirmation = page.getByRole('dialog', { name: 'Sign out?' })
-  await expect(page.locator('.sign-out-button')).toBeVisible()
+  await expect(page.locator('.sign-out-button')).toHaveCount(0)
   for (const viewport of [desktopViewport, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
-    await expect(main.getByRole('heading', { name: 'Sign out', exact: true })).toHaveCount(1)
-    await expect(signOutSection.getByRole('heading', { name: 'Sign out' })).toBeVisible()
+    await expect(main.getByRole('heading', { name: 'Account', exact: true })).toBeVisible()
     await settingsSignOut.scrollIntoViewIfNeeded()
     await expect(settingsSignOut).toBeInViewport()
     await settingsSignOut.click()

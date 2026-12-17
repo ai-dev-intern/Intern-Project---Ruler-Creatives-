@@ -15,7 +15,6 @@ import {
   History,
   Inbox,
   LayoutDashboard,
-  LogOut,
   Menu,
   Mail,
   MessageSquare,
@@ -357,18 +356,6 @@ export default function AppLayout() {
         </form>
       </Dialog>
       <Toasts />
-      {config.authEnabled && session && (
-        <Button
-          className="sign-out-button"
-          variant="danger"
-          size="icon"
-          aria-label="Sign out"
-          title="Sign out"
-          onClick={() => setSignOutOpen(true)}
-        >
-          <LogOut size={23} strokeWidth={2.25} aria-hidden="true" />
-        </Button>
-      )}
       <Dialog
         open={signOutOpen}
         onOpenChange={(open) => {
